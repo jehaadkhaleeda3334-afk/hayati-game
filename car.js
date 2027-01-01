@@ -265,24 +265,32 @@ function repair(car) { for (const o of car.soft) { o.geometry.attributes.positio
 
 // ذاكرة الرمل: كل ما مرّت كفرة على مكان ينرص، والمشي على الجرّة أسهل من الرمل الجديد
 const TRK = new Map();
+// الأسفلت مو زجاج: تموّج بسيط، وفواصل ورقع هنا وهناك تحس فيها
+const rough = (x, y) => { const c = Math.sin(Math.floor(x / 3.4) * 127.1 + Math.floor(y / 11) * 311.7) * 43758.5, h = c - Math.floor(c); let z = Math.sin(x * .71 + y * .33) * Math.sin(y * .57 - x * .21) * .005; if (h > .8) { const u = y - Math.floor(y / 11) * 11 - 5.5, v = x - Math.floor(x / 3.4) * 3.4 - 1.7, d = Math.abs(u) + Math.abs(v) * .35; if (d < .9) z += (h > .9 ? -.016 : .013) * (1 - d / .9); } return z; };
 // الجسم الفيزيائي
+// مساعدات كل سيارة: [ليونة قدام، ليونة ورا، تخميد، ثقل الدركسون، استجابة المكينة]. الجيب رخو وثقيل، والرياضية مشدودة
+const SUS = { lc300: [.68, .72, .82, .78, 2.1], camry: [.84, .86, 1, 1, 2.9], lexus: [1.25, 1.2, 1.15, 1.18, 4.2], hilux: [.74, 1.02, .78, .8, 2.2], sunny: [.8, .84, .86, 1.12, 2.7], almera: [.78, .82, .9, 1.06, 2.7] };
 class Body {
   constructor(C) {
-    const V = () => new THREE.Vector3(); Object.assign(this, { C, p: V(), v: V(), w: V(), q: new THREE.Quaternion(), F: V(), M: V(), steer: 0, thr: 0, brk: 0, hb: 0, air: 0, grounded: 0, slip: 0, dmg: 0, comp: [0, 0, 0, 0], lastPen: [0, 0, 0, 0], omega: [0, 0, 0, 0], surf: 1, sink: 0, dr: 0, psi: 35, m: {}, board: 0, pull: 0, tow: null, dirt: 0, tc: [0, 0, 0, 0], pk: [0, 0, 0, 0], tt: 0 });
+    const V = () => new THREE.Vector3(); Object.assign(this, { C, p: V(), v: V(), w: V(), q: new THREE.Quaternion(), F: V(), M: V(), steer: 0, thr: 0, brk: 0, hb: 0, air: 0, grounded: 0, slip: 0, dmg: 0, comp: [0, 0, 0, 0], lastPen: [0, 0, 0, 0], sl: [0, 0, 0, 0], hot: [0, 0, 0, 0], wf: [0, 0, 0, 0], jolt: 0, sq: 0, kick: 0, sv: 0, omega: [0, 0, 0, 0], surf: 1, sink: 0, dr: 0, psi: 35, m: {}, board: 0, pull: 0, tow: null, dirt: 0, tc: [0, 0, 0, 0], pk: [0, 0, 0, 0], tt: 0 });
     const l = C.L[0] - C.L[1], w = C.w * 2, h = 1.35, k = C.mass / 12; this.I = [k * (l * l + h * h), k * (w * w + h * h) * 1.25, k * (l * l + w * w)];
     this.rest = .34; this.k = C.mass * 9.81 / 4 / .15; this.c = C.mass * 1.7; this.gear = 1; this.rpm = .2; this.sh = 0; this.pts = [];
     for (const y of [C.L[0], 1, -1, C.L[1]]) for (const s of [1, -1]) { this.pts.push(new THREE.Vector3(s * C.w * .95, y, C.floor)); this.pts.push(new THREE.Vector3(s * (Math.abs(y) > 2 ? C.w : C.w - .2) * .95, clamp(y, C.cab[3], C.cab[2]), Math.abs(y) > 2 ? C.hood : C.cab[4])); }
     this.cor = [1, -1].flatMap(s => [new THREE.Vector3(s * C.w, C.L[0], C.hood - .2), new THREE.Vector3(s * C.w, C.L[1], C.deck - .2)]); this.pts.push(...this.cor);
-    this.a = V(); this.b = V(); this.n = V(); this.u = V(); this.f = V(); this.s = V(); this.t = V(); this.r = V(); this.iq = new THREE.Quaternion(); this.dq = new THREE.Quaternion();
+    this.a = V(); this.b = V(); this.n = V(); this.u = V(); this.f = V(); this.s = V(); this.t = V(); this.r = V(); this.iq = new THREE.Quaternion(); this.dq = new THREE.Quaternion(); this.setMods({});
   }
-  setMods(m) { this.m = m || {}; const C = this.C; this.rest = .34 + (C.ride || 0); this.ts = C.sand || 0; this.k = C.mass * 9.81 / 4 / .15 * (C.stiff || 1); this.c = C.mass * 1.7 * (C.damp || 1); }
+  setMods(m) {
+    this.m = m || {}; const C = this.C, S = this.S = SUS[C.model] || [1, 1, 1, 1, 3], mk = k => C.mass * 9.81 / 4 / .15 * (C.stiff || 1) * k, L = C.wb[0] - C.wb[1]; this.ts = C.sand || 0; this.ks = [mk(S[0]), mk(S[1])]; this.k = mk(1); this.c = C.mass * 1.7 * (C.damp || 1) * S[2];
+    // اللينة تنزل أكثر بوزنها، فنعوّضها بطول المساعد عشان ارتفاعها يبقى نفسه
+    const st = [-C.wb[1] / L, C.wb[0] / L].map((q, n) => C.mass * 9.81 * q / 2 / this.ks[n]); this.sag = st; this.rs = st.map(q => .34 + (C.ride || 0) + q - .15 / (C.stiff || 1)); this.rest = .34 + (C.ride || 0);
+  }
   invI(v) { this.iq.copy(this.q).conjugate(); v.applyQuaternion(this.iq); v.x /= this.I[0]; v.y /= this.I[1]; v.z /= this.I[2]; return v.applyQuaternion(this.q); }
   force(F, r) { this.F.add(F); this.M.add(this.t.crossVectors(r, F)); }
   // قير أوتوماتيك: عزم حسب الدوران، ونتعة خفيفة مع كل نقلة
   box(dt) {
     const f = this.f.set(0, 1, 0).applyQuaternion(this.q), v = Math.max(0, this.v.dot(f)), G = [0, .17, .29, .43, .6, .8, 1.06], C = this.C, V = C.vmax * (this.dr === 2 ? .27 : 1), top = G[this.gear] * V, r = v / top; this.sh = Math.max(0, this.sh - dt);
-    if (this.man) { } else if (!this.sh && this.grounded) { if (r > (this.thr > .7 ? .97 : .72) && this.gear < 6) { this.gear++; this.sh = .24; } else if (this.gear > 1 && v / (G[this.gear - 1] * V) < (this.thr > .8 ? .78 : .5)) { this.gear--; this.sh = .14; } }
-    const want = clamp(.17 + .83 * v / (G[this.gear] * V), .17, 1.02) + (this.grounded ? 0 : this.thr * .3) + (v < 4 ? this.thr * .22 : 0); this.rpm += (want - this.rpm) * Math.min(1, dt * 11); const x = clamp(this.rpm, .17, 1); this.tq = (this.sh ? .3 : 1) * (.72 + .56 * Math.sin(Math.min(1, x * 1.12) * 2.6)) * clamp(1.0 + (1 - G[this.gear]) * .12, 1, 1.12); if (this.man) this.tq *= r > 1.02 ? .02 : clamp(.35 + r * 1.6, .35, 1) * Math.min(1, .5 / G[this.gear]);
+    if (this.man) { } else if (!this.sh && this.grounded) { if (r > (this.thr > .7 ? .97 : .72) && this.gear < 6) { this.gear++; this.sh = .26; this.kick = 1; } else if (this.gear > 1 && v / (G[this.gear - 1] * V) < (this.thr > .8 ? .78 : .5)) { this.gear--; this.sh = .14; this.kick = -1; } }
+    const want = clamp(.17 + .83 * v / (G[this.gear] * V), .17, 1.02) + (this.grounded ? 0 : this.thr * .3) + (v < 4 ? this.thr * .22 : 0); this.rpm += (want - this.rpm) * Math.min(1, dt * 11); const x = clamp(this.rpm, .17, 1); this.gm = [0, 1.16, .93, .78, .68, .6, .54][this.gear]; this.tq = (this.sh ? .18 : 1) * (.72 + .56 * Math.sin(Math.min(1, x * 1.12) * 2.6)) * clamp(1.0 + (1 - G[this.gear]) * .12, 1, 1.12); if (this.man) this.tq *= r > 1.02 ? .02 : clamp(.35 + r * 1.6, .35, 1) * Math.min(1, .5 / G[this.gear]);
   }
   velAt(r, o) { return o.crossVectors(this.w, r).add(this.v); }
   impulse(J, r) { this.v.addScaledVector(J, 1 / this.C.mass); this.w.add(this.invI(this.t.crossVectors(r, J))); }
@@ -297,34 +305,37 @@ class Body {
   step(dt, W, onHit) {
     if (this.hold) { const h = this.hold; h.z ??= this.p.z; this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.p.z += (h.z + h.up - this.p.z) * Math.min(1, dt * 1.6); this.grounded = 1; for (let i = 0; i < 4; i++) this.omega[i] *= .9; this.rpm = .17; return; }
     const C = this.C, { a, b, n, u, f, s, r } = this; this.F.set(0, 0, -9.81 * C.mass); this.M.set(0, 0, 0);
-    u.set(0, 0, 1).applyQuaternion(this.q); let ground = 0, slip = 0, spun = 0, snd = 0; const sp = this.v.length(), low = this.dr === 2, soft = (35 - this.psi) / 20;
+    u.set(0, 0, 1).applyQuaternion(this.q); let ground = 0, slip = 0, spun = 0, snd = 0, sq_ = 0, jolt = 0; const burn = this.burn = this.thr > .55 && this.sf0 === 0 && this.v.length() < 4 && (this.brk > .3 || this.hb) ? 1 : 0; const sp = this.v.length(), low = this.dr === 2, soft = (35 - this.psi) / 20;
     this.F.addScaledVector(this.v, -sp * (C.cd || .5)); if (C.down && sp > 8) this.F.addScaledVector(u, -C.down * sp * sp); this.box(dt);
     const fw = f.set(0, 1, 0).applyQuaternion(this.q).clone(), vf0 = this.v.dot(fw);
     for (let i = 0; i < 4; i++) {
       const front = i < 2, sd = i % 2 ? -1 : 1; r.set(sd * C.track, C.wb[front ? 0 : 1], -.08).applyQuaternion(this.q); a.copy(this.p).add(r);
-      b.copy(a).addScaledVector(u, -(this.rest + C.R)); const sq = W.surface(b.x, b.y), h = W.height(b.x, b.y) - (sq === 2 ? .035 + this.sink * .17 : 0) + (sq === 1 || sq === 2 ? Math.sin(b.x * 1.7 + b.y * .9) * Math.sin(b.y * 1.3 - b.x * .6) * .024 + Math.sin(b.x * 5.1 + b.y) * Math.sin(b.y * 4.7) * .009 : 0); W.normal(b.x, b.y, n);
+      const rest = this.rs ? this.rs[front ? 0 : 1] : this.rest; b.copy(a).addScaledVector(u, -(rest + C.R)); const sq = W.surface(b.x, b.y), h = W.height(b.x, b.y) - (sq === 2 ? .035 + this.sink * .17 : 0) + (sq === 1 || sq === 2 ? Math.sin(b.x * 1.7 + b.y * .9) * Math.sin(b.y * 1.3 - b.x * .6) * .024 + Math.sin(b.x * 5.1 + b.y) * Math.sin(b.y * 4.7) * .009 : sq === 0 ? rough(b.x, b.y) : 0); W.normal(b.x, b.y, n);
       const cos = Math.max(.35, u.dot(n)); let pen = (h - b.z) * n.z / cos; if (u.z < .1) pen = 0;
-      this.comp[i] = clamp(pen, 0, this.rest); if (pen <= 0) { this.lastPen[i] = 0; this.omega[i] += (front === !!C.fwd ? this.thr * 60 * dt : 0) - this.omega[i] * dt * .6; continue; }
+      this.comp[i] = clamp(pen, 0, rest); this.wf[i] = sq; this.sl[i] = 0; if (pen <= 0) { this.hot[i] = Math.max(0, this.hot[i] - dt * 2); this.lastPen[i] = 0; this.omega[i] += (front === !!C.fwd ? this.thr * 60 * dt : 0) - this.omega[i] * dt * .6; continue; }
       ground++; const vp = (pen - this.lastPen[i]) / dt; this.lastPen[i] = pen;
-      let N = this.k * Math.min(pen, .32) + clamp(this.c * vp, -this.k * pen, this.k * .5); if (pen > .32) N += (pen - .32) * this.k * 9; N = Math.max(0, Math.min(N, C.mass * 60));
+      const K = this.ks ? this.ks[front ? 0 : 1] : this.k, LM = this.sag ? this.sag[front ? 0 : 1] + .17 : .32; if (sp > 2) jolt = Math.max(jolt, Math.abs(vp)); let N = K * Math.min(pen, LM) + clamp(this.c * vp, -K * pen, this.k * .5); if (pen > LM) N += (pen - LM) * this.k * 9; N = Math.max(0, Math.min(N, C.mass * 60));
       const sf = sq; if (!front) this.surf = sf; let pk = 0; if (sf === 2) { snd++; const ky = Math.floor(b.x * 2.2) * 262144 + Math.floor(b.y * 2.2); if (ky !== this.tc[i]) { this.tc[i] = ky; this.pk[i] = TRK.get(ky) || 0; if (TRK.size > 50000) TRK.clear(); TRK.set(ky, Math.min(8, this.pk[i] + 1)); } pk = Math.min(1, this.pk[i] / 6); }
       const rc = C.x4 ? [.85, .55, .5][this.dr] : 1.25, plow = sf === 2 ? .4 * clamp(sp / 20, 0, 1.1) * rc * (1 - .38 * soft) * (1 - .55 * pk) : 0;
       const mu = sf === 2 ? .55 + .15 * soft + (low ? .04 : 0) + .07 * (this.ts || 0) + (this.board > 0 ? .35 : 0) + .1 * pk - .24 * this.sink : [1.05 - .12 * soft, .74 + .05 * soft, .55, .82, .82, .66][sf] * (C.grip || 1) * (this.brk > 0 ? C.brake || 1 : 1), roll = sf === 2 ? (.1 + (this.board > 0 ? .1 : .5) * this.sink) * (1 - .38 * soft) * (1 - .12 * (this.ts || 0)) * (1 - .4 * pk) + plow + (this.sink > .8 && !(this.board > 0) ? (this.sink - .8) * 3.2 : 0) : [(.012 + .014 * soft) * (C.rr || 1), .05, .11, .035, .03, .06][sf];
       const st = front ? this.steer : 0; f.set(-Math.sin(st), Math.cos(st), 0).applyQuaternion(this.q).addScaledVector(n, -f.dot(n)).normalize(); s.crossVectors(f, n).normalize();
-      const c = r.clone().addScaledVector(u, -(this.rest + C.R - pen)), v = this.velAt(c, new THREE.Vector3()), vl = v.dot(f), vs = v.dot(s);
+      const c = r.clone().addScaledVector(u, -(rest + C.R - pen)), v = this.velAt(c, new THREE.Vector3()), vl = v.dot(f), vs = v.dot(s);
       const all = this.dr > 0, drv = all || (C.fwd ? front : !front) ? 1 / (all ? 4 : 2) : 0, FM = C.fmax * (low ? 2.2 : 1), VM = C.vmax * (low ? .27 : 1); let Fl = 0;
-      if (this.thr > 0) Fl += drv * this.thr * this.tq * Math.min(FM, C.power / Math.max(3, Math.abs(vf0))) * (vf0 > VM ? 0 : 1);
-      if (this.brk > 0 && this.norev) Fl -= clamp(vl * C.mass / 4 / dt * .3, -1, 1) * Math.min(1, Math.abs(vl) * C.mass / 4 / dt * .3 / (this.brk * C.mass * 1.75)) * this.brk * C.mass * (front ? 2.75 : 1.75); else if (this.brk > 0) { if (vf0 > 1.2) Fl -= this.brk * C.mass * (front ? 2.75 : 1.75); else Fl -= vf0 > (low ? -5 : -10) ? drv * this.brk * FM * .62 : 0; }
+      if (this.thr > 0) Fl += drv * this.thr * this.tq * Math.min(FM * (low ? 1 : this.gm), C.power / Math.max(3, Math.abs(vf0))) * (vf0 > VM ? 0 : 1);
+      const push = Fl; if (this.brk > 0 && this.norev) Fl -= clamp(vl * C.mass / 4 / dt * .3, -1, 1) * Math.min(1, Math.abs(vl) * C.mass / 4 / dt * .3 / (this.brk * C.mass * 1.75)) * this.brk * C.mass * (front ? 2.75 : 1.75); else if (this.brk > 0) { if (vf0 > 1.2) Fl -= this.brk * C.mass * (front ? 2.75 : 1.75); else Fl -= vf0 > (low ? -5 : -10) ? drv * this.brk * FM * .62 : 0; }
       Fl -= clamp(vl * C.mass / 4 / dt * .2, -1, 1) * roll * N + (this.thr || this.brk ? 0 : clamp(vl, -1, 1) * C.mass * .11);
       if (sf === 2 && Fl > 0) Fl *= C.snk || 1; let g = mu * N; if (this.hb && !front) { Fl = -Math.sign(vl) * g * .75 * Math.min(1, Math.abs(vl)); g *= .62; }
-      let Fs = -g * Math.sin(1.45 * Math.atan(9 * Math.atan2(vs, Math.abs(vl) + 1.2))); const lim = Math.abs(vs) * C.mass / 4 / dt * .35; Fs = clamp(Fs, -lim, lim);
+      if (burn) Fl = -clamp(vl * C.mass / 4 / dt * .3, -1, 1) * mu * N * .8; let Fs = -g * Math.sin(1.45 * Math.atan(9 * Math.atan2(vs, Math.abs(vl) + 1.2))); const lim = Math.abs(vs) * C.mass / 4 / dt * .35; Fs = clamp(Fs, -lim, lim);
       const m = Math.hypot(Fl, Fs), over = m / (mu * N + 1); if (over > 1) { if (drv && sf === 2 && (this.thr > .3 || this.brk > .3)) spun = Math.max(spun, Math.min(1, over - .9)); Fl /= over; Fs /= over; }
       if (sf === 2) { if (drv && Math.abs(vs) > .5) Fl *= .78; Fs -= N * clamp(vs * .6, -.46, .46); }
+      // الزحلقة الحقيقية: زاوية الكفر كبيرة، أو مقفل مع الفرامل، أو يلف وهو بمكانه
+      const sa = Math.abs(Math.atan2(vs, Math.abs(vl) + 1.2)), lock = this.hb && !front && Math.abs(vl) > 2 || this.brk > .9 && vf0 > 1.2 && over > 1.06 && sp > 7, spin = burn && drv ? 1 : this.thr > .5 && drv && sp < 16 ? clamp((push / (mu * C.mass * 2.45) - 2.05) * 1.6, 0, 1) : 0;
+      if (N > 200 && sf === 0) { const q = Math.max(clamp((sa - .3) / .3, 0, 1) * clamp((Math.abs(vs) - 2.5) / 3.5, 0, 1), lock ? clamp((Math.abs(vl) - 4) / 11, 0, 1) : 0, spin); this.sl[i] = q; sq_ = Math.max(sq_, q, clamp((sa - .17) / .16, 0, .45) * clamp((Math.abs(vs) - 1.4) / 2, 0, 1)); } this.hot[i] = clamp(this.hot[i] + dt * (this.sl[i] > .06 ? this.sl[i] * 1.5 : -1.3), 0, 1);
       if (N > 200) slip = Math.max(slip, clamp((Math.abs(vs) - 1.5) / 5, 0, 1), over > 1.15 && Math.abs(Fl) > 500 ? clamp(over - 1, 0, 1) : 0);
-      const spinT = this.hb && !front ? 0 : vl / C.R + (over > 1 && this.thr && drv ? (over - 1) * 22 : 0); this.omega[i] += (spinT - this.omega[i]) * Math.min(1, dt * 25);
+      const spinT = burn && drv ? 62 : lock ? vl / C.R * (this.hb ? 0 : .12) : vl / C.R + (over > 1 && this.thr && drv ? (over - 1) * 22 : 0); this.omega[i] += (spinT - this.omega[i]) * Math.min(1, dt * 25);
       this.force(b.copy(n).multiplyScalar(N).addScaledVector(f, Fl).addScaledVector(s, Fs), c.addScaledVector(u, .07 - (C.lean || 0)));
     }
-    this.grounded = ground; this.slip = slip; this.spun = spun; this.sand = snd;
+    this.grounded = ground; this.slip = slip; this.sq = sq_; this.sf0 = this.wf[2]; if (jolt > this.jolt) this.jolt = jolt; if (jolt > .6 && jolt > (this.jolt0 || 0)) this.jolt0 = jolt; this.spun = spun; this.sand = snd;
     // التغريز: الكفر يحفر إذا لف وهي واقفة، ويطلع إذا مشت
     if (snd > 1) { const dig = spun * clamp(1 - sp / 6, 0, 1) * [.95, .36, .1][this.dr] * (1 - .55 * soft) * (this.m.lock ? .6 : 1) * (this.board > 0 ? 0 : 1); this.sink = clamp(this.sink + dt * (dig - clamp((sp - 1.1) / 6, 0, 1) * (C.x4 ? .42 : .03) + (C.x4 || this.board > 0 || this.bog ? 0 : .36 * clamp(1 - sp / 18, 0, 1) * (sp > .6 ? 1 : .2) * (1 - .5 * Math.min(1, this.pk[2] / 6)))), 0, 1); this.tt += dt; if (sp > 4) this.w.z += Math.sin(this.tt * 3.3) * Math.sin(this.tt * 1.9 + 1) * dt * .55 * clamp(sp / 18, 0, 1) * (C.x4 ? .6 : 1); } else this.sink = Math.max(0, this.sink - dt * .9); this.air = ground ? 0 : this.air + dt;
     if (this.tow) { const w = this.tow; r.set(0, C.L[0], C.floor + .05).applyQuaternion(this.q); a.copy(this.p).add(r); const dx = w.x - a.x, dy = w.y - a.y, dz = w.z - a.z, d = Math.hypot(dx, dy, dz), e = d - w.L; if (e > 0) { this.velAt(r, b); const rv = ((w.vx - b.x) * dx + (w.vy - b.y) * dy) / d, k = clamp(e * 42000 + rv * 5200, 0, 36000) / d; this.force(b.set(dx * k, dy * k, dz * k * .5), r); } }
