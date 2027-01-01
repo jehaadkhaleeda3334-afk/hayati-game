@@ -5,10 +5,10 @@ const CARS = [
   { name: 'لكزس', hp: [.68, 2.1, -.04], grip: 1.03, cd: .42, model: 'lexus', z0: -.656, color: 0x8f1420, mass: 1930, power: 262000, fmax: 12600, wb: [1.45, -1.42], track: .805, R: .366, w: .94, L: [2.38, -2.42], floor: -.42, hood: .3, belt: .33, deck: .38, bed: null, cab: [.9, -1.75, .1, -.9, .69], stripes: 0, vmax: 74, bumpCut: [[1.9, -.06], [-1.95, 0]], pillar: -.4, tz: .4, plates: [[2.43, -.34, .46, 0], [-2.49, -.1, .44, 0]] },
   { name: 'هايلكس', hp: [.74, 2.3, .28], grip: 0.8, x4: 1, cd: .58, model: 'hilux', noSeam: 1, z0: -.648, color: 0xeceae4, mass: 2080, power: 86000, fmax: 11200, wb: [1.637, -1.434], track: .8, R: .36, w: .93, L: [2.6, -2.66], floor: -.36, hood: .53, belt: .55, deck: .6, bed: null, cab: [1.25, -.95, .45, -.8, 1.1], stripes: 0, vmax: 48, bumpCut: [[2.15, .131], [-2.42, .111]], pillar: .1, tz: .72, plates: [[2.632, -.062, .44, 0], [-2.515, -.06, .44, 0]] },
   { name: 'صني', hp: [.6, 1.98, .15], grip: 0.84, fwd: 1, cd: .36, model: 'sunny', z0: -.589, color: 0x8a8f94, mass: 1070, power: 45000, fmax: 4500, wb: [1.372, -1.205], track: .733, R: .299, w: .85, L: [2.2, -2.2], floor: -.36, hood: .42, belt: .38, deck: .53, bed: null, cab: [1.2, -1.6, .45, -1.05, .9], stripes: 0, vmax: 48, bumpCut: [[1.68, .091], [-1.72, .131]], pillar: -.18, tz: .42, plates: [[2.21, -.18, .46, 0], [-2.17, .17, .44, 0]] },
-  { name: 'ألميرا', hp: [.62, 1.98, .14], grip: 0.85, fwd: 1, cd: .36, model: 'almera', z0: -.604, color: 0x8a5226, mass: 1200, power: 49000, fmax: 4900, wb: [1.35, -1.348], track: .751, R: .314, w: .88, L: [2.24, -2.34], floor: -.36, hood: .42, belt: .42, deck: .56, bed: null, cab: [1.2, -1.65, .45, -1.05, .92], stripes: 0, vmax: 49, bumpCut: [[1.8, .096], [-1.95, .116]], pillar: -.1, tz: .5, plates: [[2.275, -.07, .46, 0], [-2.315, .2, .46, 0]] }
+  { name: 'ألميرا', hp: [.62, 1.98, .14], grip: 0.85, fwd: 1, cd: .36, model: 'almera', noSeam: 1, z0: -.604, color: 0x8a5226, mass: 1200, power: 49000, fmax: 4900, wb: [1.35, -1.348], track: .751, R: .314, w: .88, L: [2.24, -2.34], floor: -.36, hood: .42, belt: .42, deck: .56, bed: null, cab: [1.2, -1.65, .45, -1.05, .92], stripes: 0, vmax: 49, bumpCut: [[1.8, .096], [-1.95, .116]], pillar: -.1, tz: .5, plates: [[2.275, -.07, .46, 0], [-2.315, .2, .46, 0]] }
 ];
 // عين السواق [يسار، قدام، فوق]
-CARS.forEach(c => c.eye = { lc300: [.424, -.141, .853], camry: [.364, -.135, .561], lexus: [.331, -.227, .42], hilux: [.3725, .157, .844], sunny: [.341, -.03, .64], almera: [.335, -.16, .65] }[c.model]);
+CARS.forEach(c => c.eye = { lc300: [.424, -.141, .853], camry: [.364, -.135, .561], lexus: [.331, -.227, .42], hilux: [.3725, .157, .844], sunny: [.341, -.03, .64], almera: [.386, -.163, .57] }[c.model]);
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 // موديل حقيقي (camry.json وأمثاله): نفس اللي ترجعه السيارة المبنية بالكود
@@ -29,7 +29,7 @@ const unGeo = p => { const un = b => b.slice().buffer, q = new Uint16Array(un(p.
   if (p.oc) g.setAttribute('oc', new THREE.BufferAttribute(new Uint8Array(un(p.oc)), 1, true)); // ظل مخبوز: صفر مكشوف، واحد مسدود
   if (p.co) { const c = new Uint8Array(un(p.co)), L = new Float32Array(c.length); for (let i = 0; i < c.length; i++) L[i] = Math.pow(c[i] / 255, 2.2); g.setAttribute('color', new THREE.BufferAttribute(L, 3)); }
   g.setIndex(new THREE.BufferAttribute(new (p.big ? Uint32Array : Uint16Array)(un(p.i)), 1)); return { m: p.m, g }; };
-const LITE = new Set(['lc300', 'lexus', 'camry', 'hilux']); // الجوال ياخذ نسخة أخف من البودي
+const LITE = new Set(['lc300', 'lexus', 'camry', 'hilux', 'almera']); // الجوال ياخذ نسخة أخف من البودي
 async function loadModel(name) {
   const J = await loadBin(LITE.has(name) && !Dev.pc ? name + '_m' : name), tl = new THREE.TextureLoader();
   const tx = (f, srgb) => !f ? Promise.resolve(null) : new Promise((ok, no) => tl.load(f, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, 0, no));

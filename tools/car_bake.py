@@ -92,7 +92,7 @@ else:
     irm = np.array([r is not None for r in IR])[M]; n = L.max() + 1; aI, aE = np.bincount(L, ar * inn, n), np.bincount(L, ar * ext, n); own = (aE < aI * C.get('ownk', .5))[L] & irm; ext &= ~own | GL; inn &= ~ext
     k = np.round(P.reshape(-1, 3) * 4000).astype(np.int64); _, v = np.unique(k, axis=0, return_inverse=True); v = v.reshape(-1, 3); tch = np.zeros(v.max() + 1, bool); tch[v[inn]] = True; inn |= (tch[v].sum(1) > 1) & irm & live & ~wheel & ~ext & ins;  log('int', inn.sum()); idx = np.where(live & ~wheel & ins & ~ext)[0]; cab = np.zeros(len(P), bool); cab[idx] = par(see_dir, idx, sG, d[:40]); log('cab', cab.sum()); np.savez(cache, ext=ext, inn=inn, cab=cab, key=key)
 if C.get('intsrc'): inn[:] = False; cab[:] = False
-inn &= np.array([r is not None for r in IR])[M]; cab &= np.array([r is not None and r[0] not in ('tx', 'ta', 'ts') for r in IR])[M]
+inn &= np.array([r is not None for r in IR])[M]; cab &= np.array([r is not None and (r[0] not in ('tx', 'ta', 'ts') or r[0] == 'tx' and bool(C.get('cabtx'))) for r in IR])[M]
 # ---- تخفيف وخبز
 def weldv(P, N, X, nq=40):
     k = np.concatenate([np.round(P * 20000).astype(np.int64), np.round(N * nq).astype(np.int64), np.round(X * 2000).astype(np.int64)], 1); _, f, inv = np.unique(k, axis=0, return_index=True, return_inverse=True); return P[f], N[f], X[f], inv.reshape(-1).astype(np.uint32)
@@ -157,7 +157,7 @@ def body(name, e, ew, ec):
     for g in order + tk:
         s = ext & (ER == g)
         if s.any(): G.append((*take(s, U[s].reshape(-1, 2) if g in tk else np.zeros((s.sum() * 3, 1), np.float32), 40 if e < .001 or g in ('Paint_Color', 'glass') else 4), e * {'Paint_Color': .8, 'glass': .8, 'black': 1.3 if e < .001 else 2, 'chrome': 1.3 if e < .001 else 3.5, 'refl': 1.6 if e < .001 else 2.6, 'lens': 1 if e < .001 else 2.4, 'red': 1 if e < .001 else 2.4}.get(g, 1), .01)); K.append(g)
-    s = cab; col = np.array([r[1:4] if r and len(r) > 3 else (.03, .03, .03) for r in IR], np.float32)[np.repeat(M[s], 3)]
+    s = cab; col = np.array([r[1:4] if r and len(r) > 3 else C.get('cabtx', (.03, .03, .03)) for r in IR], np.float32)[np.repeat(M[s], 3)]
     if s.any(): G.append((*take(s, col), ec, .01)); K.append('cabin')
     nb = len(G); WK = []
     for w in range(4):

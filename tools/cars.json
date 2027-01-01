@@ -1816,5 +1816,291 @@
    "source": "https://sketchfab.com/3d-models/toyota-hilux-revo-prerunner-2021-04ae6d8e07e84f55a9e1d7e3261be171",
    "title": "Toyota Hilux Revo Prerunner 2021"
   }
+ },
+ "almera": {
+  "src": "almg",
+  "cabtx": [
+   0.05,
+   0.048,
+   0.047
+  ],
+  "swax": [
+   -0.13,
+   0.13
+  ],
+  "notw": [
+   [
+    -0.6,
+    0.46,
+    0.82,
+    -0.44,
+    0.53,
+    0.93
+   ],
+   [
+    -0.32,
+    0.46,
+    0.82,
+    -0.19,
+    0.53,
+    0.93
+   ]
+  ],
+  "cow": 1.12,
+  "back": -1.6,
+  "sw": [
+   -0.386,
+   0.417,
+   0.894,
+   0.17
+  ],
+  "wr": 0.2,
+  "eye": [
+   0,
+   -0.58,
+   0.28
+  ],
+  "M": {
+   "rimb": {
+    "c": [
+     0.03,
+     0.03,
+     0.033,
+     1
+    ],
+    "me": 0.75,
+    "ro": 0.22,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   },
+   "dark": {
+    "c": [
+     0.02,
+     0.02,
+     0.02,
+     1
+    ],
+    "me": 0.4,
+    "ro": 0.6,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   }
+  },
+  "mats": {
+   "glass": [
+    "glass"
+   ],
+   "glassL": [
+    "lens"
+   ],
+   "material": [
+    "black",
+    [
+     "in",
+     0.045,
+     0.034,
+     0.034
+    ]
+   ],
+   "body": [
+    "Paint_Color"
+   ],
+   "material_5": [
+    "red"
+   ],
+   "silver": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "Default": [
+    "refl"
+   ],
+   "6___Default": [
+    "refl"
+   ],
+   "roofA": [
+    "black",
+    [
+     "fab",
+     0.42,
+     0.41,
+     0.38
+    ]
+   ],
+   "alt:Plast": [
+    "black",
+    [
+     "in",
+     0.035,
+     0.035,
+     0.036
+    ]
+   ],
+   "alt:neishi_a": [
+    "black",
+    [
+     "tx"
+    ]
+   ],
+   "alt:neishi_tex": [
+    "black",
+    [
+     "tx"
+    ]
+   ],
+   "alt:mirrors": [
+    "refl",
+    [
+     "met",
+     0.3,
+     0.32,
+     0.34
+    ]
+   ],
+   "alt:Chrome": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "alt:black_plastic_ref_2": [
+    "black",
+    [
+     "pb",
+     0.015,
+     0.015,
+     0.015
+    ]
+   ],
+   "alt:silver_altima1": [
+    "skip"
+   ],
+   "alt:tianchuang_a": [
+    "skip"
+   ],
+   "alt:weideng3": [
+    "skip"
+   ],
+   "alt:qiandadeng": [
+    "skip"
+   ],
+   "alt:d_glass": [
+    "skip"
+   ],
+   "alt:CH_Mat": [
+    "skip"
+   ],
+   "alt:logo_c": [
+    "skip"
+   ],
+   "alt:shache": [
+    "skip"
+   ],
+   "alt:pasted__layeredShader5": [
+    "skip"
+   ],
+   "alt:Glss_light": [
+    "skip"
+   ],
+   "alt:luntai1": [
+    "skip"
+   ],
+   "alt:lungu": [
+    "skip"
+   ],
+   "alt:Metal": [
+    "skip"
+   ],
+   "alt:red_glass": [
+    "skip"
+   ],
+   "alt:body": [
+    "skip"
+   ],
+   "alt:Black_Plastic_SH": [
+    "skip"
+   ],
+   "alt:logo_light": [
+    "skip"
+   ],
+   "alt:chassis": [
+    "skip"
+   ],
+   "alt:oreange_glaass_emiss": [
+    "skip"
+   ],
+   "alt:black_plastic_1": [
+    "skip"
+   ],
+   "alt:blinn60": [
+    "skip"
+   ]
+  },
+  "wheel": {
+   "material": "tyre",
+   "silver": "rim",
+   "6___Default": "rim",
+   "Default": "rim",
+   "body": "disk"
+  },
+  "mv": [
+   [
+    "sl",
+    -0.585,
+    0.46,
+    0.83,
+    -0.455,
+    0.525,
+    0.92
+   ],
+   [
+    "sr",
+    -0.317,
+    0.46,
+    0.83,
+    -0.195,
+    0.525,
+    0.92
+   ],
+   [
+    "gr",
+    -0.07,
+    0.295,
+    0.65,
+    -0.025,
+    0.37,
+    0.74
+   ]
+  ],
+  "ee": [
+   [
+    0.0006,
+    0.0006,
+    0.006
+   ],
+   [
+    0.0009,
+    0.0022,
+    0.012
+   ]
+  ],
+  "credit": {
+   "author": "",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/nissan-almera-8444a0157e4942bbb577bb8a6d2a3620",
+   "title": "Nissan Almera"
+  }
  }
 }
