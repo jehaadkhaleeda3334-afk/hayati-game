@@ -325,5 +325,1443 @@
     0.012
    ]
   ]
+ },
+ "lexus": {
+  "src": "lx25",
+  "cow": 0.98,
+  "back": -1.5,
+  "sw": [
+   -0.333,
+   0.36,
+   0.815,
+   0.18
+  ],
+  "wr": 0.205,
+  "rim": [
+   "m_leather",
+   "m_leather_dots"
+  ],
+  "eye": [
+   0,
+   -0.6,
+   0.25
+  ],
+  "M": {
+   "rimb": {
+    "c": [
+     0.03,
+     0.03,
+     0.033,
+     1
+    ],
+    "me": 0.75,
+    "ro": 0.22,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   },
+   "dark": {
+    "c": [
+     0.02,
+     0.02,
+     0.02,
+     1
+    ],
+    "me": 0.4,
+    "ro": 0.6,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   }
+  },
+  "mats": {
+   "Backlight": [
+    "red"
+   ],
+   "Extras": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "Extras.001": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "m_Alcantara": [
+    "black",
+    [
+     "fab",
+     0.04,
+     0.038,
+     0.037
+    ]
+   ],
+   "m_Alcantara.001": [
+    "black",
+    [
+     "fab",
+     0.05,
+     0.048,
+     0.046
+    ]
+   ],
+   "m_Brake": [
+    "refl"
+   ],
+   "m_buttons": [
+    "black",
+    [
+     "tx"
+    ]
+   ],
+   "m_buttons_metallic": [
+    "refl",
+    [
+     "tx"
+    ]
+   ],
+   "m_buttons_metallic.001": [
+    "refl",
+    [
+     "tx"
+    ]
+   ],
+   "m_CarbonFiber": [
+    "black",
+    [
+     "pb",
+     0.03,
+     0.03,
+     0.032
+    ]
+   ],
+   "m_Chrome": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "m_Emissive_Taillights": [
+    "red"
+   ],
+   "m_FrontSpotlight": [
+    "refl"
+   ],
+   "m_Glass": [
+    "lens"
+   ],
+   "m_GlassRed": [
+    "red"
+   ],
+   "m_GlassWindows": [
+    "glass"
+   ],
+   "m_headlight": [
+    "refl",
+    [
+     "glow",
+     0.9,
+     0.9,
+     0.85
+    ]
+   ],
+   "m_leather": [
+    "black",
+    [
+     "in",
+     0.05,
+     0.047,
+     0.046
+    ]
+   ],
+   "m_leather_dots": [
+    "black",
+    [
+     "fab",
+     0.05,
+     0.047,
+     0.046
+    ]
+   ],
+   "m_leather_dots_seats": [
+    "black",
+    [
+     "fab",
+     0.27,
+     0.105,
+     0.045
+    ]
+   ],
+   "m_leather_seats": [
+    "black",
+    [
+     "fab",
+     0.27,
+     0.105,
+     0.045
+    ]
+   ],
+   "m_LogoBlack": [
+    "black",
+    [
+     "pb",
+     0.012,
+     0.012,
+     0.012
+    ]
+   ],
+   "m_MetalDark": [
+    "black",
+    [
+     "met",
+     0.12,
+     0.12,
+     0.125
+    ]
+   ],
+   "m_MetalFront": [
+    "chrome",
+    [
+     "met",
+     0.2,
+     0.2,
+     0.21
+    ]
+   ],
+   "m_MetalLight": [
+    "refl",
+    [
+     "met",
+     0.24,
+     0.24,
+     0.25
+    ]
+   ],
+   "m_MetalLight_Tires": [
+    "refl"
+   ],
+   "m_Mirror": [
+    "refl",
+    [
+     "met",
+     0.3,
+     0.32,
+     0.34
+    ]
+   ],
+   "m_Plastic_Color": [
+    "black",
+    [
+     "in",
+     0.055,
+     0.053,
+     0.052
+    ]
+   ],
+   "m_Plastic_Dark": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.029,
+     0.029
+    ]
+   ],
+   "m_Plastic_Rough": [
+    "black",
+    [
+     "in",
+     0.042,
+     0.04,
+     0.04
+    ]
+   ],
+   "m_Screens": [
+    "black",
+    [
+     "scr"
+    ]
+   ],
+   "m_Secondaryheadlights": [
+    "refl"
+   ],
+   "m_Textures_A": [
+    "black",
+    [
+     "tx"
+    ]
+   ],
+   "m_wheels": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "MainCarpaint": [
+    "Paint_Color"
+   ],
+   "material": [
+    "refl",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "Stitch": [
+    "",
+    [
+     "ts"
+    ]
+   ],
+   "TiresClearcoat": [
+    "black",
+    [
+     "pb",
+     0.02,
+     0.02,
+     0.02
+    ]
+   ]
+  },
+  "wheel": {
+   "m_wheels": "tyre",
+   "TiresClearcoat": "rimb",
+   "m_MetalLight_Tires": "rim",
+   "m_Brake": "disk",
+   "material": "rim",
+   "m_Chrome": "rim",
+   "m_LogoBlack": "rimb",
+   "m_Plastic_Dark": "rimb"
+  },
+  "mv": [
+   [
+    "dn",
+    -0.4,
+    0.55,
+    0.83,
+    -0.265,
+    0.61,
+    0.97
+   ],
+   [
+    "dm",
+    -0.445,
+    0.55,
+    0.83,
+    -0.35,
+    0.61,
+    0.97
+   ],
+   [
+    "dm",
+    -0.315,
+    0.55,
+    0.83,
+    -0.22,
+    0.61,
+    0.97
+   ],
+   [
+    "dc",
+    -0.14,
+    0.53,
+    0.76,
+    0.2,
+    0.59,
+    0.94
+   ],
+   [
+    "sl",
+    -0.63,
+    0.42,
+    0.73,
+    -0.42,
+    0.56,
+    0.9
+   ],
+   [
+    "sr",
+    -0.25,
+    0.42,
+    0.73,
+    -0.07,
+    0.56,
+    0.9
+   ],
+   [
+    "gr",
+    -0.11,
+    0.28,
+    0.565,
+    0,
+    0.47,
+    0.76
+   ]
+  ],
+  "ee": [
+   [
+    0.0006,
+    0.0006,
+    0.006
+   ],
+   [
+    0.0016,
+    0.0022,
+    0.012
+   ]
+  ],
+  "credit": {
+   "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)",
+   "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)",
+   "source": "https://sketchfab.com/3d-models/2025-lexus-lc-500-1abfcd9bf08a4828a320216a21003e48",
+   "title": "2025 Lexus LC 500"
+  }
+ },
+ "camry": {
+  "src": "camry",
+  "mirror": 1,
+  "cow": 1.15,
+  "back": -1.6,
+  "sw": [
+   -0.364,
+   0.44,
+   0.895,
+   0.185
+  ],
+  "eye": [
+   0,
+   -0.58,
+   0.28
+  ],
+  "M": {
+   "rimb": {
+    "c": [
+     0.03,
+     0.03,
+     0.033,
+     1
+    ],
+    "me": 0.75,
+    "ro": 0.22,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   },
+   "dark": {
+    "c": [
+     0.02,
+     0.02,
+     0.02,
+     1
+    ],
+    "me": 0.4,
+    "ro": 0.6,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   }
+  },
+  "mats": {
+   "Black": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "Brakes": [
+    "refl"
+   ],
+   "Checker_Emiss": [
+    "refl"
+   ],
+   "D_glass": [
+    "lens"
+   ],
+   "Decals": [
+    "",
+    [
+     "ta"
+    ]
+   ],
+   "Default_Material": [
+    "black",
+    [
+     "in",
+     0.035,
+     0.035,
+     0.035
+    ]
+   ],
+   "Defogger": [
+    "black"
+   ],
+   "Ex_blue": [
+    "black",
+    [
+     "pb",
+     0.01,
+     0.08,
+     0.35
+    ]
+   ],
+   "EX_CarPaint": [
+    "Paint_Color"
+   ],
+   "Ex_chrome": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "EX_Metal": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "Ex_Plasatic_SH": [
+    "black",
+    [
+     "pb",
+     0.015,
+     0.015,
+     0.016
+    ]
+   ],
+   "Ex_Platic": [
+    "black",
+    [
+     "in",
+     0.032,
+     0.032,
+     0.032
+    ]
+   ],
+   "Ex_Silver": [
+    "refl",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "Glaass_surr": [
+    "black",
+    [
+     "pb",
+     0.01,
+     0.01,
+     0.01
+    ]
+   ],
+   "Glass_Light": [
+    "lens"
+   ],
+   "Glass_Ref": [
+    "lens"
+   ],
+   "In_Blue_Button": [
+    "",
+    [
+     "glow",
+     0.02,
+     0.12,
+     0.5
+    ]
+   ],
+   "In_Carpet": [
+    "black",
+    [
+     "fab",
+     0.05,
+     0.046,
+     0.043
+    ]
+   ],
+   "In_Chrome": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "In_Cloth_B": [
+    "black",
+    [
+     "fab",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "In_Cloth_Color": [
+    "black",
+    [
+     "fab",
+     0.33,
+     0.31,
+     0.27
+    ]
+   ],
+   "In_Color_Leather": [
+    "black",
+    [
+     "fab",
+     0.353,
+     0.294,
+     0.158
+    ]
+   ],
+   "In_Color_Plastic": [
+    "black",
+    [
+     "in",
+     0.38,
+     0.328,
+     0.199
+    ]
+   ],
+   "In_Grid_1": [
+    "black",
+    [
+     "in",
+     0.04,
+     0.04,
+     0.04
+    ]
+   ],
+   "In_Leather": [
+    "black",
+    [
+     "fab",
+     0.043,
+     0.041,
+     0.04
+    ]
+   ],
+   "In_Leather_Light": [
+    "black",
+    [
+     "fab",
+     0.446,
+     0.424,
+     0.342
+    ]
+   ],
+   "In_LineP": [
+    "black",
+    [
+     "pb",
+     0.075,
+     0.06,
+     0.05
+    ]
+   ],
+   "In_Metal": [
+    "black",
+    [
+     "in",
+     0.04,
+     0.04,
+     0.04
+    ]
+   ],
+   "In_Plasatic_N": [
+    "black",
+    [
+     "in",
+     0.06,
+     0.058,
+     0.056
+    ]
+   ],
+   "In_Plastic": [
+    "black",
+    [
+     "in",
+     0.04,
+     0.039,
+     0.038
+    ]
+   ],
+   "In_Plastic_Sh": [
+    "black",
+    [
+     "pb",
+     0.012,
+     0.012,
+     0.013
+    ]
+   ],
+   "In_reflector": [
+    "refl",
+    [
+     "met",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "In_Rubber": [
+    "black",
+    [
+     "in",
+     0.035,
+     0.035,
+     0.035
+    ]
+   ],
+   "In_Speaker": [
+    "black",
+    [
+     "fab",
+     0.447,
+     0.429,
+     0.366
+    ]
+   ],
+   "Leather_Dots": [
+    "black",
+    [
+     "fab",
+     0.45,
+     0.447,
+     0.378
+    ]
+   ],
+   "Light_Detail": [
+    "lens"
+   ],
+   "Light_Emiss": [
+    "refl"
+   ],
+   "Light_Reflector": [
+    "refl"
+   ],
+   "Mirror": [
+    "refl",
+    [
+     "met",
+     0.3,
+     0.32,
+     0.34
+    ]
+   ],
+   "OP_Glass": [
+    "lens"
+   ],
+   "Red_Chrome": [
+    "red"
+   ],
+   "Red_glass": [
+    "red"
+   ],
+   "Seat_belt": [
+    "black",
+    [
+     "fab",
+     0.1,
+     0.1,
+     0.1
+    ]
+   ],
+   "Seat_Brown_Lether": [
+    "black",
+    [
+     "fab",
+     0.06,
+     0.02,
+     0.012
+    ]
+   ],
+   "Seat_Chrome": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "Seat_Color_Leather": [
+    "black",
+    [
+     "fab",
+     0.45,
+     0.389,
+     0.262
+    ]
+   ],
+   "Seat_Color_Plastic": [
+    "black",
+    [
+     "in",
+     0.382,
+     0.328,
+     0.199
+    ]
+   ],
+   "Seat_Metal": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "Seat_Plastic_SH": [
+    "black",
+    [
+     "pb",
+     0.015,
+     0.015,
+     0.015
+    ]
+   ],
+   "Seat_Red_Plastic": [
+    "red",
+    [
+     "pb",
+     0.4,
+     0.01,
+     0.01
+    ]
+   ],
+   "Stitch_Black": [
+    "",
+    [
+     "ts"
+    ]
+   ],
+   "WHEEL_TYRE_RING_MAT.002": [
+    "refl"
+   ],
+   "WHEEL_TYRE_THREAD_MAT.002": [
+    "black"
+   ],
+   "Windows": [
+    "glass"
+   ]
+  },
+  "wheel": {
+   "WHEEL_TYRE_THREAD_MAT.002": "tyre",
+   "WHEEL_TYRE_RING_MAT.002": "tyre",
+   "Brakes": "disk",
+   "Ex_chrome": "rim",
+   "Ex_Silver": "rim",
+   "EX_Metal": "rimb",
+   "Ex_Plasatic_SH": "rimb",
+   "Ex_Platic": "dark",
+   "Black": "dark"
+  },
+  "mv": [
+   [
+    "ds",
+    -0.53,
+    0.72,
+    0.83,
+    -0.41,
+    0.78,
+    0.95
+   ],
+   [
+    "dn",
+    -0.305,
+    0.72,
+    0.83,
+    -0.185,
+    0.78,
+    0.95
+   ],
+   [
+    "dm",
+    -0.44,
+    0.74,
+    0.86,
+    -0.28,
+    0.79,
+    0.96
+   ],
+   [
+    "dc",
+    -0.09,
+    0.6,
+    0.91,
+    0.13,
+    0.68,
+    1.04
+   ],
+   [
+    "hz",
+    -0.02,
+    0.56,
+    0.85,
+    0.05,
+    0.62,
+    0.89
+   ],
+   [
+    "sl",
+    -0.575,
+    0.51,
+    0.84,
+    -0.44,
+    0.605,
+    0.94
+   ],
+   [
+    "sr",
+    -0.29,
+    0.51,
+    0.84,
+    -0.15,
+    0.605,
+    0.94
+   ],
+   [
+    "gr",
+    -0.07,
+    0.36,
+    0.63,
+    0.06,
+    0.56,
+    0.86
+   ]
+  ],
+  "ee": [
+   [
+    0.0006,
+    0.0006,
+    0.006
+   ],
+   [
+    0.0016,
+    0.0022,
+    0.012
+   ]
+  ],
+  "credit": {
+   "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)",
+   "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)",
+   "source": "https://sketchfab.com/3d-models/2022-toyota-camry-xv70-hybrid-032e14c718cb4e7e8fbd5b968cb79d04",
+   "title": "2022 Toyota Camry (XV70) Hybrid"
+  }
+ },
+ "hilux": {
+  "src": "hilux",
+  "mirror": 1,
+  "cow": 1.38,
+  "back": -1.0,
+  "sw": [
+   -0.372,
+   0.75,
+   1.17,
+   0.185
+  ],
+  "eye": [
+   0,
+   -0.56,
+   0.3
+  ],
+  "M": {
+   "rimb": {
+    "c": [
+     0.03,
+     0.03,
+     0.033,
+     1
+    ],
+    "me": 0.75,
+    "ro": 0.22,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   },
+   "dark": {
+    "c": [
+     0.02,
+     0.02,
+     0.02,
+     1
+    ],
+    "me": 0.4,
+    "ro": 0.6,
+    "bl": false,
+    "t": 0,
+    "o": 0,
+    "e": 0
+   }
+  },
+  "mats": {
+   "Android_Auto": [
+    "black",
+    [
+     "scr"
+    ]
+   ],
+   "black": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "black_0": [
+    "black",
+    [
+     "pb",
+     0.02,
+     0.02,
+     0.02
+    ]
+   ],
+   "black_1_ext": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "black_ext": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "black_int": [
+    "black",
+    [
+     "in",
+     0.05,
+     0.049,
+     0.048
+    ]
+   ],
+   "black_int_2": [
+    "black",
+    [
+     "in",
+     0.042,
+     0.041,
+     0.04
+    ]
+   ],
+   "black_matt": [
+    "black"
+   ],
+   "black_matte_int": [
+    "black",
+    [
+     "in",
+     0.04,
+     0.039,
+     0.039
+    ]
+   ],
+   "black_metallic_int": [
+    "black",
+    [
+     "pb",
+     0.014,
+     0.014,
+     0.015
+    ]
+   ],
+   "brakepump": [
+    "black"
+   ],
+   "carpaint": [
+    "Paint_Color"
+   ],
+   "chrome": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "chrome_ext": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "chrome_int": [
+    "chrome",
+    [
+     "met",
+     0.4,
+     0.4,
+     0.41
+    ]
+   ],
+   "chrome_matte": [
+    "refl",
+    [
+     "met",
+     0.3,
+     0.32,
+     0.34
+    ]
+   ],
+   "chrome_matte_int": [
+    "refl",
+    [
+     "met",
+     0.3,
+     0.3,
+     0.31
+    ]
+   ],
+   "chromium_ext": [
+    "skip"
+   ],
+   "exhuast_revo": [
+    "black"
+   ],
+   "glass_dashboard": [
+    "lens"
+   ],
+   "glass_h": [
+    "lens"
+   ],
+   "grill_black": [
+    "black"
+   ],
+   "HILUX_EX_WHEEL_DRUM_BRAKE_MAT": [
+    "black"
+   ],
+   "HILUX_EX_WHEEL_TYRE_SHADOW_MAT": [
+    "skip"
+   ],
+   "ind_1": [
+    "",
+    [
+     "pb",
+     0.01,
+     0.01,
+     0.01
+    ]
+   ],
+   "ind_decal": [
+    "",
+    [
+     "ta"
+    ]
+   ],
+   "ind_screen": [
+    "",
+    [
+     "scr"
+    ]
+   ],
+   "leather_int": [
+    "black",
+    [
+     "fab",
+     0.055,
+     0.053,
+     0.051
+    ]
+   ],
+   "light": [
+    "refl"
+   ],
+   "logo_background": [
+    "black",
+    [
+     "pb",
+     0.01,
+     0.01,
+     0.01
+    ]
+   ],
+   "material": [
+    "red"
+   ],
+   "Material_26": [
+    "red"
+   ],
+   "Material_342": [
+    "black"
+   ],
+   "Material_348": [
+    "black"
+   ],
+   "Material_349": [
+    "skip"
+   ],
+   "Material_359": [
+    "skip"
+   ],
+   "Material_361": [
+    "refl"
+   ],
+   "Material_362": [
+    "refl"
+   ],
+   "Material_363": [
+    "red"
+   ],
+   "o_glass": [
+    "orange"
+   ],
+   "plastic_int": [
+    "black",
+    [
+     "in",
+     0.045,
+     0.044,
+     0.043
+    ]
+   ],
+   "plastic_matt": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ],
+   "plastic_roof": [
+    "black",
+    [
+     "in",
+     0.42,
+     0.41,
+     0.36
+    ]
+   ],
+   "plate_cover_titanium": [
+    "black"
+   ],
+   "r_glass": [
+    "red"
+   ],
+   "seat_leather": [
+    "black",
+    [
+     "fab",
+     0.045,
+     0.043,
+     0.042
+    ]
+   ],
+   "seatbelt": [
+    "black",
+    [
+     "fab",
+     0.07,
+     0.07,
+     0.07
+    ]
+   ],
+   "silver": [
+    "chrome",
+    [
+     "met",
+     0.4,
+     0.4,
+     0.41
+    ]
+   ],
+   "sticker_decal": [
+    "",
+    null
+   ],
+   "stitch_int": [
+    "",
+    [
+     "ts"
+    ]
+   ],
+   "tire": [
+    "black"
+   ],
+   "velvet_ground": [
+    "black",
+    [
+     "fab",
+     0.05,
+     0.048,
+     0.046
+    ]
+   ],
+   "velvet_roof": [
+    "black",
+    [
+     "fab",
+     0.42,
+     0.41,
+     0.36
+    ]
+   ],
+   "windows_glass": [
+    "glass"
+   ]
+  },
+  "wheel": {
+   "tire": "tyre",
+   "Material_342": "tyre",
+   "silver": "rim",
+   "chrome": "rim",
+   "chrome_ext": "rim",
+   "HILUX_EX_WHEEL_DRUM_BRAKE_MAT": "disk",
+   "Material_348": "dark",
+   "black_matt": "dark",
+   "black": "dark",
+   "black_1_ext": "dark",
+   "black_ext": "dark",
+   "brakepump": "dark",
+   "black_0": "rimb"
+  },
+  "drop": [
+   [
+    0.22,
+    0.96,
+    1.14,
+    0.33,
+    1.04,
+    1.26,
+    [
+     "ind_1",
+     "ind_decal"
+    ]
+   ],
+   [
+    0.41,
+    0.96,
+    1.14,
+    0.52,
+    1.04,
+    1.26,
+    [
+     "ind_1",
+     "ind_decal"
+    ]
+   ]
+  ],
+  "mv": [
+   [
+    "dm",
+    -0.41,
+    0.97,
+    1.14,
+    -0.335,
+    1.03,
+    1.25
+   ],
+   [
+    "dc",
+    -0.08,
+    0.78,
+    1.1,
+    0.13,
+    0.84,
+    1.25
+   ],
+   [
+    "hz",
+    -0.01,
+    0.895,
+    1.275,
+    0.055,
+    0.95,
+    1.31
+   ],
+   [
+    "sl",
+    -0.585,
+    0.77,
+    1.14,
+    -0.465,
+    0.87,
+    1.235
+   ],
+   [
+    "sr",
+    -0.28,
+    0.77,
+    1.14,
+    -0.165,
+    0.87,
+    1.235
+   ],
+   [
+    "gr",
+    -0.05,
+    0.59,
+    0.93,
+    0.04,
+    0.69,
+    1.1
+   ]
+  ],
+  "ee": [
+   [
+    0.0006,
+    0.0006,
+    0.006
+   ],
+   [
+    0.0016,
+    0.0022,
+    0.012
+   ]
+  ],
+  "credit": {
+   "author": "Asadawut.Kaewma (https://sketchfab.com/asadawut.kaewma)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/toyota-hilux-revo-prerunner-2021-04ae6d8e07e84f55a9e1d7e3261be171",
+   "title": "Toyota Hilux Revo Prerunner 2021"
+  }
  }
 }

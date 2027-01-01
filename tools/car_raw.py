@@ -18,10 +18,10 @@ for o in bpy.data.objects:
     L = np.array([mats.index(n) for n in names]); P.append(co[vi[t]].reshape(-1, 3, 3)); N.append(nr[t].reshape(-1, 3, 3)); U.append(uv.reshape(-1, 2)[t].reshape(-1, 3, 2)); M.append(L[np.minimum(mi, len(L) - 1)]); O.append(np.full(nt, len(objs))); objs.append(o.name)
 P, N, U, M, O = map(np.concatenate, (P, N, U, M, O))
 P = P * (-1, -1, 1); N = N * (-1, -1, 1)
-T = P[np.isin(M, [mats.index(x) for x in ty])].reshape(-1, 3); mid = (T[:, 1].min() + T[:, 1].max()) / 2
+sel = np.isin(O, [objs.index(x[1:]) for x in ty]) if ty[0][0] == '@' else np.isin(M, [mats.index(x) for x in ty]); T = P[sel].reshape(-1, 3); xm = (T[:, 0].min() + T[:, 0].max()) / 2; T = T[abs(T[:, 0] - xm) > (T[:, 0].max() - xm) * .6]; T = T[T[:, 2] < T[:, 2].min() + np.ptp(P[..., 2]) * .3]; mid = (T[:, 1].min() + T[:, 1].max()) / 2
 f, r = T[T[:, 1] > mid], T[T[:, 1] < mid]; c = lambda a, i: (a[:, i].min() + a[:, i].max()) / 2
 s = (wf - wr) / (c(f, 1) - c(r, 1)); off = np.array([-(T[:, 0].min() + T[:, 0].max()) / 2 * s, wr - c(r, 1) * s, -T[:, 2].min() * s]); P = P * s + off
-W = [[(a[:, 0].min() + a[:, 0].max()) / 2 * s + off[0], c(a, 1) * s + off[1], c(a, 2) * s + off[2], (a[:, 2].max() - a[:, 2].min()) / 2 * s, (a[:, 0].max() - a[:, 0].min()) * s] for a in (f[f[:, 0] * s + off[0] > 0], f[f[:, 0] * s + off[0] < 0], r[r[:, 0] * s + off[0] > 0], r[r[:, 0] * s + off[0] < 0])]
+W = [[(a[:, 0].min() + a[:, 0].max()) / 2 * s + off[0], c(a, 1) * s + off[1], (a[:, 1].max() - a[:, 1].min()) / 2 * s, (a[:, 1].max() - a[:, 1].min()) / 2 * s, (a[:, 0].max() - a[:, 0].min()) * s] for a in (f[f[:, 0] * s + off[0] > 0], f[f[:, 0] * s + off[0] < 0], r[r[:, 0] * s + off[0] > 0], r[r[:, 0] * s + off[0] < 0])]
 print(src, 'scale', round(s, 4), 'tris', len(P), 'lo', P.min((0, 1)).round(3), 'hi', P.max((0, 1)).round(3)); print('wheels', np.round(W, 3).tolist())
 d = os.path.dirname(out); tex = {}
 for m in bpy.data.materials:
