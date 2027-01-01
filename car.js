@@ -1,14 +1,14 @@
 // السيارة: هيكل من شبكة نقاط تتعفّص، وفيزياء بأربع كفرات على الأرض الحقيقية. x يمين، y قدام، z فوق.
 const CARS = [
   { name: 'لاندكروزر', hp: [.72, 2.3, .22], grip: 0.84, x4: 1, cd: .62, model: 'lc300', z0: -.695, color: 0xe4e2d8, mass: 2550, power: 200000, fmax: 12800, wb: [1.55, -1.29], track: .815, R: .412, w: .98, L: [2.46, -2.46], floor: -.34, hood: .55, belt: .5, deck: .55, bed: null, cab: [1.0, -1.9, .3, -1.8, 1.18], stripes: 1, vmax: 56, bumpCut: [[1.98, .05], [-1.9, .05]], pillar: -.1, tz: .64, plates: [[2.5, .02, .52, 0], [-2.5, .28, .5, 0]] },
-  { name: 'كامري', hp: [.66, 2.15, .05], grip: 0.9, fwd: 1, cd: .37, model: 'camry', z0: -.617, color: 0xe9e8e3, mass: 1590, power: 100000, fmax: 6300, wb: [1.47, -1.36], track: .8, R: .327, w: .92, L: [2.42, -2.42], floor: -.4, hood: .36, belt: .42, deck: .5, bed: null, cab: [1.0, -1.9, .3, -.9, .83], stripes: 0, vmax: 60, bumpCut: [[1.88, .06], [-1.76, 0]], pillar: -.2, plates: [[2.45, -.235, .56, 0], [-2.41, .2, .5, .1]] },
+  { name: 'كامري', hp: [.66, 2.15, .05], grip: 0.9, fwd: 1, cd: .37, model: 'camry', noSeam: 1, z0: -.617, color: 0xe9e8e3, mass: 1590, power: 100000, fmax: 6300, wb: [1.47, -1.36], track: .78, R: .331, w: .92, L: [2.42, -2.42], floor: -.4, hood: .38, belt: .42, deck: .5, bed: null, cab: [1.0, -1.9, .3, -.9, .83], stripes: 0, vmax: 60, bumpCut: [[1.88, .06], [-1.76, 0]], pillar: -.2, plates: [[2.455, -.14, .46, 0], [-2.425, .205, .46, .1]] },
   { name: 'لكزس', hp: [.68, 2.1, -.04], grip: 1.03, cd: .42, model: 'lexus', z0: -.656, color: 0x8f1420, mass: 1930, power: 262000, fmax: 12600, wb: [1.45, -1.42], track: .805, R: .366, w: .94, L: [2.38, -2.42], floor: -.42, hood: .3, belt: .33, deck: .38, bed: null, cab: [.9, -1.75, .1, -.9, .69], stripes: 0, vmax: 74, bumpCut: [[1.9, -.06], [-1.95, 0]], pillar: -.4, tz: .4, plates: [[2.43, -.34, .46, 0], [-2.49, -.1, .44, 0]] },
-  { name: 'هايلكس', hp: [.74, 2.3, .28], grip: 0.8, x4: 1, cd: .58, model: 'hilux', z0: -.669, color: 0xeceae4, mass: 2080, power: 86000, fmax: 11200, wb: [1.637, -1.434], track: .864, R: .379, w: .95, L: [2.62, -2.62], floor: -.36, hood: .53, belt: .55, deck: .6, bed: null, cab: [1.25, -.95, .45, -.8, 1.1], stripes: 0, vmax: 48, bumpCut: [[2.15, .131], [-2.42, .111]], pillar: .1, tz: .72, plates: [[2.69, -.16, .5, 0], [-2.62, .1, .46, 0]] },
+  { name: 'هايلكس', hp: [.74, 2.3, .28], grip: 0.8, x4: 1, cd: .58, model: 'hilux', noSeam: 1, z0: -.648, color: 0xeceae4, mass: 2080, power: 86000, fmax: 11200, wb: [1.637, -1.434], track: .8, R: .36, w: .93, L: [2.6, -2.66], floor: -.36, hood: .53, belt: .55, deck: .6, bed: null, cab: [1.25, -.95, .45, -.8, 1.1], stripes: 0, vmax: 48, bumpCut: [[2.15, .131], [-2.42, .111]], pillar: .1, tz: .72, plates: [[2.632, -.062, .44, 0], [-2.515, -.06, .44, 0]] },
   { name: 'صني', hp: [.6, 1.98, .15], grip: 0.84, fwd: 1, cd: .36, model: 'sunny', z0: -.589, color: 0x8a8f94, mass: 1070, power: 45000, fmax: 4500, wb: [1.372, -1.205], track: .733, R: .299, w: .85, L: [2.2, -2.2], floor: -.36, hood: .42, belt: .38, deck: .53, bed: null, cab: [1.2, -1.6, .45, -1.05, .9], stripes: 0, vmax: 48, bumpCut: [[1.68, .091], [-1.72, .131]], pillar: -.18, tz: .42, plates: [[2.21, -.18, .46, 0], [-2.17, .17, .44, 0]] },
   { name: 'ألميرا', hp: [.62, 1.98, .14], grip: 0.85, fwd: 1, cd: .36, model: 'almera', z0: -.604, color: 0x8a5226, mass: 1200, power: 49000, fmax: 4900, wb: [1.35, -1.348], track: .751, R: .314, w: .88, L: [2.24, -2.34], floor: -.36, hood: .42, belt: .42, deck: .56, bed: null, cab: [1.2, -1.65, .45, -1.05, .92], stripes: 0, vmax: 49, bumpCut: [[1.8, .096], [-1.95, .116]], pillar: -.1, tz: .5, plates: [[2.275, -.07, .46, 0], [-2.315, .2, .46, 0]] }
 ];
 // عين السواق [يسار، قدام، فوق]
-CARS.forEach(c => c.eye = { lc300: [.424, -.141, .853], camry: [.376, -.13, .545], lexus: [.331, -.227, .42], hilux: [.37, .12, .8], sunny: [.341, -.03, .64], almera: [.335, -.16, .65] }[c.model]);
+CARS.forEach(c => c.eye = { lc300: [.424, -.141, .853], camry: [.364, -.135, .561], lexus: [.331, -.227, .42], hilux: [.3725, .157, .844], sunny: [.341, -.03, .64], almera: [.335, -.16, .65] }[c.model]);
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 // موديل حقيقي (camry.json وأمثاله): نفس اللي ترجعه السيارة المبنية بالكود
@@ -29,7 +29,7 @@ const unGeo = p => { const un = b => b.slice().buffer, q = new Uint16Array(un(p.
   if (p.oc) g.setAttribute('oc', new THREE.BufferAttribute(new Uint8Array(un(p.oc)), 1, true)); // ظل مخبوز: صفر مكشوف، واحد مسدود
   if (p.co) { const c = new Uint8Array(un(p.co)), L = new Float32Array(c.length); for (let i = 0; i < c.length; i++) L[i] = Math.pow(c[i] / 255, 2.2); g.setAttribute('color', new THREE.BufferAttribute(L, 3)); }
   g.setIndex(new THREE.BufferAttribute(new (p.big ? Uint32Array : Uint16Array)(un(p.i)), 1)); return { m: p.m, g }; };
-const LITE = new Set(['lc300', 'lexus']); // الجوال ياخذ نسخة أخف من البودي
+const LITE = new Set(['lc300', 'lexus', 'camry', 'hilux']); // الجوال ياخذ نسخة أخف من البودي
 async function loadModel(name) {
   const J = await loadBin(LITE.has(name) && !Dev.pc ? name + '_m' : name), tl = new THREE.TextureLoader();
   const tx = (f, srgb) => !f ? Promise.resolve(null) : new Promise((ok, no) => tl.load(f, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, 0, no));
@@ -46,7 +46,7 @@ function splitGeo(g, key) {
   return S;
 }
 // وش المواد اللي هي قزاز شبابيك بكل موديل
-const GLASSY = { lc300: /^glass$/, camry: /Index_0_2/, lexus: /^glass$/, hilux: /^glass$/, sunny: /^glass$/, almera: /^glass$/ };
+const GLASSY = { lc300: /^glass$/, camry: /^glass$/, lexus: /^glass$/, hilux: /^glass$/, sunny: /^glass$/, almera: /^glass$/ };
 // خامات السيارة: صبغ بطبقة لمّاعة ورشة معدن، قزاز يبان داخله ويعكس، وغبار وصابون، وتعتيم تحت السيارة وداخلها
 const CARGLSL = `uniform float dU,fU,fT,uF,uG;uniform vec4 uC,uD,cB;uniform vec3 cT;uniform float dI;float cI=0.;varying vec3 vDp;varying vec3 vDn;float dN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 #define DH(o) fract(sin(dot(i+o,vec3(12.99,78.23,37.72)))*43758.5)
@@ -125,24 +125,24 @@ function buildModel(C, env) {
   const bars = [[], []];
   for (const [s, y, zc] of [[1, yf, bf[1]], [-1, yr, br[1]]]) { const L = bars[s > 0 ? 0 : 1]; L.push(put(new T.BoxGeometry(C.w * 1.36, .1, .3, 8, 1, 2).translate(0, y - s * .56, zc - .2), blk), put(new T.BoxGeometry(C.w * 1.24, .05, .09, 8, 1, 1).translate(0, y - s * .48, zc - .2), stl)); for (const o of L) { o.userData.bar = 1; o.visible = false; } }
   // الفواصل
-  { const L = seamsOf(M), S = { F: [], R: [], B: [] }; for (let i = 0; i < L.length; i += 6) { const z = L[i + 2] + C.z0; S[bk((L[i] + L[i + 3]) / 2, (L[i + 1] + L[i + 4]) / 2, z)].push(L[i], L[i + 1], z, L[i + 3], L[i + 4], L[i + 5] + C.z0); } for (const k in S) { if (!S[k].length) continue; const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(S[k], 3)); const o = new T.LineSegments(e, seamMat()); o.renderOrder = 1; g.add(o); soft.push(o); if (k !== 'B') sets[k === 'F' ? 0 : 1].push(o); } }
+  if (!C.noSeam) { const L = seamsOf(M), S = { F: [], R: [], B: [] }; for (let i = 0; i < L.length; i += 6) { const z = L[i + 2] + C.z0; S[bk((L[i] + L[i + 3]) / 2, (L[i + 1] + L[i + 4]) / 2, z)].push(L[i], L[i + 1], z, L[i + 3], L[i + 4], L[i + 5] + C.z0); } for (const k in S) { if (!S[k].length) continue; const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(S[k], 3)); const o = new T.LineSegments(e, seamMat()); o.renderOrder = 1; g.add(o); soft.push(o); if (k !== 'B') sets[k === 'F' ? 0 : 1].push(o); } }
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#f7f6f0'; x.fillRect(0, 0, 256, 64); x.strokeStyle = '#222'; x.lineWidth = 5; x.strokeRect(3, 3, 250, 58); x.fillStyle = '#111'; x.font = '700 38px "IBM Plex Sans Arabic",sans-serif'; x.textAlign = 'center'; x.fillText('ح ي ل  ٢٠٢٦', 128, 45);
   const pm = new T.MeshStandardMaterial({ map: new T.CanvasTexture(cv), roughness: .5, side: T.DoubleSide }); pm.map.colorSpace = T.SRGBColorSpace;
   C.plates.forEach(([y, z, w, tilt], i) => { const q = new T.PlaneGeometry(w, w / 4.2, 4, 2); q.rotateX(Math.PI / 2 + tilt); if (!i) q.rotateZ(Math.PI); q.translate(0, y, z); const o = put(q, pm); if (!i) sets[0].push(o); });
   for (const q of sets) { q[0].userData.mates = q; bump.push(q[0]); }
-  const own = C.rim || C.model === 'hilux', wc = C.rim ? C : { ...C, rim: { style: 'steel', size: 17.5 }, tyre: 'at', tw: .24, wm: made.wm ??= {} }, wheels = M.wheels.map((w, i) => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); if (own) Wheels.build(wc, fx, env, h, q, i % 2, i); for (const p of w.parts) { if (own) continue; const o = new T.Mesh(p.g, made['w' + p.m] ??= partMat(M.mats[p.m], p.m, fx, env, 1)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
+  const own = C.rim, wc = C.rim ? C : { ...C, rim: { style: 'steel', size: 17.5 }, tyre: 'at', tw: .24, wm: made.wm ??= {} }, wheels = M.wheels.map((w, i) => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); if (own) Wheels.build(wc, fx, env, h, q, i % 2, i); for (const p of w.parts) { if (own) continue; const o = new T.Mesh(p.g, made['w' + p.m] ??= partMat(M.mats[p.m], p.m, fx, env, 1)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
   for (const o of soft) { o.userData.o = o.geometry.attributes.position.array.slice(); if (!o.isLine) o.userData.n = o.geometry.attributes.normal.array.slice(); }
   return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT, paint, gW, gS, gB, bars, dI, steerW, dash, cabin };
 }
 // الشنطة: نقص غطاها من نفس البودي ونلفه على مفصلته، وتحته حوض فيه الأغراض. [مفصلة ص، مفصلة ع، حد ص، ع من، ع إلى، نص العرض، الزاوية]
-const LID = { lc300: [-2.0, 1.16, -2.06, .1, 1.14, .76, -1.55], camry: [-1.72, .5, -1.74, .18, .6, .66, -1.15], lexus: [-1.78, .41, -1.8, .02, .5, .62, -1.1], hilux: [-2.56, .12, -2.44, .1, .66, .74, 1.5], sunny: [-1.62, .5, -1.64, .15, .58, .6, -1.15], almera: [-1.68, .52, -1.7, .16, .62, .6, -1.15] };
+const LID = { lc300: [-2.0, 1.16, -2.06, .1, 1.14, .76, -1.55], camry: [-1.93, .47, -1.74, -.07, .6, .66, -1.1, { b: [.69, -2.44, -1.86, 0, .52, .6, .25], t: [.56, -2.3, -1.6, -.12, .44] }], lexus: [-1.7, .4, -1.8, -.05, .5, .62, -1, { b: [.71, -2.5, -1.66, .17, .47], t: [.5, -2.36, -1.72, -.1, .37] }], hilux: [-2.6, .06, -2.44, .1, .66, .74, 1.5, { b: [.71, -2.7, -2.44, .03, .66] }], sunny: [-1.62, .5, -1.64, .15, .58, .6, -1.15], almera: [-1.68, .52, -1.7, .16, .62, .6, -1.15] };
 function openTrunk(car, C, k, L, item) {
   const H = car.lidG, T = THREE; if (!k) { if (H) { for (const [o, ix] of H.back) o.geometry.setIndex(ix); for (const r of [H.g, H.rest]) r.children.forEach(m => m.geometry.dispose()); car.g.remove(H.g, H.bed, H.rest); car.lidG = null; } return; } const q = LID[C.model]; if (!q) return;
   if (!H) {
     // القص على خط مستقيم: المثلث اللي يقطعه الخط ينقسم نصين، نص مع الباب ونص مع البودي
     const g = new T.Group(), rest = new T.Group(), back = [], PL = [[1, -1, q[2]], [2, 1, -q[3]], [2, -1, q[4]], [0, 1, q[5]], [0, -1, q[5]]], ds = (v, p) => v[p[0]] * p[1] + p[2]; g.position.set(0, q[0], q[1]);
     for (const o of car.soft) {
-      if (!o.visible) continue; const e = o.geometry, I = e.index?.array; if (!I) continue; const P = e.attributes.position.array, ats = Object.entries(e.attributes).map(([n, a]) => [n, a, a.itemSize]).sort((a, b) => (b[0] === 'position') - (a[0] === 'position')), A = [], V = [[], []];
+      if (!o.visible) continue; const e = o.geometry, I = e.index?.array; if (!I) continue; if (q[7]) { const [A, B] = lidTris(o, q[7].b); if (!B.length) continue; const n = e.clone(); n.setIndex(B); const m = new T.Mesh(n, o.material); m.position.set(0, -q[0], -q[1]); m.castShadow = o.castShadow; m.renderOrder = o.renderOrder; g.add(m); back.push([o, e.index]); e.setIndex(A); continue; } const P = e.attributes.position.array, ats = Object.entries(e.attributes).map(([n, a]) => [n, a, a.itemSize]).sort((a, b) => (b[0] === 'position') - (a[0] === 'position')), A = [], V = [[], []];
       const vert = i => { const r = []; for (const [, a, z] of ats) for (let c = 0; c < z; c++) r.push(a.getComponent(i, c)); return r; }, put = (w, poly) => { for (let m = 1; m < poly.length - 1; m++) V[w].push(poly[0], poly[m], poly[m + 1]); };
       for (let t = 0; t < I.length; t += 3) {
         const ix = [I[t], I[t + 1], I[t + 2]]; let cut = 1; for (const p of PL) if (ix.every(a => P[a * 3 + p[0]] * p[1] + p[2] <= 0)) { cut = 0; break; } if (!cut) { A.push(...ix); continue; }
@@ -152,9 +152,14 @@ function openTrunk(car, C, k, L, item) {
       [g, rest].forEach((par, w) => { if (!V[w].length) return; const n = new T.BufferGeometry(); let off = 0; for (const [name, , z] of ats) { const F = new Float32Array(V[w].length * z); V[w].forEach((v, m) => { for (let c = 0; c < z; c++) F[m * z + c] = v[off + c]; }); n.setAttribute(name, new T.BufferAttribute(F, z)); off += z; } const m = new T.Mesh(n, o.material); if (!w) m.position.set(0, -q[0], -q[1]); m.castShadow = o.castShadow; m.renderOrder = o.renderOrder; par.add(m); });
       back.push([o, e.index]); e.setIndex(A);
     }
-    const bed = new T.Group(), suv = C.model === 'lc300', dk = new T.MeshStandardMaterial({ color: 0x1a1917, roughness: .95, side: T.BackSide }), b = new T.Mesh(new T.BoxGeometry(q[5] * 1.8, .95, .5), dk); b.position.set(0, q[2] + .44, q[3] + .2); bed.add(b); car.g.add(g, bed, rest); car.lidG = { g, bed, rest, back, key: '', fl: suv ? .3 : q[3] + .06, y: q[2] + .36 }; }
+    const bed = new T.Group(), suv = C.model === 'lc300', dk = new T.MeshStandardMaterial({ color: 0x1a1917, roughness: .95, side: T.BackSide }), B = q[7]?.t, b = new T.Mesh(B ? new T.BoxGeometry(B[0] * 2, B[2] - B[1], B[4] - B[3]) : new T.BoxGeometry(q[5] * 1.8, .95, .5), dk); b.visible = !!B || !q[7]; B ? b.position.set(0, (B[1] + B[2]) / 2, (B[3] + B[4]) / 2) : b.position.set(0, q[2] + .44, q[3] + .2); bed.add(b); car.g.add(g, bed, rest); car.lidG = { g, bed, rest, back, key: '', fl: suv ? .3 : q[3] + .06, y: q[2] + .36 }; }
   const G = car.lidG; G.g.rotation.x = q[6] * k; const key = (L || []).join(); if (key !== G.key) { G.key = key; while (G.bed.children.length > 1) G.bed.remove(G.bed.children[1]); (L || []).forEach((n, i) => { const o = item(n, 1); o.scale.setScalar(.82); o.position.set((i % 2 ? .22 : -.2), G.y + (i >> 1) * -.26 + .1, G.fl + (i > 1 ? .12 : 0)); G.bed.add(o); }); }
 }
+// غطا الشنطة بالموديل الأصلي قطعة لحاله: نطلّع القطع اللي كلها داخل صندوق الغطا بدل ما نقص
+const lidTris = (o, b) => { const P = o.geometry.attributes.position, I = o.geometry.index.array, n = P.count, H = new Map(), R = new Int32Array(n), f = i => { while (R[i] !== i) i = R[i] = R[R[i]]; return i; };
+  for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 4e3) + '_' + Math.round(P.getY(i) * 4e3) + '_' + Math.round(P.getZ(i) * 4e3), h = H.get(k); R[i] = h === undefined ? (H.set(k, i), i) : h; }
+  for (let t = 0; t < I.length; t += 3) { const a = f(I[t]); R[f(I[t + 1])] = a; R[f(I[t + 2])] = a; } const bad = new Uint8Array(n); for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (Math.abs(x) > b[0] || y < b[1] || y > b[2] || z < b[3] || z > b[4] || b[5] && z < b[6] && Math.abs(x) > b[5]) bad[f(i)] = 1; }
+  const A = [], L = []; for (let t = 0; t < I.length; t += 3) (bad[f(I[t])] ? A : L).push(I[t], I[t + 1], I[t + 2]); return [A, L]; };
 // بعد التعفيص: النورمال ينحسب من جديد للي تحرّك بس
 function reNormal(o) {
   if (o.isLine) return; const n0 = o.userData.n, e = o.geometry; e.computeVertexNormals(); if (!n0) return;

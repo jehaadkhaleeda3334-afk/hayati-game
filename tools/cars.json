@@ -931,27 +931,27 @@
     "black",
     [
      "fab",
-     0.33,
-     0.31,
-     0.27
+     0.36,
+     0.325,
+     0.26
     ]
    ],
    "In_Color_Leather": [
     "black",
     [
      "fab",
-     0.353,
-     0.294,
-     0.158
+     0.36,
+     0.325,
+     0.26
     ]
    ],
    "In_Color_Plastic": [
     "black",
     [
      "in",
-     0.38,
-     0.328,
-     0.199
+     0.36,
+     0.32,
+     0.245
     ]
    ],
    "In_Grid_1": [
@@ -976,9 +976,9 @@
     "black",
     [
      "fab",
-     0.446,
-     0.424,
-     0.342
+     0.36,
+     0.325,
+     0.26
     ]
    ],
    "In_LineP": [
@@ -1057,9 +1057,9 @@
     "black",
     [
      "fab",
-     0.45,
-     0.447,
-     0.378
+     0.36,
+     0.325,
+     0.26
     ]
    ],
    "Light_Detail": [
@@ -1120,18 +1120,18 @@
     "black",
     [
      "fab",
-     0.45,
-     0.389,
-     0.262
+     0.36,
+     0.325,
+     0.26
     ]
    ],
    "Seat_Color_Plastic": [
     "black",
     [
      "in",
-     0.382,
-     0.328,
-     0.199
+     0.36,
+     0.32,
+     0.245
     ]
    ],
    "Seat_Metal": [
@@ -1188,6 +1188,59 @@
    "Ex_Platic": "dark",
    "Black": "dark"
   },
+  "drop": [
+   [
+    -0.7,
+    0.2,
+    1.2,
+    0.7,
+    0.7,
+    1.4,
+    [
+     "Decals"
+    ]
+   ],
+   [
+    0.41,
+    0.7,
+    0.83,
+    0.53,
+    0.79,
+    0.95,
+    [
+     "In_Metal",
+     "In_Plastic",
+     "In_Plastic_Sh",
+     "In_Grid_1",
+     "In_Chrome",
+     "In_reflector",
+     "Black",
+     "Default_Material",
+     "Red_Chrome",
+     "Seat_Red_Plastic"
+    ]
+   ],
+   [
+    0.185,
+    0.7,
+    0.83,
+    0.305,
+    0.79,
+    0.95,
+    [
+     "In_Metal",
+     "In_Plastic",
+     "In_Plastic_Sh",
+     "In_Grid_1",
+     "In_Chrome",
+     "In_reflector",
+     "Black",
+     "Default_Material",
+     "Red_Chrome",
+     "Seat_Red_Plastic"
+    ]
+   ]
+  ],
   "mv": [
    [
     "ds",
@@ -1752,7 +1805,7 @@
     0.006
    ],
    [
-    0.0016,
+    0.0026,
     0.0022,
     0.012
    ]

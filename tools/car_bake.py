@@ -124,7 +124,7 @@ def dump(J, name):
         return v
     h = json.dumps(w(J), separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); z = gzip.compress(struct.pack('<I', len(h)) + h + bytes(B), 9, mtime=0); open(f'{OUT}/{name}_z.json', 'w').write(json.dumps({'z': base64.b64encode(z).decode()})); log(name, round(len(z) * 1.3334 / 1e6, 2), 'MB')
 def img(n, px, src=None, q=84, al=False): im = Image.open(f'{SRC}/{src or C["src"]}/{n}.png').convert('RGBA' if al else 'RGB'); im.thumbnail((px, px)); f = io.BytesIO(); im.save(f, 'WEBP' if al else 'JPEG', quality=q); return f'data:image/{"webp" if al else "jpeg"};base64,' + base64.b64encode(f.getvalue()).decode()
-def take(sel, X): return weldv(P[sel].reshape(-1, 3), N[sel].reshape(-1, 3), X)
+def take(sel, X, nq=40): return weldv(P[sel].reshape(-1, 3), N[sel].reshape(-1, 3), X, nq)
 # ---- الداخلية
 INT = dict(P=P, N=N, U=U, M=M, MV=MV, inn=inn, IR=IR, mats=mats, tex=tex, src=C['src'], L=L, solid=solidI)
 if C.get('intsrc'):
@@ -156,7 +156,7 @@ def body(name, e, ew, ec):
     G, K = [], []; tk = [r for r in dict.fromkeys(ER[ext]) if r.startswith('tx')]
     for g in order + tk:
         s = ext & (ER == g)
-        if s.any(): G.append((*take(s, U[s].reshape(-1, 2) if g in tk else np.zeros((s.sum() * 3, 1), np.float32)), e * {'Paint_Color': .8, 'glass': .8, 'black': 1.3 if e < .001 else 2, 'chrome': 1.3 if e < .001 else 2.6, 'refl': 1.6 if e < .001 else 2.6, 'lens': 1 if e < .001 else 2.4, 'red': 1 if e < .001 else 2.4}.get(g, 1), .01)); K.append(g)
+        if s.any(): G.append((*take(s, U[s].reshape(-1, 2) if g in tk else np.zeros((s.sum() * 3, 1), np.float32), 40 if e < .001 or g in ('Paint_Color', 'glass') else 4), e * {'Paint_Color': .8, 'glass': .8, 'black': 1.3 if e < .001 else 2, 'chrome': 1.3 if e < .001 else 3.5, 'refl': 1.6 if e < .001 else 2.6, 'lens': 1 if e < .001 else 2.4, 'red': 1 if e < .001 else 2.4}.get(g, 1), .01)); K.append(g)
     s = cab; col = np.array([r[1:4] if r and len(r) > 3 else (.03, .03, .03) for r in IR], np.float32)[np.repeat(M[s], 3)]
     if s.any(): G.append((*take(s, col), ec, .01)); K.append('cabin')
     nb = len(G); WK = []
@@ -166,7 +166,7 @@ def body(name, e, ew, ec):
             s = q & (ro == g)
             if g == 'skip' or not s.any(): continue
             # اللي ما يبان من برا الكفر ينشال
-            p = P[s] - W[w, :3]; G.append((*weldv(p.reshape(-1, 3), N[s].reshape(-1, 3), np.zeros((s.sum() * 3, 1), np.float32)), ew * {'tyre': 1, 'disk': 2}.get(g, 1), .01)); WK.append((w, g))
+            p = P[s] - W[w, :3]; G.append((*weldv(p.reshape(-1, 3), N[s].reshape(-1, 3), np.zeros((s.sum() * 3, 1), np.float32), 40 if e < .001 else 5), ew * {'tyre': 1, 'disk': 2}.get(g, 1), .01)); WK.append((w, g))
     R = simplify(G); sB = scene(P[live & ~CLEAR & ~wheel]); parts = [enc(g, *r, sB, 0 if g in ('glass', 'lens') else .3 if g != 'cabin' else .45, uv=g in tk, col=g == 'cabin') for g, r in zip(K, R)]; wh = [dict(c=W[i, :3].round(4).tolist(), R=round(float(W[i, 3]), 4), parts=[]) for i in range(4)]
     for (w, g), r in zip(WK, R[nb:]): wh[w]['parts'].append(enc(g, *r, None, 0))
     MT = dict(json.load(open(sys.argv[6]))); MT['cabin'] = dict(c=[1, 1, 1, 1], me=0, ro=.8, bl=False, t=0, o=0, e=0); MT.update(C.get('M', {}))
