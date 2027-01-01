@@ -1,11 +1,13 @@
 // بريدة: حراج السيارات والشريطية، مزاد، معرضك اللي تستأجره أو تشتريه، المحطة والاستراحة.
 const Souq = (() => {
-  const T = THREE, PI = Math.PI, BASE = [0xe4e2d8, 0xe9e8e3, 0x8f1420, 0xeceae4, 0x8a8f94, 0x8a5226], NM = ['لاندكروزر', 'كامري', 'لكزس', 'هايلكس', 'صني', 'ألميرا'], P0 = [8200, 3000, 7000, 6400, 2100, 2300], R = Math.random, pick = a => a[R() * a.length | 0], five = v => Math.max(5, Math.round(v / 5) * 5);
+  const T = THREE, PI = Math.PI, BASE = [0xe4e2d8, 0xe9e8e3, 0x8f1420, 0xeceae4, 0x8a8f94, 0x8a5226], NM = ['لاندكروزر', 'كامري', 'لكزس', 'هايلكس', 'صني', 'ألميرا'], P0 = [13000, 4800, 14400, 6800, 2150, 2500], R = Math.random, pick = a => a[R() * a.length | 0], five = v => Math.max(5, Math.round(v / 5) * 5);
   let G, Z, ar, S = null, yard, lot, gas, E = [], L = [], AU, deal = {}, cust = null, ct = 9, hb = 0, came = 0, pool, door, rentP, staff, annT = 20;
   const rial = v => ar(v) + ' ريال', nm = c => NM[c.m] + ' ' + ar(c.yr), sheet = (...a) => Jobs.sheet(...a), shut = () => Jobs.shut(), say = (...a) => G.say(...a);
   const F = { eng: ['المكينة تنقص زيت', .2, 1], gear: ['القير يتأخر بالتعشيقة', .15, 1], acc: ['مصدومة ومعدولة قدام', .2, 0], ac: ['المكيف ما يبرّد', .06, 1], tyre: ['الكفرات ممسوحة', .05, 1], body: ['حكوك وطعجات بسيطة', .06, 1] };
   const COL = [['بيضا', 0xeae9e4], ['لؤلؤي', 0xdcd6c6], ['فضية', 0x9ba0a4], ['سودا', 0x15171a], ['رصاصية', 0x54585c], ['عنابية', 0x5a1418], ['كحلية', 0x1b2c4a], ['ذهبية', 0x9c8560]];
   const val = (c, seen = 1) => five(P0[c.m] * Math.pow(.935, Math.max(0, 2026 - c.yr)) * (1 - Math.min(.3, c.km / 1100)) * (1 - (seen ? c.f.reduce((a, k) => a + F[k][1], 0) : 0)) * (c.pol ? 1.07 : 1));
+  // أي سيارة عنده لها قيمة: حتى الأولى اللي بدون أوراق من الحراج
+  const paper = m => S.meta?.[m] || { id: 0, m, yr: m > 1 ? 2025 : 2015, km: m > 1 ? 12 : 180, cn: 'مستعملة', col: BASE[m], f: [] }, worth = m => val(paper(m), 0);
   const fixC = (c, k) => five(val({ ...c, f: [], pol: 0 }) * F[k][1] * .5);
   // الشريطية: كل واحد له طبعه
   const TR = [
@@ -36,15 +38,15 @@ const Souq = (() => {
     D.buy = p => { const m = mem(t); m.n++; m.last = S.day; m.car = NM[c.m]; m.hard = p < D.ask0 * .86 ? 1 : 0; const i = S.sq.cars.indexOf(c); if (i >= 0) S.sq.cars[i] = null; delete c.ins; c.cost = p; S.sq.hold = c; sync(); G.blip(990); say(W.n + ': «' + W.bye + '»', nm(c) + ' بـ' + rial(p)); Life.store(); take(); }; Jobs.nego(D);
   }
   // وين تروح السيارة بعد الشراء
-  const trade = m => { const o = S.meta[m]; return o ? five(val(o) * .82) : 0; };
+  const trade = m => S.cars.includes(m) ? five(val(paper(m)) * .82) : 0;
   function take() {
     const c = S.sq.hold, q = S.sq; if (!c) return; const has = S.cars.includes(c.m), tv = has ? trade(c.m) : 0;
-    sheet('مبروك ' + nm(c), [['ودّها معرضي أبيعها', q.own && q.stk.length < 4 && c.m < 2 ? () => { q.stk.push(c); q.hold = null; c.ask ??= five(val(c) * 1.12); shut(); sync(); say('السايق ودّاها معرضك'); Life.store(); } : null, c.m > 1 ? 'اللكزس تسوقها أنت' : !q.own ? 'ما عندك معرض، استأجر المحل اللي جنب البقالة' : q.stk.length > 3 ? 'معرضك مليان' : 'باقي لك ' + ar(4 - q.stk.length)], ['أسوقها أنا', () => { q.hold = null; own(c, tv); }, tv ? 'وتبيع القديمة بـ' + rial(tv) : has && c.m < 2 ? 'وسيارتك الأولى ترجع لبيت أهلك' : '']], info(c));
+    sheet('مبروك ' + nm(c), [['ودّها معرضي أبيعها', q.own && q.stk.length < 4 && c.m < 2 ? () => { q.stk.push(c); q.hold = null; c.ask ??= five(val(c) * 1.12); shut(); sync(); say('السايق ودّاها معرضك'); Life.store(); } : null, c.m > 1 ? 'اللكزس تسوقها أنت' : !q.own ? 'ما عندك معرض، استأجر المحل اللي جنب البقالة' : q.stk.length > 3 ? 'معرضك مليان' : 'باقي لك ' + ar(4 - q.stk.length)], ['أسوقها أنا', () => { q.hold = null; own(c, tv); }, tv ? 'وتبيع القديمة بـ' + rial(tv) : '']], info(c));
   }
-  function own(c, tv = 0) { S.money += tv; S.meta[c.m] = { id: c.id, m: c.m, yr: c.yr, km: c.km, cn: c.cn, col: c.col, f: c.f, pol: c.pol, cost: c.cost }; if (!S.cars.includes(c.m)) S.cars.push(c.m); shut(); Jobs._.drive(c.m); say('مبروك عليك', 'واقفة مكان سيارتك'); Life.hud(1); Life.store(); }
+  function own(c, tv = 0) { S.money += tv; Garage.drop(c.m); S.meta[c.m] = { id: c.id, m: c.m, yr: c.yr, km: c.km, cn: c.cn, col: c.col, f: c.f, pol: c.pol, cost: c.cost }; if (!S.cars.includes(c.m)) S.cars.push(c.m); shut(); Jobs._.drive(c.m); say('مبروك عليك', 'واقفة مكان سيارتك'); Life.hud(1); Life.store(); }
   // ---- البيع على الشريطي
-  const mine = () => { const L0 = []; const m = S.car, o = S.meta[m] || (m > 1 ? { id: 0, m, yr: 2025, km: 12, cn: 'من المعرض', col: BASE[m], f: [] } : null); if (o) L0.push([o, 'سيارتك', () => { delete S.meta[m]; if (m > 1) { S.cars = S.cars.filter(k => k !== m); Jobs._.drive(1); } else Jobs._.drive(m); say('انباعت', 'أخوك جاب لك سيارتك الأولى'); }]); S.sq.stk.forEach(c => L0.push([c, 'بمعرضك', () => { S.sq.stk = S.sq.stk.filter(q => q !== c); }])); return L0; };
-  function trader(t) { if (!Jobs._.open(8, 23)) return say(Life.praying ? 'مقفل للصلاة' : 'الحراج مقفل'); const W = TR[t]; sheet(W.n + ': «' + hello(t) + '»', [...mine().map(([c, w, rm]) => ['أبيع عليك ' + nm(c), () => ask(c, rm, t), w]), ...(S.meta[S.car] || S.car > 1 ? [] : [['تشتري سيارتي؟', () => say('«هذي عطية أبوك يا ولدي»', 'ما تنباع، اشتر وحدة وبعها')]]), ['انصحني', () => say('«' + pick(['لا تشتري بالليل، العيب ما يبان', 'افحص قبل تدفع، ولو من أخوك', 'اشترها بعيبها، صلّحها، وبعها بربح', 'اللي يحلف كثير، افحص سيارته مرتين', 'المكسب بالشراء مو بالبيع']) + '»')]], 'معك ' + rial(S.money)); }
+  const mine = () => { const L0 = []; if (S.cars.length > 1) for (const m of S.cars) L0.push([paper(m), m === S.car ? 'اللي تسوقها' : 'ببيتك', () => { Jobs._.lose(m); say('انباعت'); }]); S.sq.stk.forEach(c => L0.push([c, 'بمعرضك', () => { S.sq.stk = S.sq.stk.filter(q => q !== c); }])); return L0; };
+  function trader(t) { if (!Jobs._.open(8, 23)) return say(Life.praying ? 'مقفل للصلاة' : 'الحراج مقفل'); const W = TR[t]; sheet(W.n + ': «' + hello(t) + '»', [...mine().map(([c, w, rm]) => ['أبيع عليك ' + nm(c), () => ask(c, rm, t), w]), ...(S.cars.length > 1 ? [] : [['تشتري سيارتي؟', () => say('ما عندك غيرها', 'اشتر وحدة أول، أو بدّلها بالمعرض')]]), ['انصحني', () => say('«' + pick(['لا تشتري بالليل، العيب ما يبان', 'افحص قبل تدفع، ولو من أخوك', 'اشترها بعيبها، صلّحها، وبعها بربح', 'اللي يحلف كثير، افحص سيارته مرتين', 'المكسب بالشراء مو بالبيع']) + '»')]], 'معك ' + rial(S.money)); }
   function ask(c, rm, t) { const W = TR[t]; if (!c.f.length) return offer(c, rm, t, five(val(c) * (.84 + R() * .08)), 0); sheet('فيها: ' + c.f.map(k => F[k][0]).join('، '), [['قل له بالعيب', () => offer(c, rm, t, five(val(c) * (.86 + R() * .08)), 0), 'سعر أقل، وثقة'], ['خله هو يكتشف', () => { if (R() < .5) { mem(t).bad = S.day; G.blip(220); return offer(c, rm, t, five(val(c) * .74), 2, 'فحصتها، وليش ما قلت؟ '); } offer(c, rm, t, five(val(c, 0) * .82), 0); }, 'يمكن ينتبه ويزعل']], W.n + ' يلف حول السيارة'); }
   function offer(c, rm, t, v, n, pre = '') { sheet(TR[t].n + ': «' + pre + 'عطيتك ' + rial(v) + '»', [['تم، حلال عليك', () => { S.money += v; rm(); sync(); shut(); G.blip(990); say('+' + rial(v), c.cost ? (v >= c.cost ? 'ربحت ' + rial(v - c.cost) : 'خسرت ' + rial(c.cost - v)) : ''); Life.hud(1); Life.store(); }, c.cost ? 'شريتها بـ' + rial(c.cost) : ''], ['زد شوي', n < 2 ? () => { if (R() < .6 - n * .25) offer(c, rm, t, five(v * 1.06), n + 1, 'عشانك، '); else offer(c, rm, t, v, 2, 'والله ما تجيب أكثر. '); } : null, n < 2 ? '' : 'ما يزيد'], ['لا، خلها معي', shut]], nm(c)); }
   // ---- المزاد
@@ -117,7 +119,7 @@ const Souq = (() => {
   }
   return {
     init(g) { G = g; Z = City2.Z; ar = Jobs.ar; build(); Life.acts.push({ get x() { return cust ? cust.g.position.x : 1e6; }, get y() { return cust ? cust.g.position.y : 1e6; }, r: 2.8, label: () => 'كلّم الزبون', fn: () => talk(), when: () => cust?.here && !cust.out }); },
-    tick, night(k) { hb = k; if (pool) pool.visible = k > .05 && pool.userData.d; }, paved, newDay, counter, color: i => Life.S?.meta?.[i]?.col ?? BASE[i], harm: i => { const f = Life.S?.meta?.[i]?.f || []; return f.includes('eng') ? .5 : f.includes('gear') ? .34 : 0; }, healed(i) { const c = Life.S?.meta?.[i]; if (c) c.f = c.f.filter(k => k !== 'eng' && k !== 'gear' && k !== 'body'); },
+    tick, night(k) { hb = k; if (pool) pool.visible = k > .05 && pool.userData.d; }, paved, newDay, counter, color: i => Life.S?.meta?.[i]?.col ?? BASE[i], harm: i => { const f = Life.S?.meta?.[i]?.f || []; return f.includes('eng') ? .5 : f.includes('gear') ? .34 : 0; }, worth, paper, mine, healed(i) { const c = Life.S?.meta?.[i]; if (c) c.f = c.f.filter(k => k !== 'eng' && k !== 'gear' && k !== 'body'); },
     val, nm, own, sync, info, trade, NM, get cust() { return cust; }, _: { look, take, trader, auction, manage, rent, talk, gen, TR, get au() { return au; }, E, L }
   };
 })();

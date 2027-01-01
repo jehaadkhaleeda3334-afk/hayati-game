@@ -18,8 +18,8 @@ const Pals = (() => {
   let fol = null; function follow(o) { fol = o; if (Life.active) S().nav = null; G.say('الطريق لـ' + o.n, 'مكانه على الخريطة'); }
   function jump(o) { shut(); const p = at(o), k = Math.random() * 6.28; if (Life.on) { Life._t.out(p.x + Math.cos(k) * 2.2, p.y + Math.sin(k) * 2.2, k + Math.PI); } let bx = p.x, by = p.y; for (let r = 6; r < 40; r += 3) { let ok = 0; for (let q = 0; q < 12; q++) { const x = p.x + Math.cos(q * .524) * r, y = p.y + Math.sin(q * .524) * r; if (curbAt(x, y) < .05 && !G.World.near(x, y).some(s => Math.hypot(s.x - x, s.y - y) < s.r + 2.6)) { bx = x; by = y; ok = 1; break; } } if (ok) break; } G.place(bx, by, Math.atan2(p.y - by, p.x - bx) - Math.PI / 2); G.camReset(); G.say('وصلت عند ' + o.n); }
   // ---- البيع
-  function mine() { const s = S(), L = [], m = s.meta?.[s.car]; if (m) L.push([m, 'سيارتك', () => { delete s.meta[s.car]; Jobs._.drive(s.car); }]); else if (s.car === 2) L.push([{ id: 0, m: 2, yr: 2025, km: 12, cn: 'عنابية', col: 0x8f1420, f: [] }, 'سيارتك', () => { s.cars = s.cars.filter(k => k !== 2); delete s.meta?.[2]; Jobs._.drive(1); }]); for (const c of s.sq?.stk || []) L.push([c, 'بمعرضك', () => { s.sq.stk = s.sq.stk.filter(q => q.id !== c.id); }]); return L; }
-  function cars(o) { const L = mine(); if (!L.length) return G.say('سيارتك هدية أبوك، ما تنباع', 'اشتر وحدة من الحراج وبعها'); sheet('وش تبيع عليه؟', L.map(([c, w, rm]) => [Souq.nm(c), () => { rmv = rm; price(o, 'sell', c); }, w])); }
+  const mine = () => Souq.mine();
+  function cars(o) { const L = mine(); if (!L.length) return G.say('ما عندك غير سيارة وحدة', 'اشتر ثانية وبعها'); sheet('وش تبيع عليه؟', L.map(([c, w, rm]) => [Souq.nm(c), () => { rmv = rm; price(o, 'sell', c); }, w])); }
   let rmv = null; function price(o, k, c) { const v = c ? Souq.val(c) : 3000, five = q => Math.max(5, Math.round(q / 5) * 5), P = c ? [0, .7, .85, 1, 1.15, 1.35].map(q => q ? five(v * q) : 0) : [1000, 2000, 3000, 4500, 6000, 8000]; sheet(c ? 'بكم تبيع ' + Souq.nm(c) + '؟' : 'كم تعطيه بسيارته؟', P.map(q => [q ? rial(q) : 'هدية ببلاش', k === 'buy' && S().money < q ? null : () => send(o, k === 'sell' ? { k, c: slim(c), v: q } : { k, v: q })]), c ? 'تسوى بالسوق ' + rial(v) : 'معك ' + rial(S().money)); }
   function drop() { off = null; delete out.o; wait = 0; }
   // رده على عرضك
@@ -33,7 +33,7 @@ const Pals = (() => {
     if (!life) return answer(f, 0); const s = S();
     if (f.k === 'cash') return sheet(o.n + ' يعطيك ' + rial(v), [['خذها', () => { s.money += v; answer(f, 1); G.blip(990); G.say('+' + rial(v), 'من ' + o.n); Life.hud(1); Life.store(); }], no]);
     if (f.k === 'sell') { const c = clean(f.c); if (!c) return answer(f, 0); return sheet(o.n + ' يبيع عليك ' + Souq.nm(c), [[v ? 'اشترها بـ' + rial(v) : 'خذها هدية', s.money >= v ? () => { s.money -= v; answer(f, 1); G.blip(990); get(c, v); Life.hud(1); Life.store(); } : null, s.money < v ? 'فلوسك ما تكفي' : ''], no], Souq.info(c) + (c.f.length ? '، وفيها عيوب' : '، ونظيفة') + '، تسوى ' + rial(Souq.val(c))); }
-    if (f.k === 'buy') { const L = mine(); return sheet(o.n + ' يشتري سيارتك بـ' + rial(v), [...(L.length ? L.map(([c, w, rm]) => ['بع ' + Souq.nm(c), () => { rm(); Souq.sync(); s.money += v; answer(f, 1, { c: slim(c) }); G.blip(990); G.say('+' + rial(v), 'بعتها على ' + o.n); Life.hud(1); Life.store(); }, w + '، تسوى ' + rial(Souq.val(c))]) : [['ما عندك سيارة تنباع', null, 'هدية أبوك ما تنباع']]), no]); }
+    if (f.k === 'buy') { const L = mine(); return sheet(o.n + ' يشتري سيارتك بـ' + rial(v), [...(L.length ? L.map(([c, w, rm]) => ['بع ' + Souq.nm(c), () => { rm(); Souq.sync(); s.money += v; answer(f, 1, { c: slim(c) }); G.blip(990); G.say('+' + rial(v), 'بعتها على ' + o.n); Life.hud(1); Life.store(); }, w + '، تسوى ' + rial(Souq.val(c))]) : [['ما عندك سيارة تنباع', null, 'ما عندك غير وحدة']]), no]); }
     answer(f, 0);
   }
   function tick(dt, playing) {

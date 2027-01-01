@@ -151,7 +151,7 @@ function reNormal(o) {
 }
 
 function buildCar(C, env) {
-  if (C.model && MODELS[C.model]) return buildModel(C, env);
+  if (C.model && MODELS[C.model]) { const c = buildModel(C, env); if (C.mod) Garage.dress(c, C, env); return c; }
   const T = THREE, g = new T.Group(), soft = [], [yf, yr] = C.L, W = C.w, wz = -.3;
   const std = o => new T.MeshStandardMaterial({ envMap: env, envMapIntensity: .9, ...o });
   const paint = std({ color: C.color, roughness: .34, metalness: .25, side: T.DoubleSide }), black = std({ color: 0x17181a, roughness: .65 }),
@@ -273,7 +273,7 @@ class Body {
     this.cor = [1, -1].flatMap(s => [new THREE.Vector3(s * C.w, C.L[0], C.hood - .2), new THREE.Vector3(s * C.w, C.L[1], C.deck - .2)]); this.pts.push(...this.cor);
     this.a = V(); this.b = V(); this.n = V(); this.u = V(); this.f = V(); this.s = V(); this.t = V(); this.r = V(); this.iq = new THREE.Quaternion(); this.dq = new THREE.Quaternion();
   }
-  setMods(m) { this.m = m || {}; this.rest = .34 + (this.m.susp ? .06 : 0); this.c = this.C.mass * (this.m.susp ? 2.15 : 1.7); }
+  setMods(m) { this.m = m || {}; this.rest = .34 + (this.m.susp ? .06 : 0) + (this.C.ride || 0); this.ts = this.m.tyre ? 1 : this.C.sand || 0; this.c = this.C.mass * (this.m.susp ? 2.15 : 1.7); }
   invI(v) { this.iq.copy(this.q).conjugate(); v.applyQuaternion(this.iq); v.x /= this.I[0]; v.y /= this.I[1]; v.z /= this.I[2]; return v.applyQuaternion(this.q); }
   force(F, r) { this.F.add(F); this.M.add(this.t.crossVectors(r, F)); }
   // قير أوتوماتيك: عزم حسب الدوران، ونتعة خفيفة مع كل نقلة
@@ -307,7 +307,7 @@ class Body {
       let N = this.k * Math.min(pen, .32) + clamp(this.c * vp, -this.k * pen, this.k * .5); if (pen > .32) N += (pen - .32) * this.k * 9; N = Math.max(0, Math.min(N, C.mass * 60));
       const sf = sq; if (!front) this.surf = sf; let pk = 0; if (sf === 2) { snd++; const ky = Math.floor(b.x * 2.2) * 262144 + Math.floor(b.y * 2.2); if (ky !== this.tc[i]) { this.tc[i] = ky; this.pk[i] = TRK.get(ky) || 0; if (TRK.size > 50000) TRK.clear(); TRK.set(ky, Math.min(8, this.pk[i] + 1)); } pk = Math.min(1, this.pk[i] / 6); }
       const rc = C.x4 ? [.85, .55, .5][this.dr] : 1.25, plow = sf === 2 ? .4 * clamp(sp / 20, 0, 1.1) * rc * (1 - .38 * soft) * (1 - .55 * pk) : 0;
-      const mu = sf === 2 ? .55 + .15 * soft + (low ? .04 : 0) + (this.m.tyre ? .07 : 0) + (this.board > 0 ? .35 : 0) + .1 * pk - .24 * this.sink : [1.05 - .12 * soft, .74 + .05 * soft, .55, .82, .82, .66][sf] * (C.grip || 1), roll = sf === 2 ? (.1 + (this.board > 0 ? .1 : .5) * this.sink) * (1 - .38 * soft) * (this.m.tyre ? .88 : 1) * (1 - .4 * pk) + plow + (this.sink > .8 && !(this.board > 0) ? (this.sink - .8) * 3.2 : 0) : [.012 + .014 * soft, .05, .11, .035, .03, .06][sf];
+      const mu = sf === 2 ? .55 + .15 * soft + (low ? .04 : 0) + .07 * (this.ts || 0) + (this.board > 0 ? .35 : 0) + .1 * pk - .24 * this.sink : [1.05 - .12 * soft, .74 + .05 * soft, .55, .82, .82, .66][sf] * (C.grip || 1) * (this.brk > 0 ? C.brake || 1 : 1), roll = sf === 2 ? (.1 + (this.board > 0 ? .1 : .5) * this.sink) * (1 - .38 * soft) * (1 - .12 * (this.ts || 0)) * (1 - .4 * pk) + plow + (this.sink > .8 && !(this.board > 0) ? (this.sink - .8) * 3.2 : 0) : [.012 + .014 * soft, .05, .11, .035, .03, .06][sf];
       const st = front ? this.steer : 0; f.set(-Math.sin(st), Math.cos(st), 0).applyQuaternion(this.q).addScaledVector(n, -f.dot(n)).normalize(); s.crossVectors(f, n).normalize();
       const c = r.clone().addScaledVector(u, -(this.rest + C.R - pen)), v = this.velAt(c, new THREE.Vector3()), vl = v.dot(f), vs = v.dot(s);
       const all = this.dr > 0, drv = all || (C.fwd ? front : !front) ? 1 / (all ? 4 : 2) : 0, FM = C.fmax * (low ? 2.2 : 1), VM = C.vmax * (low ? .27 : 1); let Fl = 0;
@@ -329,7 +329,7 @@ class Body {
     const was = this.bog; if (this.sink > .6 && sp < 1.8 && snd > 1 && !(this.board > 0) && !(this.pull > 0) && !this.tow) { if (!this.bog) this.rk = { d: 0, t: 0, a: 0, saw: 0, ls: this.steer, ph: 0, tip: '', s: 0, f: .45, b: .45, fe: .45, be: .45, dir: 0 }; this.bog = 1; } else if (this.sink < .45 || this.board > 0 || this.pull > 0 || this.tow || snd < 2) this.bog = 0; if (was && !this.bog) this.rk.a = 0;
     // التغريز: السيارة بحفرة رمل قصيرة (الجرّة). ترجع وتقدّم فتطول الجرّة شوي شوي، ولما تطول وتجي لآخرها بسرعة تطلع. والدعس وهي واقفة يغوّصها
     if (this.bog) { const k = this.rk, d = this.thr > .12 ? 1 : this.brk > .12 && !this.norev ? -1 : 0, vf = this.v.dot(fw), S = clamp(soft, 0, 1), g = d > 0 ? this.thr : d < 0 ? this.brk : 0; k.saw = clamp(k.saw * Math.exp(-dt * .8) + Math.abs(this.steer - k.ls) * .9, 0, 1); k.ls = this.steer; k.ph += dt * 1.3 + Math.abs(vf) * dt * 2.2;
-      const A = [1.95, 2.4, 2.9][this.dr] * (1 + .4 * S) * (this.m.tyre ? 1.15 : 1) * (this.m.lock ? 1.15 : 1) * (1 + .12 * k.saw) * (1 - .28 * clamp((this.sink - .6) / .4, 0, 1)) * g, m = d && Math.abs(vf) < .3 ? d : vf, over = m > 0 ? k.s - k.fe : -k.be - k.s, need = [2.9, 2.5, 2.2][this.dr];
+      const A = [1.95, 2.4, 2.9][this.dr] * (1 + .4 * S) * (1 + .15 * (this.ts || 0)) * (this.m.lock ? 1.15 : 1) * (1 + .12 * k.saw) * (1 - .28 * clamp((this.sink - .6) / .4, 0, 1)) * g, m = d && Math.abs(vf) < .3 ? d : vf, over = m > 0 ? k.s - k.fe : -k.be - k.s, need = [2.9, 2.5, 2.2][this.dr];
       if (over > 0 && Math.abs(vf) > need) { this.bog = 0; this.sink = .22; this.board = 2.4; this.free = 1; }
       else { let q = vf + (d * A - fw.z * 3.4) * dt; const fr = (d ? .22 : 1.5) + (over > 0 ? 2.6 + A * .6 : 0) + (d && d * vf < -.05 ? 3 : 0), dv = Math.min(Math.abs(q), fr * dt); q -= Math.sign(q) * dv; k.s += q * dt; if (k.s > k.f) k.f = k.s; if (-k.s > k.b) k.b = -k.s; const sg = Math.abs(q) > .05 ? Math.sign(q) : 0; if (sg && sg !== k.dir) { k.dir = sg; k.fe = k.f; k.be = k.b; }
         const spin = g > .45 && Math.abs(q) < .25; k.t = spin ? k.t + dt : 0; if (k.t > .5) this.sink += dt * .075 * g; else this.sink -= Math.abs(q) * dt * .07; this.sink = clamp(this.sink, .62, 1); k.tip = k.t > 1.2 ? 'long' : k.f + k.b < 1.3 ? 'rock' : 'go';
