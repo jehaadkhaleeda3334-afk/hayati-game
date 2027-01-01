@@ -1,0 +1,329 @@
+{
+ "lc300": {
+  "src": "lc",
+  "cow": 1.15,
+  "back": -2.2,
+  "sw": [
+   -0.43,
+   0.47,
+   1.264,
+   0.19
+  ],
+  "eye": [
+   0,
+   -0.58,
+   0.31
+  ],
+  "mats": {
+   "CarPaint": [
+    "Paint_Color"
+   ],
+   "BlackPlastic_Shiny": [
+    "black",
+    [
+     "pb",
+     0.016,
+     0.016,
+     0.018
+    ]
+   ],
+   "BlackPlastic_Shiny2": [
+    "black",
+    [
+     "pb",
+     0.016,
+     0.016,
+     0.018
+    ]
+   ],
+   "BlackPlastic_Rough": [
+    "black",
+    [
+     "in",
+     0.032,
+     0.031,
+     0.031
+    ]
+   ],
+   "MetalBlack": [
+    "black",
+    [
+     "in",
+     0.04,
+     0.04,
+     0.042
+    ]
+   ],
+   "Chrome": [
+    "chrome",
+    [
+     "met",
+     0.45,
+     0.455,
+     0.47
+    ]
+   ],
+   "Metal_Grey": [
+    "refl",
+    [
+     "met",
+     0.34,
+     0.34,
+     0.35
+    ]
+   ],
+   "Light_White_Back": [
+    "refl"
+   ],
+   "BackSpotLight": [
+    "refl"
+   ],
+   "SpotLight": [
+    "refl"
+   ],
+   "Front_Light": [
+    "refl",
+    [
+     "glow",
+     0.9,
+     0.9,
+     0.85
+    ]
+   ],
+   "RearMirror_Light": [
+    "refl",
+    [
+     "glow",
+     0.9,
+     0.9,
+     0.85
+    ]
+   ],
+   "Light_Red_Back": [
+    "red"
+   ],
+   "Light_Red_Back_Lower": [
+    "red"
+   ],
+   "GlassRed": [
+    "red"
+   ],
+   "ClearGlass": [
+    "glass"
+   ],
+   "Light_glass": [
+    "lens"
+   ],
+   "Mirror": [
+    "refl",
+    [
+     "met",
+     0.3,
+     0.32,
+     0.34
+    ]
+   ],
+   "Plastic_Beige": [
+    "black",
+    [
+     "in",
+     0.27,
+     0.225,
+     0.16
+    ]
+   ],
+   "White_Leather_Seats": [
+    "black",
+    [
+     "fab",
+     0.52,
+     0.44,
+     0.31
+    ]
+   ],
+   "White_Leather_Body": [
+    "black",
+    [
+     "fab",
+     0.52,
+     0.44,
+     0.31
+    ]
+   ],
+   "Leather_Points": [
+    "black",
+    [
+     "fab",
+     0.48,
+     0.41,
+     0.29
+    ]
+   ],
+   "Fabric": [
+    "black",
+    [
+     "fab",
+     0.2,
+     0.18,
+     0.15
+    ]
+   ],
+   "Black_Leather": [
+    "black",
+    [
+     "fab",
+     0.05,
+     0.047,
+     0.045
+    ]
+   ],
+   "Leather_Handles": [
+    "black",
+    [
+     "fab",
+     0.06,
+     0.056,
+     0.052
+    ]
+   ],
+   "Wood": [
+    "black",
+    [
+     "pb",
+     0.085,
+     0.04,
+     0.02
+    ]
+   ],
+   "Buttons": [
+    "black",
+    [
+     "tx"
+    ]
+   ],
+   "Textures_A": [
+    "black",
+    [
+     "tx"
+    ]
+   ],
+   "Screens": [
+    "black",
+    [
+     "scr"
+    ]
+   ],
+   "Wheel": [
+    "black",
+    [
+     "in",
+     0.03,
+     0.03,
+     0.03
+    ]
+   ]
+  },
+  "wheel": {
+   "Wheel": "tyre",
+   "Chrome": "rim",
+   "Metal_Grey": "rim",
+   "CarPaint": "rim",
+   "MetalBlack": "disk",
+   "BlackPlastic_Shiny": "disk",
+   "BlackPlastic_Rough": "disk",
+   "BlackPlastic_Shiny2": "disk"
+  },
+  "credit": {
+   "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)",
+   "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)",
+   "source": "https://sketchfab.com/3d-models/2024-toyota-land-cruiser-lc300-vxr-409-tt-0937e2b405964856a1aac96f54861274",
+   "title": "2024 Toyota Land Cruiser LC300 VXR 409 TT"
+  },
+  "mv": [
+   [
+    "dn",
+    -0.57,
+    0.7,
+    1.2,
+    -0.455,
+    0.75,
+    1.33
+   ],
+   [
+    "ds",
+    -0.385,
+    0.7,
+    1.2,
+    -0.27,
+    0.75,
+    1.33
+   ],
+   [
+    "dm",
+    -0.48,
+    0.7,
+    1.2,
+    -0.36,
+    0.75,
+    1.345
+   ],
+   [
+    "hz",
+    -0.03,
+    0.54,
+    1.19,
+    0.03,
+    0.64,
+    1.27
+   ],
+   [
+    "sl",
+    -0.66,
+    0.5,
+    1.16,
+    -0.5,
+    0.59,
+    1.26
+   ],
+   [
+    "sr",
+    -0.345,
+    0.5,
+    1.16,
+    -0.2,
+    0.59,
+    1.26
+   ],
+   [
+    "gr",
+    -0.06,
+    0.28,
+    0.985,
+    0.05,
+    0.47,
+    1.14
+   ],
+   [
+    "dc",
+    -0.18,
+    0.6,
+    1.25,
+    0.18,
+    0.69,
+    1.42
+   ]
+  ],
+  "ee": [
+   [
+    0.0006,
+    0.0006,
+    0.006
+   ],
+   [
+    0.0016,
+    0.0022,
+    0.012
+   ]
+  ]
+ }
+}
