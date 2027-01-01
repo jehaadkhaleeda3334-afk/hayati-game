@@ -8,7 +8,7 @@ const CARS = [
   { name: 'ألميرا', hp: [.62, 1.98, .14], grip: 0.85, fwd: 1, cd: .36, model: 'almera', z0: -.604, color: 0x8a5226, mass: 1200, power: 49000, fmax: 4900, wb: [1.35, -1.348], track: .751, R: .314, w: .88, L: [2.24, -2.34], floor: -.36, hood: .42, belt: .42, deck: .56, bed: null, cab: [1.2, -1.65, .45, -1.05, .92], stripes: 0, vmax: 49, bumpCut: [[1.8, .096], [-1.95, .116]], pillar: -.1, tz: .5, plates: [[2.275, -.07, .46, 0], [-2.315, .2, .46, 0]] }
 ];
 // عين السواق [يسار، قدام، فوق]
-CARS.forEach(c => c.eye = { hilux: [.37, .42, .84], camry: [.37, .3, .56] }[c.model] || [.37, -.15, c.cab[4] - .27]);
+CARS.forEach(c => c.eye = { lc300: [.43, -.16, .87], camry: [.376, -.13, .545], lexus: [.314, -.28, .335], hilux: [.37, .12, .8], sunny: [.341, -.03, .64], almera: [.335, -.16, .65] }[c.model]);
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 // موديل حقيقي (camry.json وأمثاله): نفس اللي ترجعه السيارة المبنية بالكود
@@ -43,7 +43,7 @@ function splitGeo(g, key) {
 // وش المواد اللي هي قزاز شبابيك بكل موديل
 const GLASSY = { lc300: /Glass/, camry: /Index_0_2/, lexus: /002/, hilux: /^glass$/, sunny: /^glass$/, almera: /^glass$/ };
 // خامات السيارة: صبغ بطبقة لمّاعة ورشة معدن، قزاز يبان داخله ويعكس، وغبار وصابون، وتعتيم تحت السيارة وداخلها
-const CARGLSL = `uniform float dU,fU,fT,uF,uG;uniform vec4 uC,uD;varying vec3 vDp;varying vec3 vDn;float dN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+const CARGLSL = `uniform float dU,fU,fT,uF,uG;uniform vec4 uC,uD,cB;uniform vec3 cT;uniform float dI;float cI=0.;varying vec3 vDp;varying vec3 vDn;float dN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 #define DH(o) fract(sin(dot(i+o,vec3(12.99,78.23,37.72)))*43758.5)
 return mix(mix(mix(DH(vec3(0,0,0)),DH(vec3(1,0,0)),f.x),mix(DH(vec3(0,1,0)),DH(vec3(1,1,0)),f.x),f.y),mix(mix(DH(vec3(0,0,1)),DH(vec3(1,0,1)),f.x),mix(DH(vec3(0,1,1)),DH(vec3(1,1,1)),f.x),f.y),f.z);}
 // داخل المقصورة صفر، وبرا واحد
@@ -51,27 +51,28 @@ float outK(vec3 p){float t=p.y>uC.z?mix(uD.x,uC.w,clamp((uC.x-p.y)/(uC.x-uC.z),0
 const FIN = { solid: [0, .45, 1, .035, 0], metal: [.62, .34, 1, .03, 1], pearl: [.06, .38, 1, .03, .4], satin: [.45, .4, .35, .3, .3], matte: [.2, .66, 0, .5, 0], chrome: [1, .05, .2, .02, 0] };
 const finOf = c => { const q = new THREE.Color(c), h = {}; q.getHSL(h); return h.l > .8 ? 'pearl' : 'metal'; };
 function carFX(C) {
-  const T = THREE, U = { dU: { value: 0 }, fU: { value: 0 }, fT: { value: 0 }, uC: { value: new T.Vector4(C.cab[0], C.cab[1], C.cab[2], C.cab[4]) }, uD: { value: new T.Vector4(C.belt, C.w, 0, C.cab[3]) } };
+  const T = THREE, CK = Cabin.SPEC[C.model] || {}, U = { dI: { value: 0 }, cB: { value: new T.Vector4(C.w + .05, CK.cow ?? 1, CK.up ?? .8, C.cab[1] - .3) }, cT: { value: new T.Vector3(...(CK.tint || [.045, .043, .041])) }, dU: { value: 0 }, fU: { value: 0 }, fT: { value: 0 }, uC: { value: new T.Vector4(C.cab[0], C.cab[1], C.cab[2], C.cab[4]) }, uD: { value: new T.Vector4(C.belt, C.w, 0, C.cab[3]) } };
   // k: paint صبغ، glass قزاز، '' غيره. o.f رشة المعدن، o.g قوة التظليل
   const fx = (m, k = '', o = {}) => { const F = o.f || { value: 0 }, G = o.g || { value: .3 }; m.userData.g = G; m.userData.f = F; m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uF: F, uG: G });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDp;varying vec3 vDn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDp=position;vDn=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + CARGLSL).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 float nI=${k === 'glass' || o.wheel ? '1.' : 'outK(vDp)'};
-float dA=0.;if(dU>.01&&nI>0.){vec3 p=vDp;float ax=abs(p.x),g=dN(p*31.)*.42+dN(p*83.)*.33+dN(p*7.)*.25;
+float dA=0.;${o.wheel ? '' : `cI=dI>.5&&vDp.y<cB.y&&vDp.y>cB.w&&abs(vDp.x)<cB.x?1.:0.;${k === 'glass' ? '' : `if(cI>.5){if(diffuseColor.a>=.95){float l=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));${k === 'paint' ? 'l=1.;diffuseColor.rgb=cT;' : ''}if(vDp.z>cB.z)diffuseColor.rgb=mix(vec3(.3,.28,.25),vec3(.36,.34,.3),dN(vDp*240.));else diffuseColor.rgb=l<.02?cT:max(diffuseColor.rgb,cT*.55);diffuseColor.rgb*=mix(.32,1.,smoothstep(-.42,cB.z*.55,vDp.z))*(.84+.32*dN(vDp*330.));roughnessFactor=max(roughnessFactor,.62);}else diffuseColor.a*=.22;}`}`}
+if(dU>.01&&nI>0.${k === 'glass' ? '' : '&&cI<.5'}){vec3 p=vDp;float ax=abs(p.x),g=dN(p*31.)*.42+dN(p*83.)*.33+dN(p*7.)*.25;
 float low=exp(-max(p.z+.62,0.)*2.1),pl=0.;for(int i=0;i<2;i++){vec2 q=vec2(p.y-(i==0?1.05:-1.8),p.z+.22);q.y*=1.25;pl+=exp(-dot(q,q)*2.6);}pl*=smoothstep(.55,.85,ax);
 float rr=smoothstep(-1.75,-2.35,p.y)*(.95-.3*clamp(p.z,0.,1.)),fr=smoothstep(2.,2.45,p.y)*(.25+.5*low),up=smoothstep(.55,.97,vDn.z)*.42;
 float am=dU*(.13+.95*low+.62*pl+.9*rr+fr+up);am*=.62+.76*g;
 if(vDn.y>.25&&p.z>.32&&p.y>.2){float w=0.;for(int i=0;i<2;i++){vec2 q=p.xz-vec2(i==0?-.62:.05,.3);float r=length(q);w=max(w,smoothstep(.1,.14,r)*smoothstep(.66,.63,r)*step(0.,q.y));}am*=1.-.82*w;}
-dA=min(.9,1.-exp(-am*1.75));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.215,.115),vec3(.5,.33,.19),g),dA);diffuseColor.a=mix(diffuseColor.a,1.,dA*.8);roughnessFactor=mix(roughnessFactor,.96,dA);}
-if(fU>.01){float n=dN(vDp*4.-vec3(0.,0.,-fT*.12))*.5+dN(vDp*13.-vec3(0.,0.,-fT*.3))*.3+dN(vDp*60.)*.2;float a=smoothstep(.62-fU*.5,.8-fU*.45,n);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.94)*(.8+n*.3),a*.96);diffuseColor.a=mix(diffuseColor.a,1.,a*.9);roughnessFactor=mix(roughnessFactor,.45,a);dA=max(dA,a);}`).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-dA;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-dA;\n#endif')
+if(cI>.5)am*=.3;dA=min(.9,1.-exp(-am*1.75));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.215,.115),vec3(.5,.33,.19),g),dA);diffuseColor.a=mix(diffuseColor.a,1.,dA*.8);roughnessFactor=mix(roughnessFactor,.96,dA);}
+if(fU>.01){float n=dN(vDp*4.-vec3(0.,0.,-fT*.12))*.5+dN(vDp*13.-vec3(0.,0.,-fT*.3))*.3+dN(vDp*60.)*.2;float a=smoothstep(.62-fU*.5,.8-fU*.45,n);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.94)*(.8+n*.3),a*.96);diffuseColor.a=mix(diffuseColor.a,1.,a*.9);roughnessFactor=mix(roughnessFactor,.45,a);dA=max(dA,a);}`).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=(1.-dA)*(1.-cI*.75);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=(1.-dA)*(1.-cI);\n#endif')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + (k === 'paint' ? '\nif(uF>.01){float q=fwidth(vDp.x)+fwidth(vDp.y)+fwidth(vDp.z),a=uF*.2*smoothstep(.006,.0012,q);if(a>.002){vec3 c=floor(vDp*720.);normal=normalize(normal+a*(vec3(fract(sin(dot(c,vec3(12.9,78.2,37.7)))*43758.5),fract(sin(dot(c,vec3(39.3,11.1,83.1)))*43758.5),fract(sin(dot(c,vec3(73.1,52.2,9.7)))*43758.5))-.5));}}' : ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-${o.wheel ? '' : `{float lo=mix(.34,1.,smoothstep(-.68,.28,vDp.z)),dn=mix(.55,1.,smoothstep(-.75,.15,vDn.z));float q=lo*dn*mix(.5,1.,nI)*${k === 'paint' ? '.7' : '.8'};reflectedLight.indirectDiffuse*=q;float r=mix(lo,1.,.45)*mix(.35,1.,nI);reflectedLight.indirectSpecular*=r;
+${o.wheel ? '' : `if(cI>.5){reflectedLight.indirectSpecular*=.3;reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.75+diffuseColor.rgb*.035;}else{float lo=mix(.34,1.,smoothstep(-.68,.28,vDp.z)),dn=mix(.55,1.,smoothstep(-.75,.15,vDn.z));float q=lo*dn*mix(.5,1.,nI)*${k === 'paint' ? '.7' : '.8'};reflectedLight.indirectDiffuse*=q;float r=mix(lo,1.,.45)*mix(.35,1.,nI);reflectedLight.indirectSpecular*=r;
 #ifdef USE_CLEARCOAT
 clearcoatSpecularIndirect*=r;
 #endif
 }`}`)
-      .replace('#include <opaque_fragment>', (k === 'glass' ? `{float f=pow(1.-abs(dot(normal,normalize(vViewPosition))),5.);vec3 sp=reflectedLight.directSpecular+reflectedLight.indirectSpecular;float op=mix(uG,.92,dA*.85),a=clamp(op+(1.-op)*f*.4+max(sp.r,max(sp.g,sp.b))*.85,0.,1.);outgoingLight=(totalDiffuse*op+sp)/max(a,.03);diffuseColor.a=a;}\n` : '') + '#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'car3' + k + (o.wheel ? 'w' : ''); return m; };
+      .replace('#include <opaque_fragment>', (k === 'glass' ? `{float f=pow(1.-abs(dot(normal,normalize(vViewPosition))),5.);vec3 sp=reflectedLight.directSpecular+reflectedLight.indirectSpecular;float op=mix(uG*(1.-cI*.6),.92,dA*.85),a=clamp(op+(1.-op)*f*.4*(1.-cI*.7)+max(sp.r,max(sp.g,sp.b))*.85,0.,1.);outgoingLight=(totalDiffuse*op+sp)/max(a,.03);diffuseColor.a=a;}\n` : '') + '#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'car4' + k + (o.wheel ? 'w' : ''); return m; };
   return { U, fx };
 }
 // صبغ البودي: اللون والنوع
@@ -97,7 +98,7 @@ function seamsOf(M) {
 }
 let seamM; const seamMat = () => seamM ??= (() => { const m = new THREE.LineBasicMaterial({ color: 0x0b0b0c, transparent: true, depthWrite: false, polygonOffset: true }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vZ;').replace('#include <project_vertex>', '#include <project_vertex>\nvZ=-mvPosition.z;gl_Position.z-=.0006*gl_Position.w*min(1.,vZ*.1);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vZ;').replace('#include <opaque_fragment>', 'diffuseColor.a=.62*smoothstep(20.,5.,vZ);if(diffuseColor.a<.02)discard;\n#include <opaque_fragment>'); }; return m; })();
 function buildModel(C, env) {
-  const T = THREE, M = MODELS[C.model], g = new T.Group(), soft = [], glasses = [], bump = [], lamps = [], tails = [], made = {}, lampM = {}, { U, fx } = carFX(C), { dU, fU, fT } = U;
+  const T = THREE, M = MODELS[C.model], CB = Cabin.prep(M, C), CK = CB.K || {}, g = new T.Group(), soft = [], glasses = [], bump = [], lamps = [], tails = [], made = {}, lampM = {}, { U, fx } = carFX(C), { dU, fU, fT, dI } = U;
   const paint = mkPaint(fx, env, C.color, C.fin), tint = C.tint ?? .3, gW = mkGlass(fx, env, C.tintF ?? .14), gS = mkGlass(fx, env, tint), gB = mkGlass(fx, env, Math.max(tint, C.tint ?? .42));
   const mat = k => made[k] ??= /paint/i.test(k) ? paint : partMat(M.mats[k], k, fx, env), dusty = m => fx(m);
   const put = (e, m) => { const o = new T.Mesh(e, m); o.castShadow = !m.transparent; g.add(o); soft.push(o); return o; };
@@ -107,7 +108,8 @@ function buildModel(C, env) {
   const gk = (x, y, z) => { const b = bk(x, y, z); if (b !== 'B') return b; if (y > C.cab[0] + .45) return Math.abs(x) > .35 ? 'h' : 'x'; if (y < C.cab[1] - .1 && z < (C.tz ?? C.belt + .02)) return 't'; if (z < C.belt - .1) return 'x';
     const zt = C.cab[4], side = Math.abs(x) > lerp(C.w - .16, C.w - .4, (z - C.belt) / (zt - C.belt)); return side ? (x > 0 ? 'r' : 'l') + (y > C.pillar ? 1 : 2) : y > 0 ? 'w' : 'k'; };
   for (const p of M.body) { const e = p.g.clone(); e.translate(0, 0, C.z0); const m = mat(p.m), S = splitGeo(e, m.transparent ? gk : bk);
-    for (const k in S) { let q = m; if (k === 't') { q = tail = dusty(m.clone(), 0); tail.emissive = new T.Color(0xff0a03); tail.emissiveMap = m.map; } if (k === 'h' || k === 'F' && m.transparent) { q = lampM[p.m] ??= (() => { const n = dusty(m.clone(), 0); n.emissive = new T.Color(0xfff0d6); n.emissiveMap = m.map; n.emissiveIntensity = 0; lamps.push(n); return n; })(); } if (m.transparent && /^(w|k|[lr]\d)$/.test(k) && GLASSY[C.model].test(p.m)) q = k === 'w' ? gW : k === 'k' ? gB : gS; const o = put(S[k], q); if (k === 'F') sets[0].push(o); else if (k === 'R') sets[1].push(o); else if (m.transparent && k !== 'x' && k !== 't' && k !== 'h') glasses.push(o); } }
+    for (const k in S) { let q = m; if (k === 't') { q = tail = dusty(m.clone(), 0); tail.emissive = new T.Color(0xff0a03); tail.emissiveMap = m.map; } if (k === 'h' || k === 'F' && m.transparent) { q = lampM[p.m] ??= (() => { const n = dusty(m.clone(), 0); n.emissive = new T.Color(0xfff0d6); n.emissiveMap = m.map; n.emissiveIntensity = 0; lamps.push(n); return n; })(); } if (m.transparent && /^(w|k|[lr]\d)$/.test(k) && GLASSY[C.model].test(p.m)) q = k === 'w' ? gW : k === 'k' ? gB : gS; const o = put(S[k], q); if (k === 'F') sets[0].push(o); else if (k === 'R') sets[1].push(o); else if (m.transparent && k !== 'x' && k !== 't' && k !== 'h') { o.userData.k = k; glasses.push(o); } } }
+  let steerW = null, dash = null; if (CK.dash) { const q = Cabin.dash(C, CK, env); dash = q.g; steerW = q.H; g.add(dash); } else if (steerW = Cabin.wheelOf(CB, C, mat)) g.add(steerW);
   // ورا الصدام: جسر حديد وسواد، يبانون إذا طاح
   const blk = new T.MeshStandardMaterial({ color: 0x141414, roughness: .8 }), stl = new T.MeshStandardMaterial({ color: 0x8d9093, roughness: .4, metalness: .8, envMap: env });
   const bars = [[], []];
@@ -120,7 +122,7 @@ function buildModel(C, env) {
   for (const q of sets) { q[0].userData.mates = q; bump.push(q[0]); }
   const own = C.rim || C.model === 'hilux', wc = C.rim ? C : { ...C, rim: { style: 'steel', size: 17.5 }, tyre: 'at', tw: .24, wm: made.wm ??= {} }, wheels = M.wheels.map((w, i) => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); if (own) Wheels.build(wc, fx, env, h, q, i % 2, i); for (const p of w.parts) { if (own) continue; const o = new T.Mesh(p.g, made['w' + p.m] ??= partMat(M.mats[p.m], p.m, fx, env, 1)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
   for (const o of soft) { o.userData.o = o.geometry.attributes.position.array.slice(); if (!o.isLine) o.userData.n = o.geometry.attributes.normal.array.slice(); }
-  return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT, paint, gW, gS, gB, bars };
+  return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT, paint, gW, gS, gB, bars, dI, steerW, dash };
 }
 // الشنطة: نقص غطاها من نفس البودي ونلفه على مفصلته، وتحته حوض فيه الأغراض. [مفصلة ص، مفصلة ع، حد ص، ع من، ع إلى، نص العرض، الزاوية]
 const LID = { lc300: [-2.0, 1.16, -2.06, .1, 1.14, .84, -1.55], camry: [-1.72, .5, -1.74, .18, .6, .66, -1.15], lexus: [-1.8, .3, -1.82, -.05, .4, .6, -1.1], hilux: [-2.56, .12, -2.44, .1, .66, .74, 1.5], sunny: [-1.62, .5, -1.64, .15, .58, .6, -1.15], almera: [-1.68, .52, -1.7, .16, .62, .6, -1.15] };
