@@ -24,6 +24,7 @@ const World = (() => {
     if (m === 'rock_skin') x.color.setRGB(1.12, 1.1, 1.08), x.side = T.DoubleSide;
     if (m.startsWith('far_')) x.color.setScalar(1.75);
     if (a) x.color.setScalar(1.25), x.alphaToCoverage = true;
+    if (m === 'bush_leaf') x.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{vec2 q=fwidth(vMapUv)*512.;diffuseColor.a*=1.+max(0.,log2(max(q.x,q.y)))*.22;}'); }; // من بعيد الأغصان الرفيعة ما تختفي
     if (m === 'palm_leaf') x.vertexColors = true, x.color.setRGB(1.02, 1.1, 1.08);
     if (m.startsWith('talh') || m.startsWith('nama')) x.color.setRGB(1.55, 1.62, 1.6);
     return mats[m] = x;
@@ -49,6 +50,15 @@ const World = (() => {
     for (let i = 0; i < 44; i++) { const t = i / 43, g = .8 + rnd() * .3; frond(i * 2.39996 + rnd() * .2, lerp_(1.42, -.28, Math.pow(t, .8)) + (rnd() - .5) * .16, lerp_(2.1, 3.15, Math.min(1, t * 2.5)) * (.9 + rnd() * .2), lerp_(.34, .46, t), lerp_(.75, 1.25, t) + rnd() * .3, 0, [g * lerp_(1.02, .8, t), g * lerp_(1.05, .84, t), g * lerp_(.8, .74, t)]); }
     for (let i = 0; i < 12; i++) frond(i * 2.39996 + 1, -.75 - rnd() * .5, 1.5 + rnd() * .7, .3, .6, 1, [.8, .74, .66], .2); for (let i = 0; i < 6; i++) frond(i * 1.05 + .4, -.15 - rnd() * .3, 1.1, .17, 2.1, 1, [1.25, .72, .34], .2);
     const g = new T.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(k, new T.Float32BufferAttribute(a, z)); g.setIndex(I); return g;
+  }
+  // الشجيرة: أغصان خشب طالعة من نقطة وحدة بالأرض، وعليها سعفات ورق تنحني. تاخذ نفس مقاس القديمة
+  function shrub(R, H, seed) {
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, A = [[], [], [], []], B = [[], [], []], CN = Dev.pc ? 30 : 18, SG = Dev.pc ? 4 : 3, RG = Dev.pc ? 3 : 2, EV = Dev.pc ? 2 : 3; // ورق: مكان، نورمال، صورة، فهرس — خشب: مكان، نورمال، فهرس
+    const path = (az, el, L, bend) => { const o = []; let r = .02 + rnd() * .03, z = -.05, e = el; for (let i = 0; i <= SG; i++) { o.push([Math.cos(az) * r, Math.sin(az) * r, z]); r += Math.cos(e) * L / SG; z += Math.sin(e) * L / SG; e -= bend / SG; } return o; };
+    for (let i = 0; i < CN; i++) { const t = i / (CN - 1), az = i * 2.39996 + rnd() * .4, el = 1.35 - t * .95 + (rnd() - .5) * .2, L = Math.min(H * 1.12 / Math.max(.45, Math.sin(el)), Math.hypot(R, H) * 1.05) * (.75 + rnd() * .3), o = path(az, el, L, .35 + rnd() * .5), w = (Dev.pc ? .075 : .1) + rnd() * .045, tw = (rnd() - .5) * 1.2, sx = -Math.sin(az) * Math.cos(tw), sy = Math.cos(az) * Math.cos(tw), sz = Math.sin(tw), u = (rnd() < .78 ? Math.floor(rnd() * 5) : 5 + Math.floor(rnd() * 3)) / 8, b = A[0].length / 3;
+      o.forEach((p, k) => { for (const q of [-1, 1]) { A[0].push(p[0] + sx * w * q, p[1] + sy * w * q, p[2] + sz * w * q); const n = new T.Vector3(p[0] * 1.2, p[1] * 1.2, .35 + p[2]).normalize(); A[1].push(n.x, n.y, n.z); A[2].push(u + .0625 + q * .06, .01 + k / SG * .98); } if (k) { const a = b + k * 2; A[3].push(a - 2, a - 1, a + 1, a - 2, a + 1, a); } });
+      if (i % EV) continue; const c = B[0].length / 3; for (let k = 0; k < RG; k++) { const p = o[k], rr = [.011, .008, .003][k]; for (let j = 0; j < 3; j++) { const a = j * 2.0944 + az, x = Math.cos(a), y = Math.sin(a); B[0].push(p[0] + x * rr, p[1] + y * rr, p[2]); B[1].push(x, y, .3); if (k) { const v = c + k * 3, h = (j + 1) % 3; B[2].push(v - 3 + j, v - 3 + h, v + h, v - 3 + j, v + h, v + j); } } } }
+    const mk = (P, N, U, I) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); if (U) g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; }; return [mk(...A), mk(B[0], B[1], null, B[2])];
   }
   const dec = s => { const a = u16d(s), o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] / 65535 * 150 - 10; return o; };
   // الكيلوين: شبكة كل مترين، والقطعة الأصلية بالنص كل متر
@@ -174,7 +184,7 @@ const World = (() => {
   function props(J) {
     const M = new T.Matrix4();
     for (const k in J.inst) {
-      const a = f32(J.inst[k]), n = a.length / 13, parts = J.meshes[k].map(d => [geo(d), mat(d.m)]); if (k.startsWith('palm')) { parts[0][0].computeBoundingBox(); const l = parts.find(q => q[1] === mat('palm_leaf')), t = parts.find(q => q !== l); l[0] = crown(t[0].boundingBox.max.z, k.length * 977 + 3); } parts0[k] = parts;
+      const a = f32(J.inst[k]), n = a.length / 13, parts = J.meshes[k].map(d => [geo(d), mat(d.m)]); if (k.startsWith('palm')) { parts[0][0].computeBoundingBox(); const l = parts.find(q => q[1] === mat('palm_leaf')), t = parts.find(q => q !== l); l[0] = crown(t[0].boundingBox.max.z, k.length * 977 + 3); } if (k.startsWith('bush')) { const e = parts[0][0]; e.computeBoundingBox(); const b = e.boundingBox, [l, w] = shrub(Math.max(b.max.x, b.max.y), b.max.z, k.charCodeAt(5) * 331); parts[0][0] = l; parts.push([w, mats.twig ??= new T.MeshLambertMaterial({ color: 0x6f5a41 })]); } parts0[k] = parts;
       if (k.startsWith('barrel')) { for (let i = 0; i < n; i++) barrels.push({ k, parts, x: a[i * 13], y: a[i * 13 + 1], z: a[i * 13 + 2] }); continue; }
       const K = KIND[k], S = K[1] < 140 ? 32 : K[1] < 450 ? 64 : 512, bins = {};
       for (let i = 0; i < n; i++) (bins[(a[i * 13] / S | 0) + ',' + (a[i * 13 + 1] / S | 0) + (a[i * 13] < 0) + (a[i * 13 + 1] < 0)] ||= []).push(i);

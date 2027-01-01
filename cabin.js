@@ -94,7 +94,7 @@ const Cabin = (() => {
     mr = new T.MeshBasicMaterial({ map: rt.texture, side: T.DoubleSide, color: new T.Color(.88, .9, .93) }); const glass = (q, u0, u1, v0, v1, yaw = 0) => { const g = new T.ShapeGeometry(rr(q[3], q[4], Math.min(q[3], q[4]) * .3), 6), P = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < P.count; i++) u.setXY(i, lerp(u1, u0, P.getX(i) / q[3] + .5), lerp(v0, v1, P.getY(i) / q[4] + .5)); g.translate(0, 0, .004); g.rotateX((90 - (yaw ? 0 : q[5])) * RAD).rotateZ(yaw * RAD).translate(q[0], q[1], q[2]); cab.add(new T.Mesh(g, mr)); };
     glass(K.mr, .2, .8, .15, .85); glass(K.sm, .6, 1, 0, 1, K.sm[5]); glass([-K.sm[0], ...K.sm.slice(1)], 0, .4, 0, 1, -K.sm[5]);
     // الفلشرات من برا
-    bl = [0, 1].map(s => { const m = new T.Mesh(join([0, 1].map(e => rbox(.1, .05, .045, .02, (s ? 1 : -1) * (C.hp[0] + (e ? .02 : .06)), e ? C.L[1] + .07 : C.hp[1] + .08, e ? C.deck - .12 : C.hp[2]))), new T.MeshBasicMaterial({ color: new T.Color(5, 1.7, .12) })); m.visible = false; c.g.add(m); return m; });
+    bl = c.turn || [];
     hub = new T.Mesh(new T.SphereGeometry(.075, 10, 8), new T.MeshBasicMaterial({ visible: false })); hub.position.set(K.w[0], K.w[1], K.w[2]); cab.add(hub); c.g.add(cab); cab.visible = false; oldK = '';
   }
   // ---- الأزرار
