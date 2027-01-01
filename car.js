@@ -1,0 +1,286 @@
+// السيارة: هيكل من شبكة نقاط تتعفّص، وفيزياء بأربع كفرات على الأرض الحقيقية. x يمين، y قدام، z فوق.
+const CARS = [
+  { name: 'لاندكروزر', x4: 1, cd: .62, model: 'lc300', z0: -.695, color: 0xe4e2d8, mass: 2550, power: 200000, fmax: 12800, wb: [1.55, -1.29], track: .84, R: .405, w: .98, L: [2.46, -2.46], floor: -.34, hood: .55, belt: .5, deck: .55, bed: null, cab: [1.0, -1.9, .3, -1.8, 1.18], stripes: 1, vmax: 56, bumpCut: [[1.98, .05], [-1.9, .05]], pillar: -.1, tz: .64, plates: [[2.5, .02, .52, 0], [-2.5, .28, .5, 0]] },
+  { name: 'كامري', fwd: 1, cd: .37, model: 'camry', z0: -.617, color: 0xe9e8e3, mass: 1590, power: 100000, fmax: 6300, wb: [1.47, -1.36], track: .8, R: .327, w: .92, L: [2.42, -2.42], floor: -.4, hood: .36, belt: .42, deck: .5, bed: null, cab: [1.0, -1.9, .3, -.9, .83], stripes: 0, vmax: 60, bumpCut: [[1.88, .06], [-1.76, 0]], pillar: -.2, plates: [[2.45, -.235, .56, 0], [-2.41, .2, .5, .1]] },
+  { name: 'لكزس', cd: .42, model: 'lexus', z0: -.625, color: 0x8f1420, mass: 1930, power: 262000, fmax: 12600, wb: [1.37, -1.33], track: .8, R: .335, w: .94, L: [2.36, -2.36], floor: -.44, hood: .24, belt: .27, deck: .3, bed: null, cab: [.85, -1.75, .2, -.9, .57], stripes: 0, vmax: 74, bumpCut: [[1.8, -.1], [-1.78, -.02]], pillar: -.4, tz: .36, plates: [[2.4, -.36, .5, 0], [-2.37, -.12, .46, 0]] }
+];
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+// موديل حقيقي (camry.json وأمثاله): نفس اللي ترجعه السيارة المبنية بالكود
+const MODELS = {}, NAMES = ['lc300', 'camry', 'lexus'], waitM = {};
+const needCar = i => MODELS[NAMES[i]] ? Promise.resolve() : waitM[i] ??= loadModel(NAMES[i]).catch(e => { delete waitM[i]; throw e; });
+// ملف مضغوط: عنوان JSON وبعده البيانات. يعيد المحاولة ٤ مرات إذا انقطع النت
+const LOAD = { got: {}, all: {}, on: () => { } };
+async function loadBin(name) {
+  for (let t = 0; ; t++) try {
+    const r = await fetch(name + '_z.json'); if (!r.ok) throw new Error(name + ' ' + r.status); const all = +r.headers.get('content-length') || 0, ch = []; LOAD.all[name] ??= all; let n = 0;
+    if (r.body?.getReader) { const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; LOAD.got[name] = n; LOAD.on(); } } else { const b = new Uint8Array(await r.arrayBuffer()); ch.push(b); n = b.length; }
+    let z = new Uint8Array(n), o = 0; for (const c of ch) { z.set(c, o); o += c.length; } LOAD.got[name] = n; LOAD.on(); z = JSON.parse(new TextDecoder().decode(z)).z; z = Uint8Array.from(atob(z), c => c.charCodeAt(0)); const u = z[0] === 31 && z[1] === 139 ? fflate.gunzipSync(z) : z, h = new DataView(u.buffer, u.byteOffset).getUint32(0, true), B = u.byteOffset + 4 + h;
+    return JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + h)), (k, v) => v && v['@'] ? new Uint8Array(u.buffer, B + v['@'][0], v['@'][1]) : v);
+  } catch (e) { if (t > 3) throw e; await new Promise(q => setTimeout(q, 700 * (t + 1))); }
+}
+async function loadModel(name) {
+  const J = await loadBin(name), un = b => b.slice().buffer, tl = new THREE.TextureLoader();
+  const tx = (f, srgb) => !f ? Promise.resolve(null) : new Promise((ok, no) => tl.load(f, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, 0, no));
+  const mats = {}; await Promise.all(Object.entries(J.mats).map(async ([k, m]) => { const [t, o, e] = await Promise.all([tx(m.t, 1), tx(m.o), tx(m.e, 1)]); mats[k] = { ...m, t, o, e }; }));
+  const geo = p => { const q = new Uint16Array(un(p.p)), n8 = new Int8Array(un(p.nn)), P = new Float32Array(p.n * 3), N = new Float32Array(p.n * 3); for (let i = 0; i < P.length; i++) { P[i] = q[i] * p.sc[i % 3] + p.lo[i % 3]; N[i] = n8[i] / 127; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(un(p.uf)), 2)); g.setIndex(new THREE.BufferAttribute(new (p.big ? Uint32Array : Uint16Array)(un(p.i)), 1)); return { m: p.m, g }; };
+  return MODELS[name] = { mats, body: J.body.map(geo), wheels: J.wheels.map(w => ({ c: w.c, R: w.R, parts: w.parts.map(geo) })), credit: J.credit };
+}
+// يقص من الشكل المثلثات حسب مكانها: كل مجموعة شكل لحاله
+function splitGeo(g, key) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv.array, I = g.index.array, S = {};
+  for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, k = key((P[a] + P[b] + P[c]) / 3, (P[a + 1] + P[b + 1] + P[c + 1]) / 3, (P[a + 2] + P[b + 2] + P[c + 2]) / 3); (S[k] ??= []).push(I[t], I[t + 1], I[t + 2]); }
+  for (const k in S) { const map = new Map(), p = [], n = [], u = [], ix = S[k].map(i => { let j = map.get(i); if (j === undefined) { j = map.size; map.set(i, j); p.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); n.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); u.push(U[i * 2], U[i * 2 + 1]); } return j; });
+    const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); e.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); e.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); e.setIndex(ix); S[k] = e; }
+  return S;
+}
+function buildModel(C, env) {
+  const T = THREE, M = MODELS[C.model], g = new T.Group(), soft = [], glasses = [], bump = [], lamps = [], tails = [], made = {};
+  const dU = { value: 0 }, fU = { value: 0 }, fT = { value: 0 }, dusty = (m, k) => { m.onBeforeCompile = s => { s.uniforms.dU = dU; s.uniforms.fU = fU; s.uniforms.fT = fT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDp;varying vec3 vDn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDp=position;vDn=normal;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float dU,fU,fT;varying vec3 vDp;varying vec3 vDn;float dN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);\n#define DH(o) fract(sin(dot(i+o,vec3(12.99,78.23,37.72)))*43758.5)\nreturn mix(mix(mix(DH(vec3(0,0,0)),DH(vec3(1,0,0)),f.x),mix(DH(vec3(0,1,0)),DH(vec3(1,1,0)),f.x),f.y),mix(mix(DH(vec3(0,0,1)),DH(vec3(1,0,1)),f.x),mix(DH(vec3(0,1,1)),DH(vec3(1,1,1)),f.x),f.y),f.z);}').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+float dA=0.;if(dU>.01){vec3 p=vDp;float ax=abs(p.x),g=dN(p*31.)*.42+dN(p*83.)*.33+dN(p*7.)*.25;
+float low=exp(-max(p.z+.62,0.)*2.1),pl=0.;for(int i=0;i<2;i++){vec2 q=vec2(p.y-(i==0?1.05:-1.8),p.z+.22);q.y*=1.25;pl+=exp(-dot(q,q)*2.6);}pl*=smoothstep(.55,.85,ax);
+float rr=smoothstep(-1.75,-2.35,p.y)*(.95-.3*clamp(p.z,0.,1.)),fr=smoothstep(2.,2.45,p.y)*(.25+.5*low),up=smoothstep(.55,.97,vDn.z)*.42;
+float am=dU*(.13+.95*low+.62*pl+.9*rr+fr+up);am*=.62+.76*g;
+if(vDn.y>.25&&p.z>.32&&p.y>.2){float w=0.;for(int i=0;i<2;i++){vec2 q=p.xz-vec2(i==0?-.62:.05,.3);float r=length(q);w=max(w,smoothstep(.1,.14,r)*smoothstep(.66,.63,r)*step(0.,q.y));}am*=1.-.82*w;}
+dA=min(.9,1.-exp(-am*1.75));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.215,.115),vec3(.5,.33,.19),g),dA);diffuseColor.a=mix(diffuseColor.a,1.,dA*.8);roughnessFactor=mix(roughnessFactor,.96,dA);}
+if(fU>.01){float n=dN(vDp*4.-vec3(0.,0.,-fT*.12))*.5+dN(vDp*13.-vec3(0.,0.,-fT*.3))*.3+dN(vDp*60.)*.2;float a=smoothstep(.62-fU*.5,.8-fU*.45,n);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.94)*(.8+n*.3),a*.96);diffuseColor.a=mix(diffuseColor.a,1.,a*.9);roughnessFactor=mix(roughnessFactor,.45,a);dA=max(dA,a);}`).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-dA;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-dA;\n#endif'); }; m.customProgramCacheKey = () => 'dust' + k; return m; };
+  const mat = k => made[k] ??= (() => { const q = M.mats[k], paint = /paint/i.test(k), o = { envMap: env, envMapIntensity: 1, color: new T.Color(...q.c.slice(0, 3)), map: q.t, roughness: q.ro, metalness: q.me, roughnessMap: q.o, metalnessMap: q.o, side: T.DoubleSide };
+    if (paint) Object.assign(o, { map: null, color: C.color, metalness: .25, roughness: .32, roughnessMap: null, metalnessMap: null, clearcoat: 1, clearcoatRoughness: .05 });
+    if (q.bl) Object.assign(o, { transparent: true, depthWrite: false, opacity: q.c[3] < .5 ? .62 : 1, ...(q.c[3] < .5 && q.c[0] > .9 ? { color: 0x0d1215, roughness: .05, metalness: .2 } : {}) }); return dusty(new (paint ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)(o), paint ? 1 : 0); })();
+  const put = (e, m) => { const o = new T.Mesh(e, m); o.castShadow = !m.transparent; g.add(o); soft.push(o); return o; };
+  let glass = null, tail = new T.MeshStandardMaterial(); const [yf, yr] = C.L, [bf, br] = C.bumpCut, sets = [[], []];
+  const bk = (x, y, z) => y > bf[0] && z < bf[1] ? 'F' : y < br[0] && z < br[1] ? 'R' : 'B';
+  // القزاز: قدام، ورا، وكل باب لحاله، واللمبات ما تنكسر معه
+  const gk = (x, y, z) => { const b = bk(x, y, z); if (b !== 'B') return b; if (y > C.cab[0] + .45) return 'x'; if (y < C.cab[1] - .1 && z < (C.tz ?? C.belt + .02)) return 't'; if (z < C.belt - .1) return 'x';
+    const zt = C.cab[4], side = Math.abs(x) > lerp(C.w - .16, C.w - .4, (z - C.belt) / (zt - C.belt)); return side ? (x > 0 ? 'r' : 'l') + (y > C.pillar ? 1 : 2) : y > 0 ? 'w' : 'k'; };
+  for (const p of M.body) { const e = p.g.clone(); e.translate(0, 0, C.z0); const m = mat(p.m), S = splitGeo(e, m.transparent ? gk : bk); if (m.transparent) glass = m;
+    for (const k in S) { let q = m; if (k === 't') { q = tail = dusty(m.clone(), 0); tail.emissive = new T.Color(0xff1a08); tail.emissiveMap = m.map; } const o = put(S[k], q); if (k === 'F') sets[0].push(o); else if (k === 'R') sets[1].push(o); else if (m.transparent && k !== 'x' && k !== 't') glasses.push(o); } }
+  // ورا الصدام: جسر حديد وسواد، يبانون إذا طاح
+  const blk = new T.MeshStandardMaterial({ color: 0x141414, roughness: .8 }), stl = new T.MeshStandardMaterial({ color: 0x8d9093, roughness: .4, metalness: .8, envMap: env });
+  for (const [s, y, zc] of [[1, yf, bf[1]], [-1, yr, br[1]]]) { put(new T.BoxGeometry(C.w * 1.5, .12, .36, 8, 1, 2).translate(0, y - s * .52, zc - .2), blk); put(new T.BoxGeometry(C.w * 1.3, .06, .09, 8, 1, 1).translate(0, y - s * .42, zc - .2), stl); }
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#f7f6f0'; x.fillRect(0, 0, 256, 64); x.strokeStyle = '#222'; x.lineWidth = 5; x.strokeRect(3, 3, 250, 58); x.fillStyle = '#111'; x.font = '700 38px "IBM Plex Sans Arabic",sans-serif'; x.textAlign = 'center'; x.fillText('ح ي ل  ٢٠٢٦', 128, 45);
+  const pm = new T.MeshStandardMaterial({ map: new T.CanvasTexture(cv), roughness: .5, side: T.DoubleSide }); pm.map.colorSpace = T.SRGBColorSpace;
+  C.plates.forEach(([y, z, w, tilt], i) => { const q = new T.PlaneGeometry(w, w / 4.2, 4, 2); q.rotateX(Math.PI / 2 + tilt); if (!i) q.rotateZ(Math.PI); q.translate(0, y, z); const o = put(q, pm); if (!i) sets[0].push(o); });
+  for (const q of sets) { q[0].userData.mates = q; bump.push(q[0]); }
+  const wheels = M.wheels.map(w => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); for (const p of w.parts) { const o = new T.Mesh(p.g, mat(p.m)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
+  for (const o of soft) { o.userData.o = o.geometry.attributes.position.array.slice(); o.userData.n = o.geometry.attributes.normal.array.slice(); }
+  return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT };
+}
+// بعد التعفيص: النورمال ينحسب من جديد للي تحرّك بس
+function reNormal(o) {
+  const n0 = o.userData.n, e = o.geometry; e.computeVertexNormals(); if (!n0) return;
+  const n = e.attributes.normal.array, v = e.attributes.position.array, b = o.userData.o;
+  for (let i = 0; i < v.length; i += 3) { const d = Math.abs(v[i] - b[i]) + Math.abs(v[i + 1] - b[i + 1]) + Math.abs(v[i + 2] - b[i + 2]); if (d < .004) { n[i] = n0[i]; n[i + 1] = n0[i + 1]; n[i + 2] = n0[i + 2]; } else if (n[i] * n0[i] + n[i + 1] * n0[i + 1] + n[i + 2] * n0[i + 2] < 0) { n[i] *= -1; n[i + 1] *= -1; n[i + 2] *= -1; } }
+}
+
+function buildCar(C, env) {
+  if (C.model && MODELS[C.model]) return buildModel(C, env);
+  const T = THREE, g = new T.Group(), soft = [], [yf, yr] = C.L, W = C.w, wz = -.3;
+  const std = o => new T.MeshStandardMaterial({ envMap: env, envMapIntensity: .9, ...o });
+  const paint = std({ color: C.color, roughness: .34, metalness: .25, side: T.DoubleSide }), black = std({ color: 0x17181a, roughness: .65 }),
+    glass = std({ color: 0x141c22, roughness: .06, metalness: .3, envMapIntensity: 1.5, side: T.DoubleSide }), chrome = std({ color: 0xc9cdd0, roughness: .22, metalness: .9 }),
+    lamp = std({ color: 0xffffff, emissive: 0xfff2d8, emissiveIntensity: .55, roughness: .15 }), tail = std({ color: 0x9c1010, emissive: 0xff1a08, emissiveIntensity: .35, roughness: .25 });
+  const dark = new T.MeshBasicMaterial({ color: 0x0c0a09, side: T.DoubleSide });
+  const add = (geo, m, x = 0, y = 0, z = 0, par = g) => { geo.translate(x, y, z); const o = new T.Mesh(geo, m); o.castShadow = true; par.add(o); soft.push(o); return o; };
+  const box = (sx, sy, sz, n = 1) => new T.BoxGeometry(sx, sy, sz, Math.max(1, Math.round(sx * 5 * n)), Math.max(1, Math.round(sy * 5 * n)), Math.max(1, Math.round(sz * 5 * n)));
+
+  // البدن السفلي: مقاطع متتالية على طول السيارة، وفتحات الرفارف داخلة فيها
+  const ys = []; for (let y = yf; y > yr; y -= .055) ys.push(y); ys.push(yr);
+  const ar = C.R + .1, cabF = C.cab[0], cabR = C.cab[1], P = [], I = [], ring = 17;
+  for (const y of ys) {
+    const nf = smooth((yf - y) / .4), nr = smooth((y - yr) / .3), w = W * (.86 + .14 * nf) * (.93 + .07 * nr);
+    let top = y > cabF ? lerp(C.hood - .1, C.belt - .03, smooth((yf - y) / (yf - cabF))) : y > cabR ? C.belt : C.deck;
+    top -= .1 * (1 - smooth((yf - y) / .22)) + .05 * (1 - smooth((y - yr) / .12));
+    let zb = C.floor; for (const a of C.wb) { const d = Math.abs(y - a); if (d < ar) zb = Math.max(zb, wz + Math.sqrt(ar * ar - d * d)); }
+    zb = Math.min(zb, top - .12);
+    const fl = zb > C.floor + .02 ? .035 : 0, inner = C.bed !== null && y < cabR - .06 && y > yr + .08 ? C.bed : null, mid = lerp(zb, top, .55);
+    const half = [[0, C.floor + .02], [W * .62, C.floor + .02], [w - .05 + fl, zb], [w + fl, zb + .05], [w + .015 + fl * .5, mid], [w, top - .09], [w - .055, top], [w - .13, inner ?? top + .012], [0, inner ?? top + (y > cabF ? .05 : .03)]];
+    for (let k = 0; k < 9; k++) P.push(half[k][0], y, half[k][1]);
+    for (let k = 7; k > 0; k--) P.push(-half[k][0], y, half[k][1]);
+    P.push(0, y, half[0][1]);
+  }
+  for (let i = 0; i < ys.length - 1; i++) for (let k = 0; k < ring - 1; k++) { const a = i * ring + k; I.push(a, a + 1, a + ring + 1, a, a + ring + 1, a + ring); }
+  for (const [s, i] of [[1, 0], [-1, ys.length - 1]]) for (let k = 1; k < 8; k++) { const a = i * ring + k, b = a + 1, c = i * ring + 16 - k, d = c - 1; s > 0 ? I.push(a, c, b, b, c, d) : I.push(a, b, c, b, d, c); }
+  const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(P, 3)); bg.setIndex(I); bg.computeVertexNormals(); add(bg, paint);
+  // أرضية سوداء ورفارف داخلية
+  add(box(W * 1.5, yf - yr - .3, .1), black, 0, (yf + yr) / 2, C.floor + .03);
+  for (const a of C.wb) add(box(W * 1.72, ar * 1.9, .06), black, 0, a, wz + ar - .09);
+
+  // القمرة
+  const [f0, r0, f1, r1, zt] = C.cab, z0 = C.belt - .02, wb = W - .07, wt = W - .21;
+  const quad = (a, b, c, d, m, n = 6, off = 0) => { // a b تحت، c d فوق
+    const p = [], ix = [], v = (q, s, t) => lerp(lerp(a[q], b[q], s), lerp(d[q], c[q], s), t);
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) p.push(v(0, i / n, j / n), v(1, i / n, j / n), v(2, i / n, j / n));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * (n + 1) + i; ix.push(k, k + 1, k + n + 2, k, k + n + 2, k + n + 1); }
+    const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(p, 3)); e.setIndex(ix); e.computeVertexNormals(); return add(e, m);
+  };
+  const A = s => [s * wb, f0, z0], B = s => [s * wb, r0, z0], D = s => [s * wt, f1, zt], E = s => [s * wt, r1, zt], mix = (p, q, t) => p.map((v, i) => lerp(v, q[i], t));
+  // ورا كل قزازة سواد المقصورة، يبان إذا انكسرت
+  const pane = (a, b, c, d, u0, u1, v0, v1, n) => {
+    const f = k => (u, v) => mix(mix(a, b, u), mix(d, c, u), v).map((x, i) => x + n[i] * k);
+    const go = (e, m) => quad(e(u0, v0), e(u1, v0), e(u1, v1), e(u0, v1), m, 5);
+    go(f(.007), dark); return go(f(.017), glass);
+  };
+  quad(A(-1), A(1), D(1), D(-1), paint); quad(B(1), B(-1), E(-1), E(1), paint);
+  const glasses = [pane(A(-1), A(1), D(1), D(-1), .06, .94, .06, .92, [0, .8, .6]), pane(B(1), B(-1), E(-1), E(1), .09, .91, .1, .88, [0, -.8, .6])];
+  for (const s of [1, -1]) {
+    s > 0 ? quad(A(1), B(1), E(1), D(1), paint) : quad(B(-1), A(-1), D(-1), E(-1), paint);
+    const split = C.bed !== null ? [[.13, .84]] : [[.12, .5], [.54, .84]];
+    for (const [u, v] of split) glasses.push(pane(A(s), B(s), E(s), D(s), u, v, .1, .88, [s, 0, .25]));
+  }
+  // السقف مقوّس شوي
+  const rp = [], ri = [], n = 8; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / n; rp.push(u * wt, lerp(f1, r1, v), zt + .045 * (1 - u ** 4) * (1 - (2 * v - 1) ** 4)); if (i < n && j < n) { const k = j * (n + 1) + i; ri.push(k, k + n + 2, k + 1, k, k + n + 1, k + n + 2); } }
+  const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setIndex(ri); rg.computeVertexNormals(); add(rg, paint);
+
+  // الصدام والشبك واللمبات والتفاصيل
+  const hz = C.hood, bump = [];
+  bump.push(add(box(W * 1.92, .16, .2), C.stripes ? chrome : paint, 0, yf + .03, C.floor + .13)); bump.push(add(box(W * 1.92, .14, .2), C.stripes ? chrome : paint, 0, yr - .03, C.floor + .15));
+  bump.forEach((o, i) => { const v = o.geometry.attributes.position; for (let k = 0; k < v.count; k++) v.setY(k, v.getY(k) - (i ? -1 : 1) * .2 * (Math.abs(v.getX(k)) / W) ** 5); o.geometry.computeVertexNormals(); });
+  add(box(W * 1.0, .05, .17), black, 0, yf + .005, hz - .27); for (let i = 0; i < 3; i++) add(box(W * .96, .03, .015), chrome, 0, yf + .03, hz - .33 + i * .055);
+  const lamps = [], tails = [];
+  for (const s of [1, -1]) {
+    if (C.stripes) { const q = new T.CylinderGeometry(.095, .095, .06, 18); lamps.push(add(q, lamp, s * W * .69, yf + .01, hz - .27)); const r = new T.TorusGeometry(.1, .014, 6, 20); r.rotateX(Math.PI / 2); add(r, chrome, s * W * .69, yf + .04, hz - .27); }
+    else lamps.push(add(box(.36, .07, .12), lamp, s * W * .66, yf - .005, hz - .25));
+    tails.push(add(box(C.stripes ? .13 : .34, .05, C.stripes ? .26 : .13), tail, s * W * (C.stripes ? .87 : .68), yr - .012, C.deck - .24));
+    add(box(.2, .1, .14), black, s * (W + .03), f0 - .2, C.belt + .1); // مراية
+    const door = C.bed !== null ? [f0 - .1, r0 + .06] : [f0 - .08, -.32, r0 + .42];
+    for (const y of door) add(box(.008, .012, C.belt - C.floor - .16), black, s * (W + .012), y, (C.belt + C.floor) / 2 + .02);
+    for (const y of C.bed !== null ? [r0 + .2] : [-.2, r0 + .55]) add(box(.02, .16, .028), C.stripes ? chrome : black, s * (W + .018), y, C.belt - .17);
+    if (C.stripes) [[.24, 0xb5521f, .075], [.33, 0x7a3014, .045]].forEach(([dz, c, h]) => { for (const [a, b] of [[yf - .45, r0], [r0 - .02, yr + .3]]) add(box(.006, a - b, h), std({ color: c, roughness: .5 }), s * (W + .017), (a + b) / 2, C.belt - dz); });
+  }
+  // اللوحة
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#f7f6f0'; x.fillRect(0, 0, 256, 64); x.strokeStyle = '#222'; x.lineWidth = 5; x.strokeRect(3, 3, 250, 58); x.fillStyle = '#111'; x.font = '700 38px "IBM Plex Sans Arabic",sans-serif'; x.textAlign = 'center'; x.fillText('ح ي ل  ٢٠٢٦', 128, 45);
+  const pm = new T.MeshLambertMaterial({ map: new T.CanvasTexture(cv), side: T.DoubleSide }); pm.map.colorSpace = T.SRGBColorSpace;
+  for (const s of [1, -1]) { const q = new T.PlaneGeometry(.5, .125); q.rotateX(Math.PI / 2); if (s > 0) q.rotateZ(Math.PI); add(q, pm, 0, s > 0 ? yf + .115 : yr - .11, C.floor + .16); }
+
+  // الكفرات
+  const wheels = [], tyre = new T.MeshLambertMaterial({ color: 0x1c1b1a }), rim = std({ color: C.stripes ? 0xd8d5cc : 0xb9bdc2, roughness: .35, metalness: .7 });
+  for (let i = 0; i < 4; i++) {
+    const h = new T.Group(), q = new T.Group(), sd = i % 2 ? -1 : 1, tw = C.stripes ? .25 : .22;
+    const prof = [[C.R * .62, -tw / 2], [C.R * .93, -tw / 2], [C.R, -tw * .32], [C.R, tw * .32], [C.R * .93, tw / 2], [C.R * .62, tw / 2]].map(p => new T.Vector2(...p));
+    const t = new T.LatheGeometry(prof, 28); t.rotateZ(Math.PI / 2); const a = new T.Mesh(t, tyre); a.castShadow = true; q.add(a);
+    const d = new T.CylinderGeometry(C.R * .63, C.R * .63, tw * .7, 24); d.rotateZ(Math.PI / 2); q.add(new T.Mesh(d, rim));
+    for (let k = 0; k < 6; k++) { const o = new T.Mesh(new T.CylinderGeometry(C.R * .1, C.R * .1, tw * .74, 10), black); o.geometry.rotateZ(Math.PI / 2); const an = k / 6 * 6.283; o.position.set(0, Math.cos(an) * C.R * .4, Math.sin(an) * C.R * .4); q.add(o); }
+    const hub = new T.Mesh(new T.CylinderGeometry(C.R * .13, C.R * .16, tw * .95, 12), chrome); hub.geometry.rotateZ(Math.PI / 2); q.add(hub);
+    h.add(q); g.add(h); wheels.push({ h, q, spin: 0 });
+  }
+  for (const o of soft) o.userData.o = o.geometry.attributes.position.array.slice();
+  return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail };
+}
+
+// ضغطة في الهيكل: p مكان الضربة، d اتجاهها لداخل، a قوتها بالمتر
+function dent(car, p, d, a, R = 1.05, MX = .75) {
+  for (const o of car.soft) {
+    const at = o.geometry.attributes.position, v = at.array, b = o.userData.o; let hit = 0;
+    for (let i = 0; i < v.length; i += 3) {
+      const dx = v[i] - p.x, dy = v[i + 1] - p.y, dz = (v[i + 2] - p.z) * .75, r = Math.sqrt(dx * dx + dy * dy + dz * dz); if (r > R) continue;
+      const n = Math.sin(b[i] * 17.3 + b[i + 1] * 23.7) * Math.sin(b[i + 2] * 19.1 + b[i + 1] * 7.7), w = (1 - r / R) ** 1.4 * a * (1 + n * .55);
+      let x = v[i] + d.x * w + n * a * .09 * (1 - r / R), y = v[i + 1] + d.y * w, z = v[i + 2] + d.z * w + Math.abs(n) * a * .1 * (1 - r / R);
+      const ex = x - b[i], ey = y - b[i + 1], ez = z - b[i + 2], l = Math.hypot(ex, ey, ez), m = MX; if (l > m) { x = b[i] + ex * m / l; y = b[i + 1] + ey * m / l; z = b[i + 2] + ez * m / l; }
+      v[i] = x; v[i + 1] = y; v[i + 2] = z; hit = 1;
+    }
+    if (hit) { at.needsUpdate = true; reNormal(o); }
+  }
+}
+function repair(car) { for (const o of car.soft) { o.geometry.attributes.position.array.set(o.userData.o); o.geometry.attributes.position.needsUpdate = true; if (o.userData.n) { o.geometry.attributes.normal.array.set(o.userData.n); o.geometry.attributes.normal.needsUpdate = true; } else o.geometry.computeVertexNormals(); o.visible = true; } }
+
+// الجسم الفيزيائي
+class Body {
+  constructor(C) {
+    const V = () => new THREE.Vector3(); Object.assign(this, { C, p: V(), v: V(), w: V(), q: new THREE.Quaternion(), F: V(), M: V(), steer: 0, thr: 0, brk: 0, hb: 0, air: 0, grounded: 0, slip: 0, dmg: 0, comp: [0, 0, 0, 0], lastPen: [0, 0, 0, 0], omega: [0, 0, 0, 0], surf: 1, sink: 0, dr: 0, psi: 35, m: {}, board: 0, pull: 0, tow: null, dirt: 0 });
+    const l = C.L[0] - C.L[1], w = C.w * 2, h = 1.35, k = C.mass / 12; this.I = [k * (l * l + h * h), k * (w * w + h * h) * 1.25, k * (l * l + w * w)];
+    this.rest = .34; this.k = C.mass * 9.81 / 4 / .15; this.c = C.mass * 1.7; this.gear = 1; this.rpm = .2; this.sh = 0; this.pts = [];
+    for (const y of [C.L[0], 1, -1, C.L[1]]) for (const s of [1, -1]) { this.pts.push(new THREE.Vector3(s * C.w * .95, y, C.floor)); this.pts.push(new THREE.Vector3(s * (Math.abs(y) > 2 ? C.w : C.w - .2) * .95, clamp(y, C.cab[3], C.cab[2]), Math.abs(y) > 2 ? C.hood : C.cab[4])); }
+    this.cor = [1, -1].flatMap(s => [new THREE.Vector3(s * C.w, C.L[0], C.hood - .2), new THREE.Vector3(s * C.w, C.L[1], C.deck - .2)]); this.pts.push(...this.cor);
+    this.a = V(); this.b = V(); this.n = V(); this.u = V(); this.f = V(); this.s = V(); this.t = V(); this.r = V(); this.iq = new THREE.Quaternion(); this.dq = new THREE.Quaternion();
+  }
+  setMods(m) { this.m = m || {}; this.rest = .34 + (this.m.susp ? .06 : 0); this.c = this.C.mass * (this.m.susp ? 2.15 : 1.7); }
+  invI(v) { this.iq.copy(this.q).conjugate(); v.applyQuaternion(this.iq); v.x /= this.I[0]; v.y /= this.I[1]; v.z /= this.I[2]; return v.applyQuaternion(this.q); }
+  force(F, r) { this.F.add(F); this.M.add(this.t.crossVectors(r, F)); }
+  // قير أوتوماتيك: عزم حسب الدوران، ونتعة خفيفة مع كل نقلة
+  box(dt) {
+    const f = this.f.set(0, 1, 0).applyQuaternion(this.q), v = Math.max(0, this.v.dot(f)), G = [0, .17, .29, .43, .6, .8, 1.06], C = this.C, V = C.vmax * (this.dr === 2 ? .27 : 1), top = G[this.gear] * V, r = v / top; this.sh = Math.max(0, this.sh - dt);
+    if (this.man) { } else if (!this.sh && this.grounded) { if (r > (this.thr > .7 ? .97 : .72) && this.gear < 6) { this.gear++; this.sh = .24; } else if (this.gear > 1 && v / (G[this.gear - 1] * V) < (this.thr > .8 ? .78 : .5)) { this.gear--; this.sh = .14; } }
+    const want = clamp(.17 + .83 * v / (G[this.gear] * V), .17, 1.02) + (this.grounded ? 0 : this.thr * .3) + (v < 4 ? this.thr * .22 : 0); this.rpm += (want - this.rpm) * Math.min(1, dt * 11); const x = clamp(this.rpm, .17, 1); this.tq = (this.sh ? .12 : 1) * (.72 + .56 * Math.sin(Math.min(1, x * 1.12) * 2.6)) * clamp(1.0 + (1 - G[this.gear]) * .12, 1, 1.12); if (this.man) this.tq *= r > 1.02 ? .02 : clamp(.35 + r * 1.6, .35, 1) * Math.min(1, .5 / G[this.gear]);
+  }
+  velAt(r, o) { return o.crossVectors(this.w, r).add(this.v); }
+  impulse(J, r) { this.v.addScaledVector(J, 1 / this.C.mass); this.w.add(this.invI(this.t.crossVectors(r, J))); }
+  // صدمة بنقطة: n لبرا من العائق
+  hit(r, n, e, mu, onHit) {
+    const vr = this.velAt(r, new THREE.Vector3()), vn = vr.dot(n); if (vn >= 0) return 0;
+    const im = nn => 1 / this.C.mass + new THREE.Vector3().crossVectors(this.invI(new THREE.Vector3().crossVectors(r, nn)), r).dot(nn);
+    const j = -(1 + e) * vn / im(n); this.impulse(n.clone().multiplyScalar(j), r);
+    const vt = vr.addScaledVector(n, -vn), l = vt.length(); if (l > .05) { vt.multiplyScalar(1 / l); this.impulse(vt.multiplyScalar(-Math.min(mu * j, l / im(vt))), r); }
+    if (-vn > 2.2 && onHit) onHit(r, n, -vn); return -vn;
+  }
+  step(dt, W, onHit) {
+    if (this.hold) { const h = this.hold; h.z ??= this.p.z; this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.p.z += (h.z + h.up - this.p.z) * Math.min(1, dt * 1.6); this.grounded = 1; for (let i = 0; i < 4; i++) this.omega[i] *= .9; this.rpm = .17; return; }
+    const C = this.C, { a, b, n, u, f, s, r } = this; this.F.set(0, 0, -9.81 * C.mass); this.M.set(0, 0, 0);
+    u.set(0, 0, 1).applyQuaternion(this.q); let ground = 0, slip = 0, spun = 0, snd = 0; const sp = this.v.length(), low = this.dr === 2, soft = (35 - this.psi) / 20;
+    this.F.addScaledVector(this.v, -sp * (C.cd || .5)); this.box(dt);
+    const fw = f.set(0, 1, 0).applyQuaternion(this.q).clone(), vf0 = this.v.dot(fw);
+    for (let i = 0; i < 4; i++) {
+      const front = i < 2, sd = i % 2 ? -1 : 1; r.set(sd * C.track, C.wb[front ? 0 : 1], -.08).applyQuaternion(this.q); a.copy(this.p).add(r);
+      b.copy(a).addScaledVector(u, -(this.rest + C.R)); const sq = W.surface(b.x, b.y), h = W.height(b.x, b.y) - (sq === 2 ? .035 + this.sink * .17 : 0); W.normal(b.x, b.y, n);
+      const cos = Math.max(.35, u.dot(n)); let pen = (h - b.z) * n.z / cos; if (u.z < .1) pen = 0;
+      this.comp[i] = clamp(pen, 0, this.rest); if (pen <= 0) { this.lastPen[i] = 0; this.omega[i] += (front === !!C.fwd ? this.thr * 60 * dt : 0) - this.omega[i] * dt * .6; continue; }
+      ground++; const vp = (pen - this.lastPen[i]) / dt; this.lastPen[i] = pen;
+      let N = this.k * Math.min(pen, .32) + clamp(this.c * vp, -this.k * pen, this.k * .5); if (pen > .32) N += (pen - .32) * this.k * 9; N = Math.max(0, Math.min(N, C.mass * 60));
+      const sf = sq; if (!front) this.surf = sf; if (sf === 2) snd++;
+      const mu = sf === 2 ? .55 + .15 * soft + (low ? .04 : 0) + (this.m.tyre ? .07 : 0) + (this.board > 0 ? .35 : 0) - .24 * this.sink : [1.05 - .12 * soft, .74 + .05 * soft, .55, .82, .82, .66][sf], roll = sf === 2 ? (.1 + (this.board > 0 ? .1 : .5) * this.sink) * (1 - .38 * soft) * (this.m.tyre ? .88 : 1) + (this.sink > .8 && !(this.board > 0) ? (this.sink - .8) * 3.2 : 0) : [.012 + .014 * soft, .035, .11, .03, .025, .06][sf];
+      const st = front ? this.steer : 0; f.set(-Math.sin(st), Math.cos(st), 0).applyQuaternion(this.q).addScaledVector(n, -f.dot(n)).normalize(); s.crossVectors(f, n).normalize();
+      const c = r.clone().addScaledVector(u, -(this.rest + C.R - pen)), v = this.velAt(c, new THREE.Vector3()), vl = v.dot(f), vs = v.dot(s);
+      const all = this.dr > 0, drv = all || (C.fwd ? front : !front) ? 1 / (all ? 4 : 2) : 0, FM = C.fmax * (low ? 2.2 : 1), VM = C.vmax * (low ? .27 : 1); let Fl = 0;
+      if (this.thr > 0) Fl += drv * this.thr * this.tq * Math.min(FM, C.power / Math.max(3, Math.abs(vf0))) * (vf0 > VM ? 0 : 1);
+      if (this.brk > 0 && this.norev) Fl -= clamp(vl * C.mass / 4 / dt * .3, -1, 1) * Math.min(1, Math.abs(vl) * C.mass / 4 / dt * .3 / (this.brk * C.mass * 1.75)) * this.brk * C.mass * (front ? 2.75 : 1.75); else if (this.brk > 0) { if (vf0 > 1.2) Fl -= this.brk * C.mass * (front ? 2.75 : 1.75); else Fl -= vf0 > (low ? -5 : -10) ? drv * this.brk * FM * .62 : 0; }
+      Fl -= clamp(vl * C.mass / 4 / dt * .2, -1, 1) * roll * N + (this.thr || this.brk ? 0 : clamp(vl, -1, 1) * C.mass * .11);
+      let g = mu * N; if (this.hb && !front) { Fl = -Math.sign(vl) * g * .75 * Math.min(1, Math.abs(vl)); g *= .62; }
+      let Fs = -g * Math.sin(1.45 * Math.atan(9 * Math.atan2(vs, Math.abs(vl) + 1.2))); const lim = Math.abs(vs) * C.mass / 4 / dt * .35; Fs = clamp(Fs, -lim, lim);
+      const m = Math.hypot(Fl, Fs), over = m / (mu * N + 1); if (over > 1) { if (drv && sf === 2 && (this.thr > .3 || this.brk > .3)) spun = Math.max(spun, Math.min(1, over - .9)); Fl /= over; Fs /= over; }
+      if (sf === 2) { if (drv && Math.abs(vs) > .5) Fl *= .78; Fs -= N * clamp(vs * .6, -.46, .46); }
+      if (N > 200) slip = Math.max(slip, clamp((Math.abs(vs) - 1.5) / 5, 0, 1), over > 1.15 && Math.abs(Fl) > 500 ? clamp(over - 1, 0, 1) : 0);
+      const spinT = this.hb && !front ? 0 : vl / C.R + (over > 1 && this.thr && drv ? (over - 1) * 22 : 0); this.omega[i] += (spinT - this.omega[i]) * Math.min(1, dt * 25);
+      this.force(b.copy(n).multiplyScalar(N).addScaledVector(f, Fl).addScaledVector(s, Fs), c.addScaledVector(u, .07));
+    }
+    this.grounded = ground; this.slip = slip; this.spun = spun; this.sand = snd;
+    // التغريز: الكفر يحفر إذا لف وهي واقفة، ويطلع إذا مشت
+    if (snd > 1) { const dig = spun * clamp(1 - sp / 6, 0, 1) * [.95, .36, .1][this.dr] * (1 - .55 * soft) * (this.m.lock ? .6 : 1) * (this.board > 0 ? 0 : 1); this.sink = clamp(this.sink + dt * (dig - clamp((sp - 1.1) / 6, 0, 1) * .42), 0, 1); } else this.sink = Math.max(0, this.sink - dt * .9); this.air = ground ? 0 : this.air + dt;
+    if (this.tow) { const w = this.tow; r.set(0, C.L[0], C.floor + .05).applyQuaternion(this.q); a.copy(this.p).add(r); const dx = w.x - a.x, dy = w.y - a.y, dz = w.z - a.z, d = Math.hypot(dx, dy, dz), e = d - w.L; if (e > 0) { this.velAt(r, b); const rv = ((w.vx - b.x) * dx + (w.vy - b.y) * dy) / d, k = clamp(e * 42000 + rv * 5200, 0, 36000) / d; this.force(b.set(dx * k, dy * k, dz * k * .5), r); } }
+    const was = this.bog; if (this.sink > .6 && sp < 1.8 && snd > 1 && !(this.board > 0) && !(this.pull > 0) && !this.tow) { if (!this.bog) this.rk = { d: 0, t: 0, a: 0, saw: 0, ls: this.steer, ph: 0, tip: '' }; this.bog = 1; } else if (this.sink < .45 || this.board > 0 || this.pull > 0 || this.tow || snd < 2) this.bog = 0; if (was && !this.bog) this.rk.a = 0;
+    // التغريز: السيارة تزحف وتحارش بالرمل، ما توقف أبد. الدبل والتنسيم وتحريك الدركسون وهزّها قدام وورا يسرّعون الطلعة، والدعسة الطويلة تغوّصها
+    if (this.bog) { const k = this.rk, d = this.thr > .15 ? 1 : this.brk > .15 && !this.norev ? -1 : 0, vf = this.v.dot(fw), S = clamp(soft, 0, 1); k.saw = clamp(k.saw * Math.exp(-dt * .8) + Math.abs(this.steer - k.ls) * .9, 0, 1); k.ls = this.steer;
+      if (d && d !== k.d) { if (k.d && k.t > .3) { k.a += (k.t <= 1.8 ? .075 : .03) * [.45, .85, 1][this.dr] * (.6 + .4 * S) * (.6 + .6 * k.saw); k.tip = 'ok'; } k.d = d; k.t = 0; } else k.t += dt;
+      const long = d && k.t > 3.2 && k.saw < .12; k.ph += dt * 1.3 + Math.abs(vf) * dt * 2.2; const grip = [.62, .9, 1.15][this.dr] * (1 + .45 * S) * (this.m.tyre ? 1.15 : 1) * (this.m.lock ? 1.2 : 1) * (1 + .4 * k.saw) * (long ? .72 : 1), vc = d * (grip * (.35 + .65 * Math.abs(Math.sin(k.ph))) + 1.5 * k.a) * clamp(1 - d * fw.z * 3, .3, 1.7) * (d < 0 ? .8 : 1) * (1.25 - .45 * this.sink);
+      if (long) k.tip = 'long'; else if (d && k.saw < .12) k.tip = 'steer'; else if (d) k.tip = 'ok'; this.sink = clamp(this.sink + dt * (long ? .07 : d ? -.012 - .03 * k.a : 0), .62, 1); k.a = clamp(k.a + Math.abs(vf) * dt * .036 * (1 + k.saw) * [.5, .85, 1][this.dr] * (.6 + .4 * S) - (d ? 0 : dt * .01), 0, 1);
+      this.F.x = this.F.y = 0; const q = vf + (vc - vf) * Math.min(1, dt * (d ? 3.2 : 5)), ox = this.v.x - fw.x * vf, oy = this.v.y - fw.y * vf, e = Math.exp(-dt * 7); this.v.x = ox * e + fw.x * q; this.v.y = oy * e + fw.y * q;
+      this.w.z += (this.steer * vf * .34 + (d ? Math.sin(k.ph * 1.7) * .09 : 0) - this.w.z) * Math.min(1, dt * 5); if (d) { this.spun = Math.max(this.spun, .55); this.w.addScaledVector(fw, Math.sin(k.ph * 7) * dt * 1.5); }
+      if (k.a >= .995) { this.bog = 0; this.sink = .3; this.board = 2.6; this.free = 1; } }
+    if (this.tow) { const w = this.tow, V = Math.hypot(w.vx, w.vy), ux = w.vx / (V || 1), uy = w.vy / (V || 1), o = this.v.x * ux + this.v.y * uy - V; if (o > .2) { const k = Math.exp(-dt * 5), q = o * (1 - k); this.v.x -= ux * q; this.v.y -= uy * q; } }
+    if (this.board > 0) { this.board -= dt; if (sp > 2.5) this.sink = Math.max(0, this.sink - dt); } if (this.pull > 0) { this.pull -= dt; if (sp < 1.6) this.F.addScaledVector(fw, C.mass * 7.5); this.sink = Math.max(0, this.sink - dt * .3); }
+    this.v.addScaledVector(this.F, dt / C.mass);
+    this.iq.copy(this.q).conjugate(); const wl = this.w.clone().applyQuaternion(this.iq), ml = this.M.clone().applyQuaternion(this.iq), I = this.I;
+    wl.x += dt * (ml.x - (I[2] - I[1]) * wl.y * wl.z) / I[0]; wl.y += dt * (ml.y - (I[0] - I[2]) * wl.z * wl.x) / I[1]; wl.z += dt * (ml.z - (I[1] - I[0]) * wl.x * wl.y) / I[2];
+    this.w.copy(wl.applyQuaternion(this.q)).multiplyScalar(1 - dt * (ground ? .5 : .18)); if (this.w.length() > 12) this.w.setLength(12);
+    // البدن مع الأرض
+    for (const q of this.pts) { r.copy(q).applyQuaternion(this.q); a.copy(this.p).add(r); const d = W.height(a.x, a.y) - a.z; if (d > 0) { W.normal(a.x, a.y, n); this.hit(r.clone(), n.clone(), .08, .5, onHit); this.p.addScaledVector(n, Math.min(d, .3) * n.z * .25); } }
+    // البدن مع العوائق
+    const z = this.p.z, X = s.set(1, 0, 0).applyQuaternion(this.q).clone(), Y = f.set(0, 1, 0).applyQuaternion(this.q).clone(), len = [C.L[1], C.L[0]];
+    if (u.z > .3) for (const o of W.near(this.p.x, this.p.y)) {
+      if (o.top < z + C.floor) continue; const dx = o.x - this.p.x, dy = o.y - this.p.y;
+      if (!o.box) { const lx = dx * X.x + dy * X.y, ly = dx * Y.x + dy * Y.y, cx = clamp(lx, -C.w, C.w), cy = clamp(ly, len[0], len[1]); let ex = cx - lx, ey = cy - ly, d = Math.hypot(ex, ey); if (d >= o.r) continue;
+        if (d < 1e-4) { const m = [C.w - Math.abs(lx), Math.min(len[1] - ly, ly - len[0])]; m[0] < m[1] ? (ex = -Math.sign(lx) * 1, ey = 0) : (ex = 0, ey = len[1] - ly < ly - len[0] ? -1 : 1); d = 1; } else { ex /= d; ey /= d; }
+        n.set(ex * X.x + ey * Y.x, ex * X.y + ey * Y.y, 0).normalize(); r.set(cx, cy, Math.min(C.hood - .15, o.top - z)).applyQuaternion(this.q); this.p.addScaledVector(n, Math.max(0, o.r - Math.hypot(cx - lx, cy - ly)) * .5); this.hit(r.clone(), n.clone(), .12, .3, onHit);
+      } else {
+        for (const q of [...this.cor, this.a.set(0, len[1], .1).clone(), this.a.set(0, len[0], .1).clone(), this.a.set(C.w, 0, .1).clone(), this.a.set(-C.w, 0, .1).clone()]) {
+          r.copy(q).applyQuaternion(this.q); const px = this.p.x + r.x - o.x, py = this.p.y + r.y - o.y, lx = px * o.c + py * o.s, ly = -px * o.s + py * o.c, ex = o.hx - Math.abs(lx), ey = o.hy - Math.abs(ly); if (ex <= 0 || ey <= 0) continue;
+          // الجدار النحيف: اطلع من الجهة اللي السيارة فيها
+          const cx = -dx * o.c - dy * o.s, cy = dx * o.s - dy * o.c; let nx = 0, ny = 0, dep; if (o.hy < .5 ? Math.abs(cx) < o.hx + 1.5 : ey < ex) { ny = Math.sign(cy) || 1; dep = o.hy - ly * ny; } else { nx = Math.sign(cx) || 1; dep = o.hx - lx * nx; }
+          n.set(nx * o.c - ny * o.s, nx * o.s + ny * o.c, 0); if (o.dyn && this.onCar) { const v = -(this.v.x * n.x + this.v.y * n.y); this.onCar(o, v, n); } this.p.addScaledVector(n, Math.min(dep, .5) * .4); this.hit(r.clone(), n.clone(), .1, .35, onHit);
+        }
+      }
+    }
+    this.p.addScaledVector(this.v, dt); const w = this.w, dq = this.dq.set(w.x * dt / 2, w.y * dt / 2, w.z * dt / 2, 0).multiply(this.q); this.q.set(this.q.x + dq.x, this.q.y + dq.y, this.q.z + dq.z, this.q.w + dq.w).normalize();
+    { const [bx, by] = W.bound(this.p); if (bx !== this.p.x) { this.v.x *= -.3; this.p.x = bx; } if (by !== this.p.y) { this.v.y *= -.3; this.p.y = by; } }
+  }
+}
