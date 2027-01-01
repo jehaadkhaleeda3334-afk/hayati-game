@@ -23,7 +23,8 @@ const World = (() => {
     const x = new T.MeshLambertMaterial(o);
     if (m === 'rock_skin') x.color.setRGB(1.12, 1.1, 1.08), x.side = T.DoubleSide;
     if (m.startsWith('far_')) x.color.setScalar(1.75);
-    if (a) x.color.setScalar(1.25);
+    if (a) x.color.setScalar(1.25), x.alphaToCoverage = true;
+    if (m === 'palm_leaf') x.vertexColors = true, x.color.setRGB(1.02, 1.1, 1.08);
     if (m.startsWith('talh') || m.startsWith('nama')) x.color.setRGB(1.55, 1.62, 1.6);
     return mats[m] = x;
   }
@@ -37,6 +38,17 @@ const World = (() => {
     const ib = bytes(d.i); g.setIndex(new T.BufferAttribute(d.big ? new Uint32Array(ib.buffer) : new Uint16Array(ib.buffer), 1));
     if (d.nn) g.setAttribute('normal', new T.BufferAttribute(new Int8Array(bytes(d.nn).buffer), 3, true)); else g.computeVertexNormals();
     return g;
+  }
+  // تاج النخلة: سعف طويل ومقوّس على طبقات، تحته السعف اليابس والعذوق. h ارتفاع الجذع
+  function crown(h, seed) {
+    const P = [], N = [], U = [], C = [], I = [], v = new T.Vector3(), rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, lerp_ = (a, b, t) => a + (b - a) * t;
+    const frond = (az, el, L, W, droop, dry, tint, r0 = .12) => { // شريط مطوي على شكل V يمشي مع انحناء الجريدة
+      const n = dry ? 5 : 8, c = Math.cos(az), s = Math.sin(az), u0 = dry ? .5 : 0, tw = (rnd() - .5) * .5; let R = r0, z = h - .12 + Math.sin(el) * .1, e = el; const b = P.length / 3;
+      for (let i = 0; i <= n; i++) { const t = i / n, w = W * (t < .12 ? .35 + t * 5.4 : 1 - .3 * t * t), fold = (.34 - .2 * t) * w, side = tw * t; for (const k of [-1, 0, 1]) { const lx = k * w * Math.cos(side), lz = Math.abs(k) * fold + k * w * Math.sin(side); const nx = -Math.sin(e), nz = Math.cos(e); P.push(c * (R + nx * lz) - s * lx, s * (R + nx * lz) + c * lx, z + nz * lz); v.set(c * (.55 * Math.cos(e) + nx * .5) - s * k * .35, s * (.55 * Math.cos(e) + nx * .5) + c * k * .35, .35 + nz * .6).normalize(); N.push(v.x, v.y, v.z); U.push(u0 + .25 + k * .24, .02 + t * .97); const d = lerp_(.42, 1, Math.min(1, t * 2.2)); C.push(tint[0] * d, tint[1] * d, tint[2] * d); }
+        if (i < n) { const ds = L / n; R += Math.cos(e) * ds; z += Math.sin(e) * ds; e -= droop * (.4 + 1.5 * t) / n; const a = b + i * 3; for (const q of [0, 1]) I.push(a + q, a + q + 1, a + q + 4, a + q, a + q + 4, a + q + 3); } } };
+    for (let i = 0; i < 44; i++) { const t = i / 43, g = .8 + rnd() * .3; frond(i * 2.39996 + rnd() * .2, lerp_(1.42, -.28, Math.pow(t, .8)) + (rnd() - .5) * .16, lerp_(2.1, 3.15, Math.min(1, t * 2.5)) * (.9 + rnd() * .2), lerp_(.34, .46, t), lerp_(.75, 1.25, t) + rnd() * .3, 0, [g * lerp_(1.02, .8, t), g * lerp_(1.05, .84, t), g * lerp_(.8, .74, t)]); }
+    for (let i = 0; i < 12; i++) frond(i * 2.39996 + 1, -.75 - rnd() * .5, 1.5 + rnd() * .7, .3, .6, 1, [.8, .74, .66], .2); for (let i = 0; i < 6; i++) frond(i * 1.05 + .4, -.15 - rnd() * .3, 1.1, .17, 2.1, 1, [1.25, .72, .34], .2);
+    const g = new T.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(k, new T.Float32BufferAttribute(a, z)); g.setIndex(I); return g;
   }
   const dec = s => { const a = u16d(s), o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] / 65535 * 150 - 10; return o; };
   // الكيلوين: شبكة كل مترين، والقطعة الأصلية بالنص كل متر
@@ -162,7 +174,7 @@ const World = (() => {
   function props(J) {
     const M = new T.Matrix4();
     for (const k in J.inst) {
-      const a = f32(J.inst[k]), n = a.length / 13, parts = J.meshes[k].map(d => [geo(d), mat(d.m)]); parts0[k] = parts;
+      const a = f32(J.inst[k]), n = a.length / 13, parts = J.meshes[k].map(d => [geo(d), mat(d.m)]); if (k.startsWith('palm')) { parts[0][0].computeBoundingBox(); const l = parts.find(q => q[1] === mat('palm_leaf')), t = parts.find(q => q !== l); l[0] = crown(t[0].boundingBox.max.z, k.length * 977 + 3); } parts0[k] = parts;
       if (k.startsWith('barrel')) { for (let i = 0; i < n; i++) barrels.push({ k, parts, x: a[i * 13], y: a[i * 13 + 1], z: a[i * 13 + 2] }); continue; }
       const K = KIND[k], S = K[1] < 140 ? 32 : K[1] < 450 ? 64 : 512, bins = {};
       for (let i = 0; i < n; i++) (bins[(a[i * 13] / S | 0) + ',' + (a[i * 13 + 1] / S | 0) + (a[i * 13] < 0) + (a[i * 13 + 1] < 0)] ||= []).push(i);
