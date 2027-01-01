@@ -8,8 +8,10 @@ const Dev = (() => {
   const ptr = e => { if (e.pointerType === 'touch') { lastTouch = performance.now(); set(false); } else if (e.pointerType === 'mouse' && performance.now() - lastTouch > 1000) set(true); };
   addEventListener('pointerdown', ptr, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) ptr(e); }, true);
   addEventListener('keydown', e => { if (GAME.test(e.code) && !typing(e)) set(true); }, true);
-  const open = () => document.body.classList.contains('edit') || ['sheet', 'places', 'bigmap', 'fade'].some(i => $(i).classList.contains('on'));
+  const open = () => Cfg.open || document.body.classList.contains('edit') || ['sheet', 'places', 'bigmap', 'fade'].some(i => $(i).classList.contains('on'));
   const grab = cv => { try { const p = cv.requestPointerLock(); p?.catch?.(() => { }); } catch { } };
+  // Esc والماوس ممسوك: المتصفح يفكه وما يعطينا الزر، فنفتح الإعدادات من هنا
+  let had = 0; document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement; if (l) { had = 1; return; } if (had && pc && !lock && !open() && document.hasFocus() && !document.hidden) Cfg.show(); had = 0; });
   // التطبيق يحط شريط أسود لما ينقلب الجوال. هنا نقلب اللعبة نفسها والتطبيق يبقى واقف
   let want = 0; try { want = +localStorage.getItem('aja-wide') || 0; } catch { }
   let rot = 0; const fit = () => { const p = innerHeight > innerWidth; rot = !pc && want && p ? 1 : 0; const w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight, r = document.documentElement, b = document.body; b.style.cssText = rot ? `position:fixed;width:${w}px;height:${h}px;left:${innerWidth}px;top:0;transform-origin:0 0;transform:rotate(90deg)` : ''; r.classList.toggle('nar', w < 600); r.classList.toggle('wid', w >= 600); r.classList.toggle('low', h <= 430); r.classList.toggle('rot', !!rot); for (const i of ['bWide', 'wide']) { const e = $(i); if (e) { e.hidden = pc || !p; e.textContent = rot ? 'رجّع الشاشة' : 'شاشة كاملة بالعرض'; } } };

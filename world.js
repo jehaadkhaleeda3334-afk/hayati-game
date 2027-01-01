@@ -204,8 +204,8 @@ const World = (() => {
     }
   }
   function refill(p) {
-    if (Math.hypot(p.x - camX, p.y - camY) < 7) return; camX = p.x; camY = p.y;
-    for (const q of SC) { let n = 0; const A = q.ms[0].instanceMatrix.array, r = Math.ceil(q.R / q.S), ci = Math.floor(p.x / q.S), cj = Math.floor(p.y / q.S), R2 = q.R * q.R, F = q.F;
+    if (Math.hypot(p.x - camX, p.y - camY) < 7) return; camX = p.x; camY = p.y; const tk = World.tk;
+    for (const q of SC) { let n = 0; const A = q.ms[0].instanceMatrix.array, r = Math.ceil(q.R / q.S), ci = Math.floor(p.x / q.S), cj = Math.floor(p.y / q.S), R2 = q.R * q.R * (q.R > 90 ? .4 + .6 * tk : tk) * (q.R > 90 ? Math.min(1, World.vk) : 1), F = q.F;
       for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) { const l = q.G.get(i * 1000 + j); if (l) for (const e of l) { const o = e * 5, dx = F[o] - p.x, dy = F[o + 1] - p.y; if (dx * dx + dy * dy > R2 || n >= q.cap) continue; const c = F[o + 3], s = F[o + 4], m = n++ * 16; A.fill(0, m, m + 16); A[m] = A[m + 5] = c; A[m + 1] = s; A[m + 4] = -s; A[m + 10] = Math.hypot(c, s); A[m + 12] = F[o]; A[m + 13] = F[o + 1]; A[m + 14] = F[o + 2]; A[m + 15] = 1; } }
       q.ms.forEach((o, i) => { if (i) o.instanceMatrix.array.set(A); o.count = n; o.instanceMatrix.needsUpdate = true; }); }
   }
@@ -223,8 +223,8 @@ const World = (() => {
     for (const d of J.rocks) { const o = new T.Mesh(geo(d), mat('rock_skin')); o.castShadow = o.receiveShadow = true; scene.add(o); }
     Nafud.init(sc, LV, tex, mkT); const FM = {}; for (const d of J.far) { if (d.n < 20) continue; const g = geo(d); scene.add(new T.Mesh(g, FM[d.m] ??= Nafud.patch(mat(d.m).clone(), 'fb', d.m))); } posts(J.rib); Nafud.signs(sc, cellOf);
   }
-  function cull(p) { Nafud.tick(p); lod(p); for (const m of [Nafud._.near, Nafud._.farT]) lodT(m.values(), p); refill(p); for (const c of cells) c[0].visible = Math.hypot(c[1].x - p.x, c[1].y - p.y) - c[2] < c[3]; }
+  function cull(p) { Nafud.tick(p); lod(p); for (const m of [Nafud._.near, Nafud._.farT]) lodT(m.values(), p); refill(p); for (const c of cells) c[0].visible = Math.hypot(c[1].x - p.x, c[1].y - p.y) - c[2] < c[3] * World.vk; }
   // المباني الكبيرة اللي تغطي وراها
   const big = () => { const S = new Set(); for (const l of grid.values()) for (const o of l) if (o.box && !o.dyn && o.hx * o.hy > 12 && o.top > height(o.x, o.y) + 5) S.add(o); return [...S]; };
-  return { big, get roads() { return roads; }, bound: Nafud.bound, dyn, add: cellOf, parts: parts0, build, cull, height, normal, surface, near, get spawn() { return spawn; }, get barrels() { return barrels; } };
+  return { vk: 1, tk: 1, refresh() { camX = 1e9; }, big, get roads() { return roads; }, bound: Nafud.bound, dyn, add: cellOf, parts: parts0, build, cull, height, normal, surface, near, get spawn() { return spawn; }, get barrels() { return barrels; } };
 })();
