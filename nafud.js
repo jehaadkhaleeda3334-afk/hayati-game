@@ -32,7 +32,7 @@ const Nafud = (() => {
     scene = sc; LV = lv; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), d = x.createImageData(64, 64); for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i++) { const s = i / 63, t = j / 63, a = [[121, 98, 73], [131, 104, 77]], b = [[146, 103, 66], [138, 95, 58]], q = (j * 64 + i) * 4; for (let k = 0; k < 3; k++) d.data[q + k] = mix(mix(a[0][k], a[1][k], t), mix(b[0][k], b[1][k], t), s); d.data[q + 3] = 255; } x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; mats = [mk(t), patch(mk(t), 'nb', 'far')];
   }
   const set = (m, p, w, r, b) => { const ci = fl(p.x / w), cj = fl(p.y / w); let miss = null, md = 1e9; for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) { const x = i * w, y = j * w; if (!zone(x, y, w)) continue; const k = i + ',' + j; if (!m.has(k)) { const d = Math.hypot(x + w / 2 - p.x, y + w / 2 - p.y); if (d < md) { md = d; miss = [k, x, y]; } } } if (!miss) b.set(ci * w - r * w, cj * w - r * w, (ci + r + 1) * w, (cj + r + 1) * w); return miss; };
-  function tick(p, ms = 5) {
+  function tick(p, ms = window.Dev?.pc ? 2.5 : 4) {
     if (p.x > -200 && p.y > -200 && !farT.size) return; const t0 = performance.now(); if (p.x > 200 && p.y > 100 || !scene) return;
     while (performance.now() - t0 < ms) {
       if (!job) { const f = set(farT, p, 512, 3, U.fb.value), n = p.x < -600 || p.y < -600 ? set(near, p, 128, 2, U.nb.value) : null, m = n || f; if (!m) break; job = { m: n ? near : farT, k: m[0], g: make(m[1], m[2], n ? 2 : 8, mats[n ? 0 : 1]) }; }

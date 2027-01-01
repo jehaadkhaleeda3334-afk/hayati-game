@@ -79,14 +79,15 @@ const GFX = (() => {
     } catch (e) { console.warn(e); on = 0; }
   }
   function free() { for (const t of [main, ao, ao2, ...B]) t?.dispose(); main = ao = ao2 = null; B = []; }
-  function size() {
-    if (!on) return; const v = R.getDrawingBufferSize(new T.Vector2()); if (v.x === W && v.y === H && main) return; free(); W = v.x; H = v.y; const o = { type: T.HalfFloatType, depthBuffer: false }, h = [W >> 1, H >> 1];
-    main = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: 4 }); main.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); ao = new T.WebGLRenderTarget(...h, { ...o, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); ao2 = new T.WebGLRenderTarget(...h, o);
+  // الدقة الداخلية لحالها: المشهد بس يتغيّر، والنص والأزرار حادة
+  let sc = 1, sd = 1; function size() {
+    if (!on) return; const v = R.getDrawingBufferSize(new T.Vector2()); if (v.x === W && v.y === H && main) { if (sc !== sd) { sd = sc; const w = Math.round(W * sd), h = Math.round(H * sd); main.setSize(w, h); ao.setSize(w >> 1, h >> 1); ao2.setSize(w >> 1, h >> 1); } return; } sd = sc; free(); W = v.x; H = v.y; const o = { type: T.HalfFloatType, depthBuffer: false }, h = [W >> 1, H >> 1];
+    const mw = Math.round(W * sd), mh = Math.round(H * sd); main = new T.WebGLRenderTarget(mw, mh, { type: T.HalfFloatType, samples: 4 }); main.depthTexture = new T.DepthTexture(mw, mh, T.UnsignedIntType); const h0 = [mw >> 1, mh >> 1]; ao = new T.WebGLRenderTarget(...h0, { ...o, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); ao2 = new T.WebGLRenderTarget(...h0, o);
     let [w, k] = h; for (let i = 0; i < 6 && k > 6 && w > 6; i++) { B.push(new T.WebGLRenderTarget(w, k, o)); w >>= 1; k >>= 1; }
   }
   function render(s, c) {
     if (!on) { R.setRenderTarget(null); return R.render(s, c); } size(); R.setRenderTarget(main); R.clear(); R.render(s, c); const m = M;
-    if (q > 0) { const u = m.ao.uniforms, t = Math.tan(c.fov * Math.PI / 360) / c.zoom; u.d.value = main.depthTexture; u.px.value.set(1 / W, 1 / H); u.pr.value.set(t * c.aspect, t); u.nf.value.set(c.near, c.far, 0, 0); pass(m.ao, ao); m.blur.uniforms.t.value = ao.texture; m.blur.uniforms.px.value.set(2 / W, 2 / H); pass(m.blur, ao2); }
+    if (q > 0) { const u = m.ao.uniforms, t = Math.tan(c.fov * Math.PI / 360) / c.zoom; u.d.value = main.depthTexture; u.px.value.set(1 / main.width, 1 / main.height); u.pr.value.set(t * c.aspect, t); u.nf.value.set(c.near, c.far, 0, 0); pass(m.ao, ao); m.blur.uniforms.t.value = ao.texture; m.blur.uniforms.px.value.set(2 / main.width, 2 / main.height); pass(m.blur, ao2); }
     let src = main; for (let i = 0; i < B.length; i++) { const u = m.down.uniforms; u.t.value = src.texture; u.px.value.set(.5 / src.width, .5 / src.height); u.th.value = i ? 0 : 1.15; pass(m.down, B[i]); src = B[i]; }
     // نجمع التوهج من الصغير للكبير
     let gl = B[B.length - 1]; for (let i = B.length - 1; i > 0; i--) { const u = m.up.uniforms, d = up(i - 1); u.t.value = gl.texture; u.b.value = B[i - 1].texture; u.px.value.set(1 / gl.width, 1 / gl.height); pass(m.up, d); gl = d; }
@@ -95,5 +96,5 @@ const GFX = (() => {
   const X = []; function up(i) { const b = B[i]; if (!X[i] || X[i].width !== b.width || X[i].height !== b.height) { X[i]?.dispose(); X[i] = new T.WebGLRenderTarget(b.width, b.height, { type: T.HalfFloatType, depthBuffer: false }); } return X[i]; }
   // إذا الجوال ما قدر عليها (طلعت سودا) نرجع للرسم العادي
   function test(s, c) { tested = 1; const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(4); let k = 0; for (const [x, y] of [[.5, .9], [.2, .75], [.8, .75], [.5, .5], [.3, .3], [.7, .3], [.5, .15]]) { g.readPixels(w * x | 0, h * y | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); k = Math.max(k, p[0] + p[1] + p[2]); } GFX.ok = k; if (k < 14) { on = 0; free(); R.setRenderTarget(null); R.render(s, c); } }
-  return { indoor, lamp, sky, skin, std, plain, day, relief, load, setup, render, get env() { return env; }, get on() { return on; }, set on(v) { if (!v) { on = 0; free(); } else if (M.out) on = 1; W = 0; }, get tex() { return Object.values(C); }, retest() { tested = 0; }, set q(v) { q = v; }, get q() { return q; }, mood(n, w) { if (M.out) { M.out.uniforms.nt.value = n; M.out.uniforms.wm.value = w; } }, ok: -1 };
+  return { set scale(v) { sc = v; }, get scale() { return sc; }, indoor, lamp, sky, skin, std, plain, day, relief, load, setup, render, get env() { return env; }, get on() { return on; }, set on(v) { if (!v) { on = 0; free(); } else if (M.out) on = 1; W = 0; }, get tex() { return Object.values(C); }, retest() { tested = 0; }, set q(v) { q = v; }, get q() { return q; }, mood(n, w) { if (M.out) { M.out.uniforms.nt.value = n; M.out.uniforms.wm.value = w; } }, ok: -1 };
 })();

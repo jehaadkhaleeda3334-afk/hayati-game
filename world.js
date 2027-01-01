@@ -224,5 +224,7 @@ const World = (() => {
     Nafud.init(sc, LV, tex, mkT); const FM = {}; for (const d of J.far) { if (d.n < 20) continue; const g = geo(d); scene.add(new T.Mesh(g, FM[d.m] ??= Nafud.patch(mat(d.m).clone(), 'fb', d.m))); } posts(J.rib); Nafud.signs(sc, cellOf);
   }
   function cull(p) { Nafud.tick(p); lod(p); for (const m of [Nafud._.near, Nafud._.farT]) lodT(m.values(), p); refill(p); for (const c of cells) c[0].visible = Math.hypot(c[1].x - p.x, c[1].y - p.y) - c[2] < c[3]; }
-  return { get roads() { return roads; }, bound: Nafud.bound, dyn, add: cellOf, parts: parts0, build, cull, height, normal, surface, near, get spawn() { return spawn; }, get barrels() { return barrels; } };
+  // المباني الكبيرة اللي تغطي وراها
+  const big = () => { const S = new Set(); for (const l of grid.values()) for (const o of l) if (o.box && !o.dyn && o.hx * o.hy > 12 && o.top > height(o.x, o.y) + 5) S.add(o); return [...S]; };
+  return { big, get roads() { return roads; }, bound: Nafud.bound, dyn, add: cellOf, parts: parts0, build, cull, height, normal, surface, near, get spawn() { return spawn; }, get barrels() { return barrels; } };
 })();
