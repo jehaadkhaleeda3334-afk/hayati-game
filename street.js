@@ -109,5 +109,5 @@ const Nav = (() => {
     const c = $('bmc'), r = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); } const x = c.getContext('2d'), sc = paint(x, W, H, view.x, view.y, view.k, 0, W / 2, H / 2);
     const f = new T.Vector3(0, 1, 0).applyQuaternion(G.body().q), m = Life.on ? Life.P : G.body().p, a = Life.on ? Life.P.yaw : Math.atan2(f.y, f.x), [X, Y] = sc(m.x, m.y); me3(x, X, Y, -a + PI / 2, 1);
   }
-  return { init, tick, show, follow, N, path, get route() { return route; } };
+  return { places, init, tick, show, follow, N, path, get route() { return route; } };
 })();
