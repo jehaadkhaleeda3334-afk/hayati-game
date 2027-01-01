@@ -70,6 +70,27 @@ if(fU>.01){float n=dN(vDp*4.-vec3(0.,0.,-fT*.12))*.5+dN(vDp*13.-vec3(0.,0.,-fT*.
   for (const o of soft) { o.userData.o = o.geometry.attributes.position.array.slice(); o.userData.n = o.geometry.attributes.normal.array.slice(); }
   return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT };
 }
+// الشنطة: نقص غطاها من نفس البودي ونلفه على مفصلته، وتحته حوض فيه الأغراض. [مفصلة ص، مفصلة ع، حد ص، ع من، ع إلى، نص العرض، الزاوية]
+const LID = { lc300: [-2.0, 1.16, -2.06, .1, 1.14, .84, -1.55], camry: [-1.72, .5, -1.74, .18, .6, .66, -1.15], lexus: [-1.8, .3, -1.82, -.05, .4, .6, -1.1], hilux: [-2.56, .12, -2.44, .1, .66, .74, 1.5], sunny: [-1.62, .5, -1.64, .15, .58, .6, -1.15], almera: [-1.68, .52, -1.7, .16, .62, .6, -1.15] };
+function openTrunk(car, C, k, L, item) {
+  const H = car.lidG, T = THREE; if (!k) { if (H) { for (const [o, ix] of H.back) o.geometry.setIndex(ix); for (const r of [H.g, H.rest]) r.children.forEach(m => m.geometry.dispose()); car.g.remove(H.g, H.bed, H.rest); car.lidG = null; } return; } const q = LID[C.model]; if (!q) return;
+  if (!H) {
+    // القص على خط مستقيم: المثلث اللي يقطعه الخط ينقسم نصين، نص مع الباب ونص مع البودي
+    const g = new T.Group(), rest = new T.Group(), back = [], PL = [[1, -1, q[2]], [2, 1, -q[3]], [2, -1, q[4]], [0, 1, q[5]], [0, -1, q[5]]], ds = (v, p) => v[p[0]] * p[1] + p[2]; g.position.set(0, q[0], q[1]);
+    for (const o of car.soft) {
+      if (!o.visible) continue; const e = o.geometry, I = e.index?.array; if (!I) continue; const P = e.attributes.position.array, ats = Object.entries(e.attributes).map(([n, a]) => [n, a, a.itemSize]).sort((a, b) => (b[0] === 'position') - (a[0] === 'position')), A = [], V = [[], []];
+      const vert = i => { const r = []; for (const [, a, z] of ats) for (let c = 0; c < z; c++) r.push(a.getComponent(i, c)); return r; }, put = (w, poly) => { for (let m = 1; m < poly.length - 1; m++) V[w].push(poly[0], poly[m], poly[m + 1]); };
+      for (let t = 0; t < I.length; t += 3) {
+        const ix = [I[t], I[t + 1], I[t + 2]]; let cut = 1; for (const p of PL) if (ix.every(a => P[a * 3 + p[0]] * p[1] + p[2] <= 0)) { cut = 0; break; } if (!cut) { A.push(...ix); continue; }
+        let poly = ix.map(vert); for (const p of PL) { const a = [], b = []; for (let m = 0; m < poly.length; m++) { const u = poly[m], v = poly[(m + 1) % poly.length], du = ds(u, p), dv = ds(v, p); (du > 0 ? a : b).push(u); if (du > 0 !== dv > 0) { const k = du / (du - dv), x = u.map((c, n) => c + (v[n] - c) * k); a.push(x); b.push(x); } } if (b.length > 2) put(1, b); poly = a; if (poly.length < 3) break; } if (poly.length > 2) put(0, poly);
+      }
+      if (!V[0].length) continue;
+      [g, rest].forEach((par, w) => { if (!V[w].length) return; const n = new T.BufferGeometry(); let off = 0; for (const [name, , z] of ats) { const F = new Float32Array(V[w].length * z); V[w].forEach((v, m) => { for (let c = 0; c < z; c++) F[m * z + c] = v[off + c]; }); n.setAttribute(name, new T.BufferAttribute(F, z)); off += z; } const m = new T.Mesh(n, o.material); if (!w) m.position.set(0, -q[0], -q[1]); m.castShadow = o.castShadow; m.renderOrder = o.renderOrder; par.add(m); });
+      back.push([o, e.index]); e.setIndex(A);
+    }
+    const bed = new T.Group(), suv = C.model === 'lc300', dk = new T.MeshStandardMaterial({ color: 0x1a1917, roughness: .95, side: T.BackSide }), b = new T.Mesh(new T.BoxGeometry(q[5] * 1.9, .95, suv ? .95 : .5), dk); b.position.set(0, q[2] + .42, suv ? .56 : q[3] + .2); bed.add(b); car.g.add(g, bed, rest); car.lidG = { g, bed, rest, back, key: '', fl: suv ? .3 : q[3] + .06, y: q[2] + .36 }; }
+  const G = car.lidG; G.g.rotation.x = q[6] * k; const key = (L || []).join(); if (key !== G.key) { G.key = key; while (G.bed.children.length > 1) G.bed.remove(G.bed.children[1]); (L || []).forEach((n, i) => { const o = item(n, 1); o.scale.setScalar(.82); o.position.set((i % 2 ? .22 : -.2), G.y + (i >> 1) * -.26 + .1, G.fl + (i > 1 ? .12 : 0)); G.bed.add(o); }); }
+}
 // بعد التعفيص: النورمال ينحسب من جديد للي تحرّك بس
 function reNormal(o) {
   const n0 = o.userData.n, e = o.geometry; e.computeVertexNormals(); if (!n0) return;

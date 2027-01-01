@@ -30,7 +30,7 @@ const Street = (() => {
     const gl = c => { const o = new T.Mesh(new T.SphereGeometry(.16, 10, 8), new T.MeshBasicMaterial({ color: c })); o.visible = false; G.scene.add(o); return o; }; blue = gl(0x2f6bff); red = gl(0xff2a2a); Nav.init(g, ar);
   }
   // ---- المخالفات
-  function violate(t, n, cam) { vio.push([t, n]); const S = Life.active && Life.S; if (S) { (S.vio ??= []).push([t, n, S.day]); S.vio = S.vio.slice(-12); S.debt += n; } G.say(t, 'مخالفة ' + ar(n) + ' ريال'); if (!cop && !cam) { const b = G.body().p, c = City.cars.filter(c => c.k === 2).map(c => [Math.hypot(c.solid.x - b.x, c.solid.y - b.y), c]).sort((a, b) => a[0] - b[0])[0]; if (c && c[0] < 380) { cop = c[1]; cop.chase = { x: cop.solid.x, y: cop.solid.y, a: Math.atan2(cop.solid.s, cop.solid.c) + PI / 2, v: cop.v }; calm = 0; setTimeout(() => cop && G.say('الشرطة وراك', 'وقّف على اليمين'), 1800); } } }
+  let redT = -1e9; function violate(t, n, cam) { if (/الإشارة/.test(t)) redT = performance.now(); vio.push([t, n]); const S = Life.active && Life.S; if (S) { (S.vio ??= []).push([t, n, S.day]); S.vio = S.vio.slice(-12); S.debt += n; } G.say(t, 'مخالفة ' + ar(n) + ' ريال'); if (!cop && !cam) { const b = G.body().p, c = City.cars.filter(c => c.k === 2).map(c => [Math.hypot(c.solid.x - b.x, c.solid.y - b.y), c]).sort((a, b) => a[0] - b[0])[0]; if (c && c[0] < 380) { cop = c[1]; cop.chase = { x: cop.solid.x, y: cop.solid.y, a: Math.atan2(cop.solid.s, cop.solid.c) + PI / 2, v: cop.v }; calm = 0; setTimeout(() => cop && G.say('الشرطة وراك', 'وقّف على اليمين'), 1800); } } }
   // الدورية تمشي على الشارع بمسارها، وتلف مثل السيارة، وتصدم بأي شي قدامها
   const hitAt = (x, y, me, r) => { for (const o of G.World.near(x, y)) { if (o === me || o.top < Z + .45) continue; const dx = x - o.x, dy = y - o.y; if (!o.box) { const d = Math.hypot(dx, dy); if (d < o.r + r) return [dx / (d || 1) * (o.r + r - d), dy / (d || 1) * (o.r + r - d)]; continue; } const lx = dx * o.c + dy * o.s, ly = -dx * o.s + dy * o.c, qx = clamp(lx, -o.hx, o.hx), qy = clamp(ly, -o.hy, o.hy); let ex = lx - qx, ey = ly - qy, d = Math.hypot(ex, ey); if (d >= r) continue; if (d < 1e-4) { const px = o.hx - Math.abs(lx), py = o.hy - Math.abs(ly); if (px < py) { ex = Math.sign(lx) || 1; ey = 0; d = -px; } else { ex = 0; ey = Math.sign(ly) || 1; d = -py; } } else { ex /= d; ey /= d; } const k = r - d; return [(ex * o.c - ey * o.s) * k, (ex * o.s + ey * o.c) * k]; } return null; };
   function clear(ax, ay, bx, by, me) { const l = Math.hypot(bx - ax, by - ay), n = Math.ceil(l / 1.5); for (let i = 1; i < n - 3; i++) { const h = hitAt(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, me, 1.15); if (h) return false; } return true; }
@@ -56,7 +56,7 @@ const Street = (() => {
     if (cop) { const c = cop.chase, k = Math.floor(tt * 6) % 2, s = Math.sin(c.a), q = Math.cos(c.a); blue.visible = !!k; red.visible = !k; blue.position.set(c.x - s * .38 - q * .3, c.y + q * .38 - s * .3, Z + 2.08); red.position.set(c.x + s * .38 - q * .3, c.y - q * .38 - s * .3, Z + 2.08); }
     Nav.tick(dt, me, playing);
   }
-  return { init, tick, sig, near, has, violate, clear: (...a) => clear(...a), get cop() { return cop; } };
+  return { init, tick, sig, near, has, violate, get redT() { return redT; }, clear: (...a) => clear(...a), get cop() { return cop; } };
 })();
 
 // ---- الخرائط
