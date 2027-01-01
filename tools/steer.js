@@ -1,0 +1,15 @@
+// فحص الدركسون الظاهر بكل سيارة: يرمي أشعة من عين السواق على الحلقة ويشوف القطعة اللي تبان هل هي اللي تلف، ويقيس زاويتها وزاوية الكفرات
+// يشتغل داخل متصفح tools/drive.js (بعد /go/go): moving لازم كبير و fixed صفر، وright سالب و left موجب، و back صفر
+if(Life.on)Life.getIn();const T=THREE,cam=__g.cam,OUT={},o=[];const K=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c}));
+const list=window.STL||[0,1,2,3,4,5];
+for(const i of list){await needCar(i);const mod=CARS[i].model;if(Inside.has(mod))await Inside.load(mod);__g.setCar(i);__g.place(300,-508.5,-Math.PI/2);__g.body.v.set(0,0,0);__g.cm=2;for(let k=0;k<30;k++){__g.look(0,-.25,1);sk(1)}
+ const r={};OUT[mod]=r;const cab=Cabin._.cab;if(!cab){r.err='no cab';continue}
+ const c=__g.car;const P=()=>{cam.updateMatrixWorld();c.g.updateWorldMatrix(true,true)};
+ // مجموعة اللي تلف
+ const R=(()=>{let f=null,best=-1;c.g.traverse(q=>{if(!q.userData.R)return;let n=0;q.userData.R.traverse(m=>{if(m.isMesh)n++});for(let u=q;u;u=u.parent)if(!u.visible)n=0;if(n>best){best=n;f=q}});return f&&f.userData.R})();let tri=0;R&&R.traverse(m=>{if(m.isMesh)tri+=(m.geometry.index||m.geometry.attributes.position).count/3});r.movingTris=tri|0;
+ const w=[...c.model?[]:[]];const SP=Cabin.SPEC?.[mod]?.w;const[cx,cy,cz,th,rad]=SP;const rc=new T.Raycaster(),til=(90-th)*Math.PI/180;const meshes=[];c.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.visible!==false)meshes.push(m)});const shown=m=>{for(let q=m;q;q=q.parent)if(!q.visible)return false;return true};const inR=m=>{for(let q=m;q;q=q.parent)if(q===R)return true;return false};
+ const vis=()=>{P();let mv=0,st=0,oth=0;const names={};for(let k=0;k<48;k++){const a=k/48*Math.PI*2;for(const f of [.9,.95,1]){const p=new T.Vector3(Math.cos(a)*rad*f,Math.sin(a)*rad*f,0).applyAxisAngle(new T.Vector3(1,0,0),til).add(new T.Vector3(cx,cy,cz));c.g.localToWorld(p);const d=p.clone().sub(cam.position),L=d.length();rc.set(cam.position,d.normalize());rc.far=L+.06;rc.near=.05;const h=rc.intersectObjects(meshes,false).filter(h=>shown(h.object)&&!h.object.material.transparent)[0];if(!h){oth++;continue}if(inR(h.object))mv++;else if(h.distance>L-.05){st++;const n=h.object.material.name||h.object.material.type;names[n]=(names[n]||0)+1}else oth++}}return{moving:mv,fixed:st,none:oth,names}};
+ const ang=()=>+(R.rotation.z*180/Math.PI).toFixed(1);
+ const wa=()=>+(c.wheels[0].h.rotation.z*180/Math.PI).toFixed(1);const ctr=()=>{P();return c.g.worldToLocal(R.getWorldPosition(new T.Vector3())).toArray().map(v=>+v.toFixed(3))};
+ r.a0=ang();r.v0=vis();fr(1);K('ArrowRight',1);sk(20);fr(1);r.right=ang();r.wR=wa();r.vR=vis();o.push(document.getElementById('c').toDataURL('image/jpeg',.85));K('ArrowRight',0);K('ArrowUp',1);sk(45);K('ArrowUp',0);sk(20);r.back=ang();__g.place(300,-508.5,-Math.PI/2);__g.body.v.set(0,0,0);sk(5);K('ArrowLeft',1);sk(20);fr(1);r.left=ang();r.wL=wa();o.push(document.getElementById('c').toDataURL('image/jpeg',.85));K('ArrowLeft',0);r.ctr=ctr()}
+window.STG=await (window.grid||(async L=>L[0]()))(o.map(u=>()=>u),2);__g.cm=0;return OUT
