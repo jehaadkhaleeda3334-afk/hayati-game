@@ -8,7 +8,7 @@ const Cabin = (() => {
     camry: { w: [-.376, .47, .225, 25, .182], cl: [-.376, .69, .362, .3, .118, 12], mr: [0, .42, .646, .25, .054, 0], sm: [-.955, .687, .425, .17, .1, 18.6], cow: 1.16, up: .66, dash: { yf: .72, zt: .41, zb: -.1, xw: .705, yw: 1.25, zw: .375, fl: -.34, trim: 0x8f8a80, tone: 0x1d1c1b, seat: 1 }, drop: [[-.62, -.13, .36, 1.09, .04, .49, 0], [-.72, .72, .6, 1.28, .07, .39, 0]], tint: [.085, .08, .075] },
     lexus: { w: [-.314, .332, .07, 16, .195], cl: [-.314, .52, .15, .255, .122, 7], sc: [.075, .618, .1, .25, .11, 8], bt: [.06, .44, -.075, .2, .075, 50], mr: [0, .109, .395, .165, .042, 0], sm: [-.86, .49, .235, .15, .058, 16.3], tint: [.03, .028, .027], cow: .86, up: .42, drop: [[-.46, -.17, .53, .57, .07, .23, 0]] },
     hilux: { w: [-.37, .71, .41, 26, .186], cl: [-.37, .935, .552, .3, .12, 12], mr: [0, .68, .925, .24, .06, 0], sm: [-1.02, .902, .64, .17, .12, 28], cow: 1.42, up: .95, dash: { yf: .965, zt: .6, zb: .05, xw: .74, yw: 1.39, zw: .57, fl: -.22, trim: 0x6d7074, tone: 0x1f1f20, truck: 1 } },
-    sunny: { w: [-.341, .571, .36, 25, .19], cl: [-.346, .785, .372, .3, .122, 31], sc: [.043, .724, .388, .186, .1, 31], bt: [.03, .678, .3, .17, .06, 25], mr: [.003, .506, .704, .235, .05, 3], sm: [-.9, .754, .465, .16, .1, 15], cow: 1.2, up: .74, drop: [[-.5, -.19, .74, .88, .3, .42, 3], [-.5, -.19, .74, .88, .3, .42, 4], [-.5, -.19, .74, .88, .3, .42, 8], [-.5, -.19, .74, .88, .3, .42, 9]] },
+    sunny: { w: [-.341, .571, .36, 25, .19], cl: [-.346, .785, .372, .3, .122, 31], sc: [.043, .724, .388, .186, .1, 31], bt: [.03, .678, .3, .17, .06, 25], mr: [.003, .506, .704, .235, .05, 3], sm: [-.888, .752, .467, .176, .124, 13], cow: 1.2, up: .74, real: 1 },
     almera: { w: [-.335, .441, .34, 22, .21], cl: [-.341, .605, .386, .29, .125, 8], sc: [.02, .5, .33, .22, .125, 10], bt: [.02, .5, .21, .2, .085, 10], mr: [.004, .395, .726, .235, .066, 0], sm: [-.935, .598, .47, .16, .1, 15], cow: 1.14, up: .74, drop: [[-.5, -.18, .58, .74, .3, .46, 1]] }
   };
 
@@ -78,18 +78,18 @@ const Cabin = (() => {
   }
 
   // ---- الأجهزة: لوحات مشتركة تنتقل للسيارة اللي تسوقها
-  let G, car = null, C, K, W, cab, cl, sc, bt, mr, bl = [], rt, rt2, mcam, cc, cx, sx, bx, clT, scT, btT, hub, blink = 0, bOn = 0, fr = 0, steer = 0, nd = [0, 0], held = 0, oldK = '', inside = 0, horn = null, startT = 0, odo = 0, sigA = 0, trip = 0, alt = 0;
+  let G, car = null, C, K, W, cab, cl, sc, bt, mr, bl = [], rt, rt2, mcam, cc, cx, sx, bx, clT, scT, btT, hub, blink = 0, bOn = 0, fr = 0, steer = 0, nd = [0, 0], held = 0, RI = null, lx, lcT, acOn = 0, oldK = '', inside = 0, horn = null, startT = 0, odo = 0, sigA = 0, trip = 0, alt = 0;
   const S = { off: 0, sig: 0, haz: 0, lt: 0, win: 0, w: 0 };
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return [c, c.getContext('2d'), t]; };
   const pane = (q, m, o = .002) => { const g = new T.PlaneGeometry(q[3], q[4]).translate(0, 0, o); return new T.Mesh(face(g, q), m); };
   function init(g) {
-    G = g; let a; [a, cx, clT] = cv(768, 292); [a, sx, scT] = cv(640, 352); [a, bx, btT] = cv(512, 184); rt = new T.WebGLRenderTarget(640, 140, { type: T.HalfFloatType }); rt2 = new T.WebGLRenderTarget(364, 200, { type: T.HalfFloatType }); mcam = new T.PerspectiveCamera(13, 4, 2.9, 7000); mcam.up.set(0, 0, 1); fit(G.car());
+    G = g; let a; [a, cx, clT] = cv(768, 292); [a, sx, scT] = cv(640, 352); [a, bx, btT] = cv(512, 184); [a, lx, lcT] = cv(256, 220); rt = new T.WebGLRenderTarget(640, 140, { type: T.HalfFloatType }); rt2 = new T.WebGLRenderTarget(364, 200, { type: T.HalfFloatType }); mcam = new T.PerspectiveCamera(13, 4, 2.9, 7000); mcam.up.set(0, 0, 1); fit(G.car());
     try { odo = +localStorage.getItem('aja-odo') || 0; } catch { } addEventListener('keydown', e => { if (Dev.typing(e) || Life.on || e.repeat || $('hud').hidden) return; if (e.code === 'KeyK') honk(1); if (e.code === 'KeyO') act('lt'); if (e.code === 'Comma') act('l'); if (e.code === 'Period') act('r'); }); addEventListener('keyup', e => { if (e.code === 'KeyK') honk(0); }); addEventListener('pointerup', () => honk(0)); addEventListener('blur', () => honk(0));
   }
   function fit(c) {
-    if (!G || !c || c === car) return; cab?.removeFromParent(); cab?.traverse(o => o.geometry?.dispose()); car = c; C = CARS[G.which()]; K = SPEC[C.model]; W = null; cab = null; S.win = S.w = 0; S.sig = S.haz = 0; S.off = 0; if (!K || !c.steerW) return;
-    cab = new T.Group(); W = c.steerW; if (!K.sc) return; const B = (t, k = 1) => new T.MeshBasicMaterial({ map: t, color: new T.Color(k, k, k), side: T.DoubleSide }), blk = new T.MeshStandardMaterial({ color: 0x08090a, roughness: .3, envMap: G.env, envMapIntensity: .3 });
-    cl = pane(K.cl, B(clT)); sc = pane(K.sc, B(scT, .92)); bt = pane(K.bt, B(btT, .85)); cab.add(cl, sc, bt); cab.add(new T.Mesh(join([...(K.dash ? [] : [face(rbox(K.sc[3] + .016, K.sc[4] + .014, .016, .006, 0, 0, -.0075), K.sc), face(rbox(K.cl[3] + .01, K.cl[4] + .01, .012, .005, 0, 0, -.0055), K.cl)]), face(rbox(K.bt[3] + .012, K.bt[4] + .012, .014, .006, 0, 0, -.0065), K.bt)]), blk));
+    if (!G || !c || c === car) return; RI = null; cab?.removeFromParent(); cab?.traverse(o => o.geometry?.dispose()); car = c; C = CARS[G.which()]; K = SPEC[C.model]; W = null; cab = null; S.win = S.w = 0; S.sig = S.haz = 0; S.off = 0; if (!K || !c.steerW) return;
+    cab = new T.Group(); W = c.steerW; if (K.real) { if (!Inside.ready(C.model)) { Inside.load(C.model).then(() => { if (car === c) { car = null; fit(c); } }, () => { }); cab = null; return; } RI = Inside.build(C, G.env, K, scT, lcT); W = RI.H; cab.add(RI.g); cl = RI.cl; sc = RI.sc; bt = null; } if (!K.sc) return; const B = (t, k = 1) => new T.MeshBasicMaterial({ map: t, color: new T.Color(k, k, k), side: T.DoubleSide }), blk = new T.MeshStandardMaterial({ color: 0x08090a, roughness: .3, envMap: G.env, envMapIntensity: .3 });
+    if (!RI) { cl = pane(K.cl, B(clT)); sc = pane(K.sc, B(scT, .92)); bt = pane(K.bt, B(btT, .85)); cab.add(cl, sc, bt); cab.add(new T.Mesh(join([...(K.dash ? [] : [face(rbox(K.sc[3] + .016, K.sc[4] + .014, .016, .006, 0, 0, -.0075), K.sc), face(rbox(K.cl[3] + .01, K.cl[4] + .01, .012, .005, 0, 0, -.0055), K.cl)]), face(rbox(K.bt[3] + .012, K.bt[4] + .012, .014, .006, 0, 0, -.0065), K.bt)]), blk)); }
     // المرايا: الوسط ياخذ نص الصورة، وكل جنب ياخذ طرفها. والصورة معكوسة
     mr = new T.MeshBasicMaterial({ map: rt.texture, side: T.DoubleSide, color: new T.Color(.88, .9, .93) }); const glass = (q, u0, u1, v0, v1, yaw = 0) => { const g = new T.ShapeGeometry(rr(q[3], q[4], Math.min(q[3], q[4]) * .3), 6), P = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < P.count; i++) u.setXY(i, lerp(u1, u0, P.getX(i) / q[3] + .5), lerp(v0, v1, P.getY(i) / q[4] + .5)); g.translate(0, 0, .004); g.rotateX((90 - (yaw ? 0 : q[5])) * RAD).rotateZ(yaw * RAD).translate(q[0], q[1], q[2]); cab.add(new T.Mesh(g, mr)); };
     glass(K.mr, .2, .8, .15, .85); glass(K.sm, .6, 1, 0, 1, K.sm[5]); glass([-K.sm[0], ...K.sm.slice(1)], 0, .4, 0, 1, -K.sm[5]);
@@ -111,9 +111,22 @@ const Cabin = (() => {
   // ضغطة على الشاشة (أو نص الشاشة إذا الماوس ممسوك): ترجع true إذا لقت زر
   const ray = new T.Raycaster(), v2 = new T.Vector2();
   function tap(nx, ny, touch) {
-    if (!inside || !cab?.visible) return false; v2.set(nx, ny); G.cam.updateMatrixWorld(); cab.updateWorldMatrix(true, true); ray.setFromCamera(v2, G.cam); const h = ray.intersectObjects([bt, sc, hub, cl], false)[0]; if (!h) return false;
+    if (!inside || !cab?.visible) return false; v2.set(nx, ny); G.cam.updateMatrixWorld(); cab.updateWorldMatrix(true, true); ray.setFromCamera(v2, G.cam); if (RI) return tapReal(touch); const h = ray.intersectObjects([bt, sc, hub, cl], false)[0]; if (!h) return false;
     if (h.object === hub) { honk(1); if (touch) setTimeout(() => honk(0), 260); return true; } if (h.object === sc) { G.blip(500); Nav.show(true); return true; } if (h.object === cl) { trip ^= 1; G.blip(360); return true; }
     const px = K.bt[3] / h.distance / (2 * Math.tan(G.cam.fov * RAD / 2)) * Dev.H() / 4; if (touch && px < 34) { menu(); return true; } const k = BT[Math.min(3, h.uv.x * 4 | 0) + (h.uv.y < .5 ? 4 : 0)]; act(k[0]); return true;
+  }
+  // داخلية حقيقية: كل زر بمكانه بالموديل
+  function tapReal(touch) {
+    const h = ray.intersectObjects([...RI.hits, sc, hub, cl], false)[0]; if (!h) { if (touch && ray.ray.direction.clone().applyQuaternion(G.body().q.clone().invert()).z < -.28) { menu(); return true; } return false; }
+    if (h.object === hub) { honk(1); if (touch) setTimeout(() => honk(0), 260); return true; } if (h.object === sc) { G.blip(500); Nav.show(true); return true; } if (h.object === cl) { trip ^= 1; G.blip(360); return true; }
+    const k = h.object.userData.k, px = .05 / h.distance / (2 * Math.tan(G.cam.fov * RAD / 2)) * Dev.H(); if (touch && px < 30) { menu(); return true; } RI.press(k); if (k === 'ac') { acOn = (acOn + 1) % 4; Snd.click?.(); G.blip(300); G.say(acOn ? 'المكيف على ' + acOn : 'المكيف طافي'); return true; } if (k === 'wip' || k === 'gear' || k === 'door') { G.blip(260); G.say({ wip: 'المسّاحات: الجو صحو', gear: 'القير أوتوماتيك', door: 'للنزول اضغط زر النزول' }[k]); return true; } act(k); return true;
+  }
+  // شاشة العدادات الصغيرة بين الساعتين
+  function lcd() {
+    const x = lx, b = G.body(), f = clamp((Life.S?.fuel ?? 40) / 60, 0, 1), on = bOn && (S.haz || S.sig), c = '#9fd2ff'; x.fillStyle = '#04070c'; x.fillRect(0, 0, 256, 220); if (S.off && !startT) { lcT.needsUpdate = true; return; }
+    arrow(x, 34, 30, -1, on && (S.haz || S.sig < 0) ? '#25e06a' : '#101a16', 1.3); arrow(x, 222, 30, 1, on && (S.haz || S.sig > 0) ? '#25e06a' : '#101a16', 1.3); tx(x, G.gear?.() ?? 'D', 128, 34, F(46), '#fff');
+    const w = [[!Law.belt, 'الحزام', '#ff5040'], [b.hb, 'الجلنط', '#ff5040'], [b.dmg > .35, 'المحرك', '#ffb020'], [f < .15, 'بنزين', '#ffb020'], [beamOn(), 'النور', '#46c2ff']].filter(q => q[0]).slice(0, 3); w.forEach((q, i) => tx(x, q[1], 128 + (i - (w.length - 1) / 2) * 78, 86, F(23), q[2])); tx(x, (trip ? (odo - t0).toFixed(1) : Math.floor(odo + km0())) + ' km', 128, 136, F(34), c);
+    for (let i = 0; i < 8; i++) { x.fillStyle = i < Math.ceil(f * 8) ? f < .15 ? '#ff5040' : c : '#15212e'; x.fillRect(58 + i * 19, 176, 14, 22); } tx(x, 'E', 36, 188, F(24), c); tx(x, 'F', 224, 188, F(24), c); lcT.needsUpdate = true;
   }
   // ---- الرسم
   const F = (n, b = 700) => `${b} ${n}px "IBM Plex Sans Arabic",system-ui,sans-serif`, tx = (x, s, X, Y, f, c, al = 'center') => { x.font = f; x.fillStyle = c; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(s, X, Y); };
@@ -162,9 +175,9 @@ const Cabin = (() => {
     // الإشارات ترجع لحالها بعد اللفة
     if (S.sig && !S.haz) { const k = -S.sig * b.steer; if (k > .12) sigA = 1; else if (sigA && k < .03 && sp > 1.5) { S.sig = 0; sigA = 0; oldK = ''; } } if (S.sig || S.haz) { const was = bOn; blink += dt; bOn = blink % .76 < .4 ? 1 : 0; if (bOn !== was && inside) G.tickS?.(bOn); } else bOn = 0; bl.forEach((m, i) => m.visible = !!bOn && (S.haz || S.sig === (i ? 1 : -1)));
     if (Math.abs(S.win - S.w) > .001) { S.w += clamp(S.win - S.w, -dt * .5, dt * .5); for (const o of car.glasses) if (o.userData.k === 'l1') o.position.z = -S.w * .5; }
-    cab.visible = !!inside; if (car.dash) car.dash.visible = !!on; if (!inside) return;
+    cab.visible = !!inside; if (RI) { for (const o of car.cabin) o.visible = !inside; if (car.steerW) car.steerW.visible = !inside; } if (car.dash) car.dash.visible = !!on; if (!inside) return;
     const q = Snd.SET[G.which()], x = clamp((Math.max(b.rpm, (b.rev || 0) * (G.idle?.() ? .7 : 0)) - .17) / .83, 0, 1), rpm = S.off ? startT ? 260 + Math.random() * 90 : 0 : q.lo + x * (q.red - q.lo), top = (b.C.vmax || C.vmax) * 3.6 > 215 ? 280 : 220; nd[0] += (rpm - nd[0]) * Math.min(1, dt * 11); nd[1] += (sp * 3.6 - nd[1]) * Math.min(1, dt * 16);
-    const rev = G.gear()[0] === 'R' && !S.off; if (fr % (lv > 2 ? 4 : 2) === 0) cluster(nd[1], nd[0], q.red, top); if (fr % (lv > 2 ? 30 : 10) === 1 && !rev) screen(); strip(); mirror(lv, rev);
+    const rev = G.gear()[0] === 'R' && !S.off; if (RI) { RI.nr(nd[0] / 8000); RI.ns(nd[1] / 220); RI.tick(dt, S.sig, rev); Inside.night.value += ((beamOn() && !S.off ? 1 : S.off ? 0 : .12) - Inside.night.value) * Math.min(1, dt * 4); if (fr % 6 === 0) lcd(); } else if (fr % (lv > 2 ? 4 : 2) === 0) cluster(nd[1], nd[0], q.red, top); if (fr % (lv > 2 ? 30 : 10) === 1 && !rev) screen(); if (!RI) strip(); mirror(lv, rev);
   }
   return { prep, wheelOf, dash, init, fit, tick, tap, act, menu, honk, start, SPEC, S, get off() { return S.off; }, get K() { return K; }, beam(v) { baseHead = v; return Life.on || !S.lt ? v : S.lt === 1 ? Math.max(v, 330) : 0; }, _: { get cab() { return cab; }, get rt() { return rt; } } };
 })();
