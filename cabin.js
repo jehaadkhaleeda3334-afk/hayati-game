@@ -109,7 +109,7 @@ const Cabin = (() => {
   const state = k => ({ eng: S.off ? 'طافي' : 'شغّال', l: S.sig < 0 ? 'شغّال' : '', r: S.sig > 0 ? 'شغّال' : '', haz: S.haz ? 'شغّال' : '', lt: ['تلقائي', 'شغّالة', 'طافية'][S.lt], win: S.win ? 'مفتوح' : 'مسكّر', belt: Law.belt ? 'مربوط' : 'مفتوح', map: '' })[k];
   function honk(on) { if (!on) { if (horn) { const q = horn; horn = null; q.g.gain.setTargetAtTime(0, q.a.currentTime, .02); setTimeout(() => q.L.forEach(o => o.stop()), 200); } return; } const a = G.audio?.(); if (!a || horn) return; const g = a.createGain(), f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = .5; g.gain.value = 0; g.gain.setTargetAtTime(.22, a.currentTime, .012); f.connect(g).connect(G.fx()); const B = { lc300: [349, 440], hilux: [392, 494], lexus: [370, 466] }[C.model] || [415, 523]; horn = { a, g, L: B.map(h => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = h; o.connect(f); o.start(); return o; }) }; }
   // ضغطة على الشاشة (أو نص الشاشة إذا الماوس ممسوك): ترجع true إذا لقت زر
-  const ray = new T.Raycaster(), v2 = new T.Vector2();
+  const ray = new T.Raycaster(), v2 = new T.Vector2(), v3 = new T.Vector3();
   function tap(nx, ny, touch) {
     if (!inside || !cab?.visible) return false; v2.set(nx, ny); G.cam.updateMatrixWorld(); cab.updateWorldMatrix(true, true); ray.setFromCamera(v2, G.cam); if (RI) return tapReal(touch); const h = ray.intersectObjects([bt, sc, hub, cl], false)[0]; if (!h) return false;
     if (h.object === hub) { honk(1); if (touch) setTimeout(() => honk(0), 260); return true; } if (h.object === sc) { G.blip(500); Nav.show(true); return true; } if (h.object === cl) { trip ^= 1; G.blip(360); return true; }
@@ -117,7 +117,7 @@ const Cabin = (() => {
   }
   // داخلية حقيقية: كل زر بمكانه بالموديل
   function tapReal(touch) {
-    const h = ray.intersectObjects([...RI.hits, sc, hub, cl], false)[0]; if (!h) { if (touch && ray.ray.direction.clone().applyQuaternion(G.body().q.clone().invert()).z < -.28) { menu(); return true; } return false; }
+    const hs = ray.intersectObjects([...RI.hits, sc, hub, cl], false), off = o => ray.ray.distanceToPoint(o.getWorldPosition(v3)); let h = hs[0]; if (h?.object.userData.k) for (const q of hs) if (q.object.userData.k && off(q.object) < off(h.object)) h = q; /* الأزرار المتداخلة: الأقرب لمكان الضغطة */ if (!h) { if (touch && ray.ray.direction.clone().applyQuaternion(G.body().q.clone().invert()).z < -.28) { menu(); return true; } return false; }
     if (h.object === hub) { honk(1); if (touch) setTimeout(() => honk(0), 260); return true; } if (h.object === sc) { G.blip(500); Nav.show(true); return true; } if (h.object === cl) { trip ^= 1; G.blip(360); return true; }
     const k = h.object.userData.k, px = .05 / h.distance / (2 * Math.tan(G.cam.fov * RAD / 2)) * Dev.H(); if (touch && px < 30) { menu(); return true; } RI.press(k); if (k === 'ac') { acOn = (acOn + 1) % 4; Snd.click?.(); G.blip(300); G.say(acOn ? 'المكيف على ' + acOn : 'المكيف طافي'); return true; } if (k === 'wip' || k === 'gear' || k === 'door') { G.blip(260); G.say({ wip: 'المسّاحات: الجو صحو', gear: 'القير أوتوماتيك', door: 'للنزول اضغط زر النزول' }[k]); return true; } act(k); return true;
   }
