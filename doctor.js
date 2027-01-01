@@ -1,6 +1,6 @@
 // كاشف الأخطاء: يسجل أي خلل يصير باللعبة على جهازك، ويعطيك تقرير تنسخه وترسله
 const Doctor = (() => {
-  const VER = '2027-01-01ج', E = [], P = {}, $ = i => document.getElementById(i); let f0 = 0, l0 = 0, c0 = 0, low = 999, lost = 0, old = [], box;
+  const VER = window.VER ? window.VER.n + ' (' + window.VER.t + ')' : '', E = [], P = {}, $ = i => document.getElementById(i); let f0 = 0, l0 = 0, c0 = 0, low = 999, lost = 0, old = [], box;
   try { old = JSON.parse(localStorage.getItem('hy-err') || '[]').slice(-12); } catch { }
   const add = (k, m, at = '') => { m = String(m).slice(0, 260); if (/ResizeObserver|Script error\.?$/.test(m)) return; const q = E.find(e => e.m === m); if (q) { q.n++; return; } if (E.length > 29) return; E.push({ k, m, at: String(at).slice(0, 200), n: 1, t: new Date().toLocaleTimeString('en-GB') }); try { localStorage.setItem('hy-err', JSON.stringify([...old, ...E].slice(-12))); } catch { } mark(); };
   addEventListener('error', e => { if (e.target && e.target !== window && (e.target.src || e.target.href)) add('ملف ما تحمّل', (e.target.src || e.target.href).split('/').pop()); else add('خطأ', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno); }, true);
