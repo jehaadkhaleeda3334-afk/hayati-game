@@ -118,7 +118,7 @@ function buildModel(C, env) {
   const pm = new T.MeshStandardMaterial({ map: new T.CanvasTexture(cv), roughness: .5, side: T.DoubleSide }); pm.map.colorSpace = T.SRGBColorSpace;
   C.plates.forEach(([y, z, w, tilt], i) => { const q = new T.PlaneGeometry(w, w / 4.2, 4, 2); q.rotateX(Math.PI / 2 + tilt); if (!i) q.rotateZ(Math.PI); q.translate(0, y, z); const o = put(q, pm); if (!i) sets[0].push(o); });
   for (const q of sets) { q[0].userData.mates = q; bump.push(q[0]); }
-  const own = C.rim || C.model === 'hilux', wc = C.rim ? C : { ...C, rim: { style: 'steel', size: 17.5 }, tyre: 'at', tw: .24, wm: made.wm ??= {} }, wheels = M.wheels.map((w, i) => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); if (own) Wheels.build(wc, fx, env, h, q, i % 2); for (const p of w.parts) { if (own) continue; const o = new T.Mesh(p.g, made['w' + p.m] ??= partMat(M.mats[p.m], p.m, fx, env, 1)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
+  const own = C.rim || C.model === 'hilux', wc = C.rim ? C : { ...C, rim: { style: 'steel', size: 17.5 }, tyre: 'at', tw: .24, wm: made.wm ??= {} }, wheels = M.wheels.map((w, i) => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); if (own) Wheels.build(wc, fx, env, h, q, i % 2, i); for (const p of w.parts) { if (own) continue; const o = new T.Mesh(p.g, made['w' + p.m] ??= partMat(M.mats[p.m], p.m, fx, env, 1)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
   for (const o of soft) { o.userData.o = o.geometry.attributes.position.array.slice(); if (!o.isLine) o.userData.n = o.geometry.attributes.normal.array.slice(); }
   return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT, paint, gW, gS, gB, bars };
 }
@@ -273,7 +273,7 @@ class Body {
     this.cor = [1, -1].flatMap(s => [new THREE.Vector3(s * C.w, C.L[0], C.hood - .2), new THREE.Vector3(s * C.w, C.L[1], C.deck - .2)]); this.pts.push(...this.cor);
     this.a = V(); this.b = V(); this.n = V(); this.u = V(); this.f = V(); this.s = V(); this.t = V(); this.r = V(); this.iq = new THREE.Quaternion(); this.dq = new THREE.Quaternion();
   }
-  setMods(m) { this.m = m || {}; this.rest = .34 + (this.m.susp ? .06 : 0) + (this.C.ride || 0); this.ts = this.m.tyre ? 1 : this.C.sand || 0; this.c = this.C.mass * (this.m.susp ? 2.15 : 1.7); }
+  setMods(m) { this.m = m || {}; const C = this.C; this.rest = .34 + (C.ride || 0); this.ts = C.sand || 0; this.k = C.mass * 9.81 / 4 / .15 * (C.stiff || 1); this.c = C.mass * 1.7 * (C.damp || 1); }
   invI(v) { this.iq.copy(this.q).conjugate(); v.applyQuaternion(this.iq); v.x /= this.I[0]; v.y /= this.I[1]; v.z /= this.I[2]; return v.applyQuaternion(this.q); }
   force(F, r) { this.F.add(F); this.M.add(this.t.crossVectors(r, F)); }
   // قير أوتوماتيك: عزم حسب الدوران، ونتعة خفيفة مع كل نقلة
@@ -296,7 +296,7 @@ class Body {
     if (this.hold) { const h = this.hold; h.z ??= this.p.z; this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.p.z += (h.z + h.up - this.p.z) * Math.min(1, dt * 1.6); this.grounded = 1; for (let i = 0; i < 4; i++) this.omega[i] *= .9; this.rpm = .17; return; }
     const C = this.C, { a, b, n, u, f, s, r } = this; this.F.set(0, 0, -9.81 * C.mass); this.M.set(0, 0, 0);
     u.set(0, 0, 1).applyQuaternion(this.q); let ground = 0, slip = 0, spun = 0, snd = 0; const sp = this.v.length(), low = this.dr === 2, soft = (35 - this.psi) / 20;
-    this.F.addScaledVector(this.v, -sp * (C.cd || .5)); this.box(dt);
+    this.F.addScaledVector(this.v, -sp * (C.cd || .5)); if (C.down && sp > 8) this.F.addScaledVector(u, -C.down * sp * sp); this.box(dt);
     const fw = f.set(0, 1, 0).applyQuaternion(this.q).clone(), vf0 = this.v.dot(fw);
     for (let i = 0; i < 4; i++) {
       const front = i < 2, sd = i % 2 ? -1 : 1; r.set(sd * C.track, C.wb[front ? 0 : 1], -.08).applyQuaternion(this.q); a.copy(this.p).add(r);
@@ -307,20 +307,20 @@ class Body {
       let N = this.k * Math.min(pen, .32) + clamp(this.c * vp, -this.k * pen, this.k * .5); if (pen > .32) N += (pen - .32) * this.k * 9; N = Math.max(0, Math.min(N, C.mass * 60));
       const sf = sq; if (!front) this.surf = sf; let pk = 0; if (sf === 2) { snd++; const ky = Math.floor(b.x * 2.2) * 262144 + Math.floor(b.y * 2.2); if (ky !== this.tc[i]) { this.tc[i] = ky; this.pk[i] = TRK.get(ky) || 0; if (TRK.size > 50000) TRK.clear(); TRK.set(ky, Math.min(8, this.pk[i] + 1)); } pk = Math.min(1, this.pk[i] / 6); }
       const rc = C.x4 ? [.85, .55, .5][this.dr] : 1.25, plow = sf === 2 ? .4 * clamp(sp / 20, 0, 1.1) * rc * (1 - .38 * soft) * (1 - .55 * pk) : 0;
-      const mu = sf === 2 ? .55 + .15 * soft + (low ? .04 : 0) + .07 * (this.ts || 0) + (this.board > 0 ? .35 : 0) + .1 * pk - .24 * this.sink : [1.05 - .12 * soft, .74 + .05 * soft, .55, .82, .82, .66][sf] * (C.grip || 1) * (this.brk > 0 ? C.brake || 1 : 1), roll = sf === 2 ? (.1 + (this.board > 0 ? .1 : .5) * this.sink) * (1 - .38 * soft) * (1 - .12 * (this.ts || 0)) * (1 - .4 * pk) + plow + (this.sink > .8 && !(this.board > 0) ? (this.sink - .8) * 3.2 : 0) : [.012 + .014 * soft, .05, .11, .035, .03, .06][sf];
+      const mu = sf === 2 ? .55 + .15 * soft + (low ? .04 : 0) + .07 * (this.ts || 0) + (this.board > 0 ? .35 : 0) + .1 * pk - .24 * this.sink : [1.05 - .12 * soft, .74 + .05 * soft, .55, .82, .82, .66][sf] * (C.grip || 1) * (this.brk > 0 ? C.brake || 1 : 1), roll = sf === 2 ? (.1 + (this.board > 0 ? .1 : .5) * this.sink) * (1 - .38 * soft) * (1 - .12 * (this.ts || 0)) * (1 - .4 * pk) + plow + (this.sink > .8 && !(this.board > 0) ? (this.sink - .8) * 3.2 : 0) : [(.012 + .014 * soft) * (C.rr || 1), .05, .11, .035, .03, .06][sf];
       const st = front ? this.steer : 0; f.set(-Math.sin(st), Math.cos(st), 0).applyQuaternion(this.q).addScaledVector(n, -f.dot(n)).normalize(); s.crossVectors(f, n).normalize();
       const c = r.clone().addScaledVector(u, -(this.rest + C.R - pen)), v = this.velAt(c, new THREE.Vector3()), vl = v.dot(f), vs = v.dot(s);
       const all = this.dr > 0, drv = all || (C.fwd ? front : !front) ? 1 / (all ? 4 : 2) : 0, FM = C.fmax * (low ? 2.2 : 1), VM = C.vmax * (low ? .27 : 1); let Fl = 0;
       if (this.thr > 0) Fl += drv * this.thr * this.tq * Math.min(FM, C.power / Math.max(3, Math.abs(vf0))) * (vf0 > VM ? 0 : 1);
       if (this.brk > 0 && this.norev) Fl -= clamp(vl * C.mass / 4 / dt * .3, -1, 1) * Math.min(1, Math.abs(vl) * C.mass / 4 / dt * .3 / (this.brk * C.mass * 1.75)) * this.brk * C.mass * (front ? 2.75 : 1.75); else if (this.brk > 0) { if (vf0 > 1.2) Fl -= this.brk * C.mass * (front ? 2.75 : 1.75); else Fl -= vf0 > (low ? -5 : -10) ? drv * this.brk * FM * .62 : 0; }
       Fl -= clamp(vl * C.mass / 4 / dt * .2, -1, 1) * roll * N + (this.thr || this.brk ? 0 : clamp(vl, -1, 1) * C.mass * .11);
-      let g = mu * N; if (this.hb && !front) { Fl = -Math.sign(vl) * g * .75 * Math.min(1, Math.abs(vl)); g *= .62; }
+      if (sf === 2 && Fl > 0) Fl *= C.snk || 1; let g = mu * N; if (this.hb && !front) { Fl = -Math.sign(vl) * g * .75 * Math.min(1, Math.abs(vl)); g *= .62; }
       let Fs = -g * Math.sin(1.45 * Math.atan(9 * Math.atan2(vs, Math.abs(vl) + 1.2))); const lim = Math.abs(vs) * C.mass / 4 / dt * .35; Fs = clamp(Fs, -lim, lim);
       const m = Math.hypot(Fl, Fs), over = m / (mu * N + 1); if (over > 1) { if (drv && sf === 2 && (this.thr > .3 || this.brk > .3)) spun = Math.max(spun, Math.min(1, over - .9)); Fl /= over; Fs /= over; }
       if (sf === 2) { if (drv && Math.abs(vs) > .5) Fl *= .78; Fs -= N * clamp(vs * .6, -.46, .46); }
       if (N > 200) slip = Math.max(slip, clamp((Math.abs(vs) - 1.5) / 5, 0, 1), over > 1.15 && Math.abs(Fl) > 500 ? clamp(over - 1, 0, 1) : 0);
       const spinT = this.hb && !front ? 0 : vl / C.R + (over > 1 && this.thr && drv ? (over - 1) * 22 : 0); this.omega[i] += (spinT - this.omega[i]) * Math.min(1, dt * 25);
-      this.force(b.copy(n).multiplyScalar(N).addScaledVector(f, Fl).addScaledVector(s, Fs), c.addScaledVector(u, .07));
+      this.force(b.copy(n).multiplyScalar(N).addScaledVector(f, Fl).addScaledVector(s, Fs), c.addScaledVector(u, .07 - (C.lean || 0)));
     }
     this.grounded = ground; this.slip = slip; this.spun = spun; this.sand = snd;
     // التغريز: الكفر يحفر إذا لف وهي واقفة، ويطلع إذا مشت
