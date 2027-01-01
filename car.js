@@ -40,37 +40,87 @@ function splitGeo(g, key) {
     const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); e.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); e.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); e.setIndex(ix); S[k] = e; }
   return S;
 }
-function buildModel(C, env) {
-  const T = THREE, M = MODELS[C.model], g = new T.Group(), soft = [], glasses = [], bump = [], lamps = [], tails = [], made = {}, lampM = {};
-  const dU = { value: 0 }, fU = { value: 0 }, fT = { value: 0 }, dusty = (m, k) => { m.onBeforeCompile = s => { s.uniforms.dU = dU; s.uniforms.fU = fU; s.uniforms.fT = fT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDp;varying vec3 vDn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDp=position;vDn=normal;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float dU,fU,fT;varying vec3 vDp;varying vec3 vDn;float dN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);\n#define DH(o) fract(sin(dot(i+o,vec3(12.99,78.23,37.72)))*43758.5)\nreturn mix(mix(mix(DH(vec3(0,0,0)),DH(vec3(1,0,0)),f.x),mix(DH(vec3(0,1,0)),DH(vec3(1,1,0)),f.x),f.y),mix(mix(DH(vec3(0,0,1)),DH(vec3(1,0,1)),f.x),mix(DH(vec3(0,1,1)),DH(vec3(1,1,1)),f.x),f.y),f.z);}').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-float dA=0.;if(dU>.01){vec3 p=vDp;float ax=abs(p.x),g=dN(p*31.)*.42+dN(p*83.)*.33+dN(p*7.)*.25;
+// وش المواد اللي هي قزاز شبابيك بكل موديل
+const GLASSY = { lc300: /Glass/, camry: /Index_0_2/, lexus: /002/, hilux: /^glass$/, sunny: /^glass$/, almera: /^glass$/ };
+// خامات السيارة: صبغ بطبقة لمّاعة ورشة معدن، قزاز يبان داخله ويعكس، وغبار وصابون، وتعتيم تحت السيارة وداخلها
+const CARGLSL = `uniform float dU,fU,fT,uF,uG;uniform vec4 uC,uD;varying vec3 vDp;varying vec3 vDn;float dN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+#define DH(o) fract(sin(dot(i+o,vec3(12.99,78.23,37.72)))*43758.5)
+return mix(mix(mix(DH(vec3(0,0,0)),DH(vec3(1,0,0)),f.x),mix(DH(vec3(0,1,0)),DH(vec3(1,1,0)),f.x),f.y),mix(mix(DH(vec3(0,0,1)),DH(vec3(1,0,1)),f.x),mix(DH(vec3(0,1,1)),DH(vec3(1,1,1)),f.x),f.y),f.z);}
+// داخل المقصورة صفر، وبرا واحد
+float outK(vec3 p){float t=p.y>uC.z?mix(uD.x,uC.w,clamp((uC.x-p.y)/(uC.x-uC.z),0.,1.)):p.y<uD.w?mix(uD.x,uC.w,clamp((p.y-uC.y)/(uD.w-uC.y),0.,1.)):uC.w;return clamp(max(max(abs(p.x)-uD.y+.17,p.z-t+.075),max(p.y-uC.x+.05,uC.y-.1-p.y))*40.,0.,1.);}`;
+const FIN = { solid: [0, .45, 1, .035, 0], metal: [.62, .34, 1, .03, 1], pearl: [.06, .38, 1, .03, .4], satin: [.45, .4, .35, .3, .3], matte: [.2, .66, 0, .5, 0], chrome: [1, .05, .2, .02, 0] };
+const finOf = c => { const q = new THREE.Color(c), h = {}; q.getHSL(h); return h.l > .8 ? 'pearl' : 'metal'; };
+function carFX(C) {
+  const T = THREE, U = { dU: { value: 0 }, fU: { value: 0 }, fT: { value: 0 }, uC: { value: new T.Vector4(C.cab[0], C.cab[1], C.cab[2], C.cab[4]) }, uD: { value: new T.Vector4(C.belt, C.w, 0, C.cab[3]) } };
+  // k: paint صبغ، glass قزاز، '' غيره. o.f رشة المعدن، o.g قوة التظليل
+  const fx = (m, k = '', o = {}) => { const F = o.f || { value: 0 }, G = o.g || { value: .3 }; m.userData.g = G; m.userData.f = F; m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uF: F, uG: G });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDp;varying vec3 vDn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDp=position;vDn=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + CARGLSL).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+float nI=${k === 'glass' || o.wheel ? '1.' : 'outK(vDp)'};
+float dA=0.;if(dU>.01&&nI>0.){vec3 p=vDp;float ax=abs(p.x),g=dN(p*31.)*.42+dN(p*83.)*.33+dN(p*7.)*.25;
 float low=exp(-max(p.z+.62,0.)*2.1),pl=0.;for(int i=0;i<2;i++){vec2 q=vec2(p.y-(i==0?1.05:-1.8),p.z+.22);q.y*=1.25;pl+=exp(-dot(q,q)*2.6);}pl*=smoothstep(.55,.85,ax);
 float rr=smoothstep(-1.75,-2.35,p.y)*(.95-.3*clamp(p.z,0.,1.)),fr=smoothstep(2.,2.45,p.y)*(.25+.5*low),up=smoothstep(.55,.97,vDn.z)*.42;
 float am=dU*(.13+.95*low+.62*pl+.9*rr+fr+up);am*=.62+.76*g;
 if(vDn.y>.25&&p.z>.32&&p.y>.2){float w=0.;for(int i=0;i<2;i++){vec2 q=p.xz-vec2(i==0?-.62:.05,.3);float r=length(q);w=max(w,smoothstep(.1,.14,r)*smoothstep(.66,.63,r)*step(0.,q.y));}am*=1.-.82*w;}
 dA=min(.9,1.-exp(-am*1.75));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.215,.115),vec3(.5,.33,.19),g),dA);diffuseColor.a=mix(diffuseColor.a,1.,dA*.8);roughnessFactor=mix(roughnessFactor,.96,dA);}
-if(fU>.01){float n=dN(vDp*4.-vec3(0.,0.,-fT*.12))*.5+dN(vDp*13.-vec3(0.,0.,-fT*.3))*.3+dN(vDp*60.)*.2;float a=smoothstep(.62-fU*.5,.8-fU*.45,n);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.94)*(.8+n*.3),a*.96);diffuseColor.a=mix(diffuseColor.a,1.,a*.9);roughnessFactor=mix(roughnessFactor,.45,a);dA=max(dA,a);}`).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-dA;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-dA;\n#endif'); }; m.customProgramCacheKey = () => 'dust' + k; return m; };
-  const mat = k => made[k] ??= (() => { const q = M.mats[k], paint = /paint/i.test(k), o = { envMap: env, envMapIntensity: 1, color: new T.Color(...q.c.slice(0, 3)), map: q.t, roughness: q.ro, metalness: q.me, roughnessMap: q.o, metalnessMap: q.o, side: T.DoubleSide };
-    if (paint) Object.assign(o, { map: null, color: C.color, metalness: .25, roughness: .32, roughnessMap: null, metalnessMap: null, clearcoat: 1, clearcoatRoughness: .05 });
-    if (q.bl) Object.assign(o, { transparent: true, depthWrite: false, opacity: q.op ?? (q.c[3] < .5 ? .62 : 1), ...(q.c[3] < .5 && q.c[0] > .9 ? { color: 0x0d1215, roughness: .05, metalness: .2 } : {}) }); return dusty(new (paint ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)(o), paint ? 1 : 0); })();
+if(fU>.01){float n=dN(vDp*4.-vec3(0.,0.,-fT*.12))*.5+dN(vDp*13.-vec3(0.,0.,-fT*.3))*.3+dN(vDp*60.)*.2;float a=smoothstep(.62-fU*.5,.8-fU*.45,n);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.94)*(.8+n*.3),a*.96);diffuseColor.a=mix(diffuseColor.a,1.,a*.9);roughnessFactor=mix(roughnessFactor,.45,a);dA=max(dA,a);}`).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-dA;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-dA;\n#endif')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + (k === 'paint' ? '\nif(uF>.01){float q=fwidth(vDp.x)+fwidth(vDp.y)+fwidth(vDp.z),a=uF*.2*smoothstep(.006,.0012,q);if(a>.002){vec3 c=floor(vDp*720.);normal=normalize(normal+a*(vec3(fract(sin(dot(c,vec3(12.9,78.2,37.7)))*43758.5),fract(sin(dot(c,vec3(39.3,11.1,83.1)))*43758.5),fract(sin(dot(c,vec3(73.1,52.2,9.7)))*43758.5))-.5));}}' : ''))
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+${o.wheel ? '' : `{float lo=mix(.34,1.,smoothstep(-.68,.28,vDp.z)),dn=mix(.55,1.,smoothstep(-.75,.15,vDn.z));float q=lo*dn*mix(.5,1.,nI)*${k === 'paint' ? '.7' : '.8'};reflectedLight.indirectDiffuse*=q;float r=mix(lo,1.,.45)*mix(.35,1.,nI);reflectedLight.indirectSpecular*=r;
+#ifdef USE_CLEARCOAT
+clearcoatSpecularIndirect*=r;
+#endif
+}`}`)
+      .replace('#include <opaque_fragment>', (k === 'glass' ? `{float f=pow(1.-abs(dot(normal,normalize(vViewPosition))),5.);vec3 sp=reflectedLight.directSpecular+reflectedLight.indirectSpecular;float op=mix(uG,.92,dA*.85),a=clamp(op+(1.-op)*f*.4+max(sp.r,max(sp.g,sp.b))*.85,0.,1.);outgoingLight=(totalDiffuse*op+sp)/max(a,.03);diffuseColor.a=a;}\n` : '') + '#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'car3' + k + (o.wheel ? 'w' : ''); return m; };
+  return { U, fx };
+}
+// صبغ البودي: اللون والنوع
+function setPaint(m, color, fin) { const f = FIN[fin] || FIN[finOf(color)]; m.color.set(color); m.metalness = f[0]; m.roughness = f[1]; m.clearcoat = f[2] || .0001; m.clearcoatRoughness = f[3]; m.userData.f.value = f[4]; if (f[0] > .9) m.color.lerp(new THREE.Color(1, 1, 1), .25); return m; }
+const mkPaint = (fx, env, color, fin) => setPaint(fx(new THREE.MeshPhysicalMaterial({ envMap: env, side: THREE.DoubleSide, clearcoat: 1 }), 'paint'), color, fin);
+const mkGlass = (fx, env, g) => { const m = fx(new THREE.MeshStandardMaterial({ color: 0x0a0e0d, roughness: .03, metalness: 0, envMap: env, envMapIntensity: 1, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'glass'); m.userData.g.value = g; m.userData.gl = 1; return m; };
+// باقي القطع: من مواد الموديل نفسها
+function partMat(q, k, fx, env, wheel) {
+  const T = THREE, o = { envMap: env, color: new T.Color(...q.c.slice(0, 3)), map: q.t, roughness: q.ro, metalness: q.me, roughnessMap: q.o, metalnessMap: q.o, side: T.DoubleSide };
+  if (k === 'refl' || k === 'chrome') Object.assign(o, { color: new T.Color(.58, .59, .61), roughness: .12 }); if (k === 'lens') Object.assign(o, { color: new T.Color(.1, .11, .12), roughness: .02 });
+  if (q.bl) Object.assign(o, { transparent: true, depthWrite: false, opacity: q.op ?? (q.c[3] < .5 ? .62 : 1) });
+  return fx(new T.MeshStandardMaterial(o), '', { wheel });
+}
+// فواصل الأبواب والكبوت: كل حافة مفتوحة بصاج الصبغ
+function seamsOf(M) {
+  if (M.seams) return M.seams; const out = [];
+  for (const p of M.body) { if (!/paint/i.test(p.m)) continue; const P = p.g.attributes.position.array, I = p.g.index.array, id = new Int32Array(P.length / 3), mp = new Map(), E = new Map(); for (let i = 0; i < id.length; i++) { const k = Math.round(P[i * 3] * 2500) + ',' + Math.round(P[i * 3 + 1] * 2500) + ',' + Math.round(P[i * 3 + 2] * 2500); let j = mp.get(k); if (j === undefined) mp.set(k, j = i); id[i] = j; }
+    for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) { const a = id[I[t + e]], b = id[I[t + (e + 1) % 3]]; if (a === b) continue; const k = a < b ? a * 1e6 + b : b * 1e6 + a; E.set(k, (E.get(k) || 0) + 1); }
+    const par = new Map(), len = new Map(), fd = x => { while (par.get(x) !== undefined && par.get(x) !== x) x = par.get(x); return x; }, L1 = [...E].filter(e => e[1] === 1).map(e => [Math.floor(e[0] / 1e6), e[0] % 1e6]), D = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
+    for (const [a, b] of L1) { const x = fd(a), y = fd(b); if (x !== y) par.set(x, y); } for (const [a, b] of L1) { const r = fd(a); len.set(r, (len.get(r) || 0) + D(a, b)); }
+    for (const [a, b] of L1) if (len.get(fd(a)) > .5) { out.push(P[a * 3], P[a * 3 + 1], P[a * 3 + 2], P[b * 3], P[b * 3 + 1], P[b * 3 + 2]); } }
+  return M.seams = out;
+}
+let seamM; const seamMat = () => seamM ??= (() => { const m = new THREE.LineBasicMaterial({ color: 0x0b0b0c, transparent: true, depthWrite: false, polygonOffset: true }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vZ;').replace('#include <project_vertex>', '#include <project_vertex>\nvZ=-mvPosition.z;gl_Position.z-=.0006*gl_Position.w*min(1.,vZ*.1);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vZ;').replace('#include <opaque_fragment>', 'diffuseColor.a=.62*smoothstep(20.,5.,vZ);if(diffuseColor.a<.02)discard;\n#include <opaque_fragment>'); }; return m; })();
+function buildModel(C, env) {
+  const T = THREE, M = MODELS[C.model], g = new T.Group(), soft = [], glasses = [], bump = [], lamps = [], tails = [], made = {}, lampM = {}, { U, fx } = carFX(C), { dU, fU, fT } = U;
+  const paint = mkPaint(fx, env, C.color, C.fin), tint = C.tint ?? .3, gW = mkGlass(fx, env, C.tintF ?? .14), gS = mkGlass(fx, env, tint), gB = mkGlass(fx, env, Math.max(tint, C.tint ?? .42));
+  const mat = k => made[k] ??= /paint/i.test(k) ? paint : partMat(M.mats[k], k, fx, env), dusty = m => fx(m);
   const put = (e, m) => { const o = new T.Mesh(e, m); o.castShadow = !m.transparent; g.add(o); soft.push(o); return o; };
-  let glass = null, tail = new T.MeshStandardMaterial(); const [yf, yr] = C.L, [bf, br] = C.bumpCut, sets = [[], []];
+  let glass = gS, tail = new T.MeshStandardMaterial(); const [yf, yr] = C.L, [bf, br] = C.bumpCut, sets = [[], []];
   const bk = (x, y, z) => y > bf[0] && z < bf[1] ? 'F' : y < br[0] && z < br[1] ? 'R' : 'B';
   // القزاز: قدام، ورا، وكل باب لحاله، واللمبات ما تنكسر معه
-  const gk = (x, y, z) => { const b = bk(x, y, z); if (b !== 'B') return b; if (y > C.cab[0] + .45) return 'h'; if (y < C.cab[1] - .1 && z < (C.tz ?? C.belt + .02)) return 't'; if (z < C.belt - .1) return 'x';
+  const gk = (x, y, z) => { const b = bk(x, y, z); if (b !== 'B') return b; if (y > C.cab[0] + .45) return Math.abs(x) > .35 ? 'h' : 'x'; if (y < C.cab[1] - .1 && z < (C.tz ?? C.belt + .02)) return 't'; if (z < C.belt - .1) return 'x';
     const zt = C.cab[4], side = Math.abs(x) > lerp(C.w - .16, C.w - .4, (z - C.belt) / (zt - C.belt)); return side ? (x > 0 ? 'r' : 'l') + (y > C.pillar ? 1 : 2) : y > 0 ? 'w' : 'k'; };
-  for (const p of M.body) { const e = p.g.clone(); e.translate(0, 0, C.z0); const m = mat(p.m), S = splitGeo(e, m.transparent ? gk : bk); if (m.transparent) glass = m;
-    for (const k in S) { let q = m; if (k === 't') { q = tail = dusty(m.clone(), 0); tail.emissive = new T.Color(0xff0a03); tail.emissiveMap = m.map; } if (k === 'h' || k === 'F' && m.transparent) { q = lampM[p.m] ??= (() => { const n = dusty(m.clone(), 0); n.emissive = new T.Color(0xfff0d6); n.emissiveMap = m.map; n.emissiveIntensity = 0; lamps.push(n); return n; })(); } const o = put(S[k], q); if (k === 'F') sets[0].push(o); else if (k === 'R') sets[1].push(o); else if (m.transparent && k !== 'x' && k !== 't' && k !== 'h') glasses.push(o); } }
+  for (const p of M.body) { const e = p.g.clone(); e.translate(0, 0, C.z0); const m = mat(p.m), S = splitGeo(e, m.transparent ? gk : bk);
+    for (const k in S) { let q = m; if (k === 't') { q = tail = dusty(m.clone(), 0); tail.emissive = new T.Color(0xff0a03); tail.emissiveMap = m.map; } if (k === 'h' || k === 'F' && m.transparent) { q = lampM[p.m] ??= (() => { const n = dusty(m.clone(), 0); n.emissive = new T.Color(0xfff0d6); n.emissiveMap = m.map; n.emissiveIntensity = 0; lamps.push(n); return n; })(); } if (m.transparent && /^(w|k|[lr]\d)$/.test(k) && GLASSY[C.model].test(p.m)) q = k === 'w' ? gW : k === 'k' ? gB : gS; const o = put(S[k], q); if (k === 'F') sets[0].push(o); else if (k === 'R') sets[1].push(o); else if (m.transparent && k !== 'x' && k !== 't' && k !== 'h') glasses.push(o); } }
   // ورا الصدام: جسر حديد وسواد، يبانون إذا طاح
   const blk = new T.MeshStandardMaterial({ color: 0x141414, roughness: .8 }), stl = new T.MeshStandardMaterial({ color: 0x8d9093, roughness: .4, metalness: .8, envMap: env });
-  for (const [s, y, zc] of [[1, yf, bf[1]], [-1, yr, br[1]]]) { put(new T.BoxGeometry(C.w * 1.5, .12, .36, 8, 1, 2).translate(0, y - s * .52, zc - .2), blk); put(new T.BoxGeometry(C.w * 1.3, .06, .09, 8, 1, 1).translate(0, y - s * .42, zc - .2), stl); }
+  const bars = [[], []];
+  for (const [s, y, zc] of [[1, yf, bf[1]], [-1, yr, br[1]]]) { const L = bars[s > 0 ? 0 : 1]; L.push(put(new T.BoxGeometry(C.w * 1.36, .1, .3, 8, 1, 2).translate(0, y - s * .56, zc - .2), blk), put(new T.BoxGeometry(C.w * 1.24, .05, .09, 8, 1, 1).translate(0, y - s * .48, zc - .2), stl)); for (const o of L) { o.userData.bar = 1; o.visible = false; } }
+  // الفواصل
+  { const L = seamsOf(M), S = { F: [], R: [], B: [] }; for (let i = 0; i < L.length; i += 6) { const z = L[i + 2] + C.z0; S[bk((L[i] + L[i + 3]) / 2, (L[i + 1] + L[i + 4]) / 2, z)].push(L[i], L[i + 1], z, L[i + 3], L[i + 4], L[i + 5] + C.z0); } for (const k in S) { if (!S[k].length) continue; const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(S[k], 3)); const o = new T.LineSegments(e, seamMat()); o.renderOrder = 1; g.add(o); soft.push(o); if (k !== 'B') sets[k === 'F' ? 0 : 1].push(o); } }
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#f7f6f0'; x.fillRect(0, 0, 256, 64); x.strokeStyle = '#222'; x.lineWidth = 5; x.strokeRect(3, 3, 250, 58); x.fillStyle = '#111'; x.font = '700 38px "IBM Plex Sans Arabic",sans-serif'; x.textAlign = 'center'; x.fillText('ح ي ل  ٢٠٢٦', 128, 45);
   const pm = new T.MeshStandardMaterial({ map: new T.CanvasTexture(cv), roughness: .5, side: T.DoubleSide }); pm.map.colorSpace = T.SRGBColorSpace;
   C.plates.forEach(([y, z, w, tilt], i) => { const q = new T.PlaneGeometry(w, w / 4.2, 4, 2); q.rotateX(Math.PI / 2 + tilt); if (!i) q.rotateZ(Math.PI); q.translate(0, y, z); const o = put(q, pm); if (!i) sets[0].push(o); });
   for (const q of sets) { q[0].userData.mates = q; bump.push(q[0]); }
-  const wheels = M.wheels.map(w => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); for (const p of w.parts) { const o = new T.Mesh(p.g, mat(p.m)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
-  for (const o of soft) { o.userData.o = o.geometry.attributes.position.array.slice(); o.userData.n = o.geometry.attributes.normal.array.slice(); }
-  return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT };
+  const own = C.rim || C.model === 'hilux', wc = C.rim ? C : { ...C, rim: { style: 'steel', size: 17.5 }, tyre: 'at', tw: .24, wm: made.wm ??= {} }, wheels = M.wheels.map((w, i) => { const h = new T.Group(), q = new T.Group(); h.add(q); g.add(h); if (own) Wheels.build(wc, fx, env, h, q, i % 2); for (const p of w.parts) { if (own) continue; const o = new T.Mesh(p.g, made['w' + p.m] ??= partMat(M.mats[p.m], p.m, fx, env, 1)); o.castShadow = true; q.add(o); } return { h, q, spin: 0 }; });
+  for (const o of soft) { o.userData.o = o.geometry.attributes.position.array.slice(); if (!o.isLine) o.userData.n = o.geometry.attributes.normal.array.slice(); }
+  return { g, soft, wheels, glasses, bump, lamps, tails, glass, tail, dU, fU, fT, paint, gW, gS, gB, bars };
 }
 // الشنطة: نقص غطاها من نفس البودي ونلفه على مفصلته، وتحته حوض فيه الأغراض. [مفصلة ص، مفصلة ع، حد ص، ع من، ع إلى، نص العرض، الزاوية]
 const LID = { lc300: [-2.0, 1.16, -2.06, .1, 1.14, .84, -1.55], camry: [-1.72, .5, -1.74, .18, .6, .66, -1.15], lexus: [-1.8, .3, -1.82, -.05, .4, .6, -1.1], hilux: [-2.56, .12, -2.44, .1, .66, .74, 1.5], sunny: [-1.62, .5, -1.64, .15, .58, .6, -1.15], almera: [-1.68, .52, -1.7, .16, .62, .6, -1.15] };
@@ -95,7 +145,7 @@ function openTrunk(car, C, k, L, item) {
 }
 // بعد التعفيص: النورمال ينحسب من جديد للي تحرّك بس
 function reNormal(o) {
-  const n0 = o.userData.n, e = o.geometry; e.computeVertexNormals(); if (!n0) return;
+  if (o.isLine) return; const n0 = o.userData.n, e = o.geometry; e.computeVertexNormals(); if (!n0) return;
   const n = e.attributes.normal.array, v = e.attributes.position.array, b = o.userData.o;
   for (let i = 0; i < v.length; i += 3) { const d = Math.abs(v[i] - b[i]) + Math.abs(v[i + 1] - b[i + 1]) + Math.abs(v[i + 2] - b[i + 2]); if (d < .004) { n[i] = n0[i]; n[i + 1] = n0[i + 1]; n[i + 2] = n0[i + 2]; } else if (n[i] * n0[i] + n[i + 1] * n0[i + 1] + n[i + 2] * n0[i + 2] < 0) { n[i] *= -1; n[i + 1] *= -1; n[i + 2] *= -1; } }
 }
@@ -209,7 +259,7 @@ function dent(car, p, d, a, R = 1.05, MX = .75) {
     if (hit) { at.needsUpdate = true; reNormal(o); }
   }
 }
-function repair(car) { for (const o of car.soft) { o.geometry.attributes.position.array.set(o.userData.o); o.geometry.attributes.position.needsUpdate = true; if (o.userData.n) { o.geometry.attributes.normal.array.set(o.userData.n); o.geometry.attributes.normal.needsUpdate = true; } else o.geometry.computeVertexNormals(); o.visible = true; } }
+function repair(car) { for (const o of car.soft) { o.geometry.attributes.position.array.set(o.userData.o); o.geometry.attributes.position.needsUpdate = true; if (o.userData.n) { o.geometry.attributes.normal.array.set(o.userData.n); o.geometry.attributes.normal.needsUpdate = true; } else if (!o.isLine) o.geometry.computeVertexNormals(); o.visible = !o.userData.bar; } }
 
 // ذاكرة الرمل: كل ما مرّت كفرة على مكان ينرص، والمشي على الجرّة أسهل من الرمل الجديد
 const TRK = new Map();

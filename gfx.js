@@ -1,15 +1,22 @@
+// أي صورة يقطع عليها النت تنعاد لحالها (كانت خامة الأسفلت إذا ما وصلت يصير الشارع محروق)
+{ const L = THREE.ImageLoader.prototype, f = L.load; L.load = function (u, ok, pg, no) { let t = 0; const go = () => f.call(this, t && !/^(data|blob):/.test(u) ? u + (u.includes('?') ? '&' : '?') + 'r=' + t : u, ok, pg, e => { if (t++ < 6) setTimeout(go, 500 * 2 ** t); else { no?.(e); if (window.Doctor) Doctor.add('صورة ما وصلت', u); } }); return go(); }; }
 // الصورة: سماء مصوّرة للانعكاس، خامات مصوّرة على المباني، ظلال الزوايا، التوهج، والألوان.
 const GFX = (() => {
   const lamp = { value: new THREE.Vector3() }, T = THREE, AV = {"m_asph": [0.0472, 0.0492, 0.0495, 0.66], "m_pave": [0.1532, 0.1316, 0.1066, 0.938], "m_plas": [0.3875, 0.3486, 0.3343, 0.919], "m_stuc": [0.3276, 0.2521, 0.1793, 0.622], "m_conc": [0.0671, 0.051, 0.0368, 0.771], "m_tile": [0.414, 0.3223, 0.2394, 0.696], "m_whit": [0.5816, 0.5458, 0.4636, 0.243], "m_gran": [0.0687, 0.0696, 0.0702, 0.544], "m_terz": [0.2561, 0.1566, 0.0975, 0.283], "m_wood": [0.3271, 0.2155, 0.1228, 0.377], "m_waln": [0.3884, 0.2392, 0.1521, 0.592], "m_gras": [0.1169, 0.0866, 0.0332, 0.937]}, tl = new T.TextureLoader(), C = {}, all = []; let R, env, on = 0, q = 2, W = 0, H = 0;
-  const load = (n, srgb) => C[n] ??= (() => { const t = tl.load(n + '.webp'); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; })();
+  // لين توصل الصورة نحط لون محايد مكانها، مو أسود
+  const flat = c => { const k = document.createElement('canvas'); k.width = k.height = 4; const x = k.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 4, 4); return k; }, s8 = v => Math.round(255 * (v < .0031 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
+  const load = (n, srgb) => C[n] ??= (() => { const a = AV[n.replace(/_n$/, '')] || [.5, .5, .5, .8], t = tl.load(n + '.webp', t => { t.dispose(); t.needsUpdate = true; }); t.image = flat(srgb ? `rgb(${s8(a[0])},${s8(a[1])},${s8(a[2])})` : `rgb(128,128,${Math.round(a[3] * 255)})`); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; })();
   // نفس صورة السماء بمدى إضاءة كامل، بدون قرص الشمس (الشمس لها نور لحالها)
   function sky(r) {
-    R = r; return new Promise(ok => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => {
+    R = r; return new Promise(ok => { const im = new Image(); let tr = 0; im.onerror = () => tr++ < 4 ? setTimeout(() => im.src = 'sky_env.webp?r=' + tr, 600 * tr) : ok(null); im.onload = () => {
       const w = im.width, h = im.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, w, h).data, f = new Float32Array(w * h * 4);
       for (let i = 0; i < w * h; i++) for (let k = 0; k < 4; k++) f[i * 4 + k] = k > 2 ? 1 : Math.min(7, (d[i * 4 + k] / 255) ** 3 * 16); /*ظل بدون زرقة*/ for (let i = 0; i < w * h; i++) { const l = f[i * 4] * .3 + f[i * 4 + 1] * .55 + f[i * 4 + 2] * .15; for (let k = 0; k < 3; k++) f[i * 4 + k] += (l - f[i * 4 + k]) * .55; }
       const t = new T.DataTexture(f, w, h, T.RGBAFormat, T.FloatType), s = new T.Scene(), g = new T.SphereGeometry(10, 64, 32), p = new T.PMREMGenerator(R); t.needsUpdate = true;
       s.add(new T.Mesh(g, new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { t: { value: t } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 d;uniform sampler2D t;void main(){vec3 n=normalize(d);vec2 u=vec2(atan(n.y,n.x)/6.28318+.884,acos(clamp(n.z,-1.,1.))/3.14159);vec3 c=textureLod(t,vec2(fract(u.x),u.y),0.).rgb;if(n.z<0.)c*=vec3(1.12,.92,.7);gl_FragColor=vec4(c*.62,1.);}' })));
-      env = p.fromScene(s, 0, .1, 100).texture; p.dispose(); t.dispose(); ok(env); }; im.src = 'sky_env.webp'; });
+      env = p.fromScene(s, 0, .1, 100).texture;
+      // انعكاس السيارات: سماء، وتحتها أسفلت غامق وصف مباني، عشان يبان خط الأفق على البودي
+      { const B = (c, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide }), fl = new T.Mesh(new T.CircleGeometry(9.4, 48), B(0x4a4844, .62)); fl.position.z = -.5; s.add(fl); const K = [0xb89c74, 0xc9bda6, 0x46565e, 0xa98a62, 0x8f9da3]; let q = 7; const r = () => (q = q * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + r() * .1, h = .55 + r() * r() * 2.6, w = 1.1 + r() * 1.1; if (r() < .2) continue; const m = new T.Mesh(new T.BoxGeometry(.6, w, h), B(K[r() * 5 | 0], (.55 + .5 * Math.max(0, Math.cos(a - .7))) * .9)); m.position.set(Math.cos(a) * 8, Math.sin(a) * 8, h / 2 - .5); m.rotation.z = a; s.add(m); } GFX.carEnv = p.fromScene(s, 0, .1, 100).texture; }
+      p.dispose(); t.dispose(); ok(GFX.carEnv); }; im.src = 'sky_env.webp'; });
   }
   // خامة مصوّرة تنلبس على أي سطح حسب مكانه بالعالم. s: كم متر تغطي الصورة
   function skin(m, n, o = {}) {
@@ -83,7 +90,7 @@ const GFX = (() => {
     let src = main; for (let i = 0; i < B.length; i++) { const u = m.down.uniforms; u.t.value = src.texture; u.px.value.set(.5 / src.width, .5 / src.height); u.th.value = i ? 0 : 1.15; pass(m.down, B[i]); src = B[i]; }
     // نجمع التوهج من الصغير للكبير
     let gl = B[B.length - 1]; for (let i = B.length - 1; i > 0; i--) { const u = m.up.uniforms, d = up(i - 1); u.t.value = gl.texture; u.b.value = B[i - 1].texture; u.px.value.set(1 / gl.width, 1 / gl.height); pass(m.up, d); gl = d; }
-    const u = m.out.uniforms; u.t.value = main.texture; u.b.value = gl.texture; u.a.value = ao2.texture; u.ka.value = q > 0 ? .95 : 0; u.tm.value = performance.now() % 997; u.as.value = W / H; pass(m.out, null); if (!tested) test(s, c);
+    const u = m.out.uniforms; u.t.value = main.texture; u.b.value = gl.texture; u.a.value = ao2.texture; u.ka.value = q > 0 ? .8 : 0; u.tm.value = performance.now() % 997; u.as.value = W / H; pass(m.out, null); if (!tested) test(s, c);
   }
   const X = []; function up(i) { const b = B[i]; if (!X[i] || X[i].width !== b.width || X[i].height !== b.height) { X[i]?.dispose(); X[i] = new T.WebGLRenderTarget(b.width, b.height, { type: T.HalfFloatType, depthBuffer: false }); } return X[i]; }
   // إذا الجوال ما قدر عليها (طلعت سودا) نرجع للرسم العادي

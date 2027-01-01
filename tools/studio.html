@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset=utf-8><base href="/"><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script src="/__d/three.js"></script><script src="/__d/fflate.js"></script><script>window.Dev={pc:0}</script><script src="/gfx.js"></script><script src="/car.js"></script><script src="/wheels.js"></script><script src="/garage.js"></script>
+<script>
+// استديو: نفس إضاءة اللعبة على سيارة وحدة
+const T=THREE,R=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=window.GFX?.EXP||.9;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1.6,.05,200);cam.up.set(0,0,1);scene.background=new T.Color(.55,.5,.42);
+const sun=new T.DirectionalLight(0xffdcae,3.1);sun.color.setRGB(1,.72,.42);sun.position.set(-.5,-.42,.76).multiplyScalar(40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);{const s=sun.shadow.camera;s.left=s.bottom=-6;s.right=s.top=6;s.near=1;s.far=90}sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;const hemi=new T.HemisphereLight(0xd6dadd,0xb89a7c,1.7);hemi.color.setRGB(.67,.7,.735);scene.add(sun,hemi);
+let env,car;const CC={};
+window.ready=(async()=>{GFX.setup(R);env=await GFX.sky(R);const fl=new T.Mesh(new T.PlaneGeometry(60,60),GFX.std({color:0x505154},'m_asph',{s:3.2,big:.55,r:1.05,n:1.1,e:.5}));fl.receiveShadow=true;scene.add(fl);window.floor=fl;for(let i=0;i<4;i++){const w=new T.Mesh(new T.PlaneGeometry(.3,5),new T.MeshStandardMaterial({color:0xe9e3d3}));w.position.set(-6+i*4,0,.01);w.receiveShadow=true;scene.add(w)}})();
+window.show=async(i,o={},ang=.5)=>{await needCar(i);if(car)scene.remove(car.g);const C={...CARS[i],...o};car=buildCar(C,env,o.mods);scene.add(car.g);const z=C.R+.08+.34-.16;car.g.position.z=z;car.g.traverse(q=>{if(q.isMesh)q.receiveShadow=true});car.g.rotation.z=ang;car.wheels.forEach((w,k)=>{w.h.position.set((k%2?-1:1)*C.track,C.wb[k<2?0:1],C.R-z)});floor.position.z=0;return car};
+window.snap=(x,y,z,l=.7,f=36,tx=0,ty=0)=>{R.setPixelRatio(1);R.setSize(W,H,false);cam.aspect=W/H;cam.fov=f;cam.position.set(x,y,z);cam.lookAt(tx,ty,l);cam.updateProjectionMatrix();GFX.render(scene,cam);return c.toDataURL('image/jpeg',.92)};
+window.wheel=(d=1.5,o=.5,f=34,a=.5)=>{const C=car.C||CARS[0],t=C.track,y=C.wb[0],c=Math.cos(a),s=Math.sin(a),p=(X,Y)=>[X*c-Y*s,X*s+Y*c],w=car.wheels[0].h.position,A=p(w.x,w.y),B=p(w.x+d,w.y+o);return snap(B[0],B[1],.55,C.R,f,...A)};window.W=900;window.H=560;
+window.grid=async(L,cols=2)=>{const im=[];for(const f of L){const i=new Image();i.src=await f();await i.decode();im.push(i)}const k=document.createElement('canvas');k.width=W*cols;k.height=H*Math.ceil(im.length/cols);const x=k.getContext('2d');im.forEach((i,n)=>x.drawImage(i,n%cols*W,(n/cols|0)*H));return k.toDataURL('image/jpeg',.9)};
+</script>

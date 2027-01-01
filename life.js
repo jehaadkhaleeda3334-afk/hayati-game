@@ -127,7 +127,7 @@ const Life = (() => {
   // ---- الليل والنهار
   function sky(force) {
     const h = active ? S.h : 15.5, e = Math.sin((h - 6) / 12 * PI), d = Math.max(0, Math.min(1, e * 3.2 + .35)), k = Math.round(d * 60); if (!force && k === night) return; night = k; const L = lerp;
-    const w = Math.max(0, 1 - Math.abs(e) * 3.5) * d; G.sun.intensity = 3.1 * Math.max(.05, Math.min(1, e * 4)); G.sun.color.setRGB(e > 0 ? 1 : .55, L(.72, .56, w), L(.42, .28, w)); if (e <= 0) G.sun.color.setRGB(.45, .55, .8); hemiB = L(.8, 1.7, d); G.sky.uniforms.n.value = 1 - d; G.sky.uniforms.w.value = w; GFX.mood(1 - d, w); G.scene.fog.color.setRGB(L(.02, .694, d) + w * .08, L(.028, .479, d), L(.05, .292, d)); head.intensity = 330 * Math.max(0, Math.min(1, (.5 - d) / .4)); G.carMat(L(.08, 1, d)); City.night(1 - d); City2.night(1 - d); Souq.night(1 - d);
+    const w = Math.max(0, 1 - Math.abs(e) * 3.5) * d; G.sun.intensity = 2.7 * Math.max(.05, Math.min(1, e * 4)); G.sun.color.setRGB(e > 0 ? 1 : .55, L(.72, .56, w), L(.42, .28, w)); if (e <= 0) G.sun.color.setRGB(.45, .55, .8); hemiB = L(.8, 2.05, d); G.sky.uniforms.n.value = 1 - d; G.sky.uniforms.w.value = w; GFX.mood(1 - d, w); G.scene.fog.color.setRGB(L(.02, .694, d) + w * .08, L(.028, .479, d), L(.05, .292, d)); head.intensity = 330 * Math.max(0, Math.min(1, (.5 - d) / .4)); G.carMat(L(.08, 1, d)); City.night(1 - d); City2.night(1 - d); Souq.night(1 - d);
   }
   // ---- المشي
   function out(x, y, yaw) { P.x = x; P.y = y; P.yaw = yaw; P.pitch = 0; P.z = G.World.height(x, y); on = true; ui(); }
