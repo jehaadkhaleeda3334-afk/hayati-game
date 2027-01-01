@@ -7,6 +7,8 @@ const CARS = [
   { name: 'صني', hp: [.6, 1.98, .15], grip: 0.84, fwd: 1, cd: .36, model: 'sunny', z0: -.589, color: 0x8a8f94, mass: 1070, power: 45000, fmax: 4500, wb: [1.372, -1.205], track: .733, R: .299, w: .85, L: [2.2, -2.2], floor: -.36, hood: .42, belt: .38, deck: .53, bed: null, cab: [1.2, -1.6, .45, -1.05, .9], stripes: 0, vmax: 48, bumpCut: [[1.68, .091], [-1.72, .131]], pillar: -.18, tz: .42, plates: [[2.21, -.18, .46, 0], [-2.17, .17, .44, 0]] },
   { name: 'ألميرا', hp: [.62, 1.98, .14], grip: 0.85, fwd: 1, cd: .36, model: 'almera', z0: -.604, color: 0x8a5226, mass: 1200, power: 49000, fmax: 4900, wb: [1.35, -1.348], track: .751, R: .314, w: .88, L: [2.24, -2.34], floor: -.36, hood: .42, belt: .42, deck: .56, bed: null, cab: [1.2, -1.65, .45, -1.05, .92], stripes: 0, vmax: 49, bumpCut: [[1.8, .096], [-1.95, .116]], pillar: -.1, tz: .5, plates: [[2.275, -.07, .46, 0], [-2.315, .2, .46, 0]] }
 ];
+// عين السواق [يسار، قدام، فوق]
+CARS.forEach(c => c.eye = { hilux: [.37, .42, .84], camry: [.37, .3, .56] }[c.model] || [.37, -.15, c.cab[4] - .27]);
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 // موديل حقيقي (camry.json وأمثاله): نفس اللي ترجعه السيارة المبنية بالكود
