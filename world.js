@@ -113,6 +113,22 @@ const World = (() => {
     for (const t of tiles) { const d = Math.hypot(Math.max(t.x - p.x, 0, p.x - t.x - t.w), Math.max(t.y - p.y, 0, p.y - t.y - t.w)), c = t.st === 1 && d < 60 ? 1 : Math.max(t.st, d < 150 ? 1 : d < 330 ? 2 : d < 620 ? 4 : d < 950 ? 8 : 16) / t.st, g = t.lv[Math.min(4, Math.log2(c) | 0)]; if (t.o.geometry !== g) t.o.geometry = g; }
   }
 
+  // أسفلت الطريق: صورة الطريق للبقع والشقوق، وفوقها حبيبات أسفلت حقيقية ولمعة، والخطوط تنحسب بالكود فتطلع حادة من قريب
+  function roadMat() {
+    return GFX.std({ map: tex('road', 'webp'), color: new T.Color(1.28, 1.28, 1.3), transparent: true, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }, 'm_asph', { s: 2.6, a: .85, big: .4, n: 1.15, r: 1.05, e: .45, x: `
+      {vec2 r=vMapUv;float w=fwidth(r.x)*.75+.0004,mt=r.y*19.2,in_=smoothstep(.125,.15,r.x)*smoothstep(.875,.85,r.x);
+      if(abs(r.x-.5)<.02)diffuseColor.rgb=texture2D(map,r+vec2(.045,0.)).rgb*diffuse*mix(vec3(1.),gd*mix(vec3(1.),g2,.4),.85);
+      float l=dot(diffuseColor.rgb,vec3(.3,.58,.12)),tk=exp(-pow((abs(abs(r.x-.5)-.18)-.085)/.03,2.));diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(.97,1.,1.04)*.92,in_*.85);diffuseColor.rgb*=1.-.13*tk*in_;
+      float wr=smoothstep(.45,1.05,dot(gd,vec3(.33))*(.5+.5*dot(g2,vec3(.33)))),ed=1.-smoothstep(.0058-w,.0058+w,min(abs(r.x-.143),abs(r.x-.857))),ce=1.-smoothstep(.0062-w,.0062+w,abs(r.x-.5)),ds=smoothstep(.0,.06,mod(mt,9.6))*smoothstep(3.6,3.54,mod(mt,9.6));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.55,.51),ed*mix(.55,.95,wr));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.37,.045),ce*ds*mix(.6,.96,wr));}`, xr: 'roughnessFactor=mix(roughnessFactor,.5,.35*exp(-pow((abs(abs(vMapUv.x-.5)-.18)-.085)/.035,2.)));' });
+  }
+  // أعمدة عاكسة على جنب الخط السريع
+  function posts(R) {
+    const L = []; for (const q of R) { if (q.m !== 'road' || !q.big) continue; let nx = 30; for (const v of q.v) if (v[5] >= nx) { nx += 50; for (const s of [-1, 1]) { const x = v[0] + v[2] * s * (v[4] / 2 + .35), y = v[1] + v[3] * s * (v[4] / 2 + .35); if (surface(x, y) !== 0 && !near(x, y).some(o => Math.hypot(o.x - x, o.y - y) < 2)) L.push([x, y, Math.atan2(v[3], v[2])]); } } }
+    const g = new T.BoxGeometry(.12, .05, 1.05, 1, 1, 7).translate(0, 0, .5), P = g.attributes.position, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const z = P.getZ(i), c = z > .66 && z < .88 ? [.05, .05, .05] : [.82, .81, .77]; C.set(c, i * 3); } g.setAttribute('color', new T.BufferAttribute(C, 3)); const re = new T.PlaneGeometry(.07, .12).rotateX(Math.PI / 2), o = new T.InstancedMesh(g, new T.MeshLambertMaterial({ vertexColors: true }), L.length), e = new T.InstancedMesh(new T.BoxGeometry(.07, .062, .11).translate(0, 0, .77), new T.MeshLambertMaterial({ color: 0xffa21a, emissive: 0xff8a10, emissiveIntensity: .35 }), L.length), m = new T.Matrix4(); re.dispose();
+    L.forEach(([x, y, a], i) => { m.makeRotationZ(a); m.setPosition(x, y, height(x, y)); o.setMatrixAt(i, m); e.setMatrixAt(i, m); }); for (const q of [o, e]) { q.frustumCulled = false; q.matrixAutoUpdate = false; scene.add(q); } return L.length;
+  }
+
   function ribbons(R) {
     const pr = { road: 1, crack: 2, tyres: 2, skid: 3, drift: 4 };
     for (const q of R) for (let q0 = 0; q0 < (q.big ? q.v.length - 1 : 1); q0 += 40) {
@@ -128,7 +144,7 @@ const World = (() => {
       });
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
       const n = g.attributes.normal; if (n.getZ(0) < 0) { for (let i = 0; i < n.array.length; i++) n.array[i] *= -1; }
-      const m = mats['r_' + r.m] ||= new T.MeshLambertMaterial({ map: tex(r.m, 'webp'), transparent: true, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -pr[r.m] * 2, polygonOffsetUnits: -pr[r.m] * 4, color: r.m === 'road' ? new T.Color(1.55, 1.5, 1.42) : 0xffffff });
+      const m = mats['r_' + r.m] ||= r.m === 'road' ? roadMat() : new T.MeshLambertMaterial({ map: tex(r.m, 'webp'), transparent: true, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -pr[r.m] * 2, polygonOffsetUnits: -pr[r.m] * 4, color: r.m === 'road' ? new T.Color(1.55, 1.5, 1.42) : 0xffffff });
       const o = new T.Mesh(g, m); o.renderOrder = pr[r.m]; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); g.computeBoundingSphere(); cells.push([o, g.boundingSphere.center, g.boundingSphere.radius, r.m === 'road' ? 620 : 180]);
     }
   }
@@ -193,7 +209,7 @@ const World = (() => {
     scene = sc; Nafud.edge = (x, y) => at2(Math.max(-1023.9, x), Math.max(-1023.9, y)); H = dec(J.h); PH = dec(J.ph); LY = bytes(J.ly); L2 = bytes(J.l2); { const a = u16d(J.h2); H2 = new Float32Array(a.length); for (let i = 0; i < a.length; i++) H2[i] = a[i] / 65535 * 500 - 80; } Trails.carve(H2, N2, at2); Nafud.level = at2(300, -505); J.rib.push(Nafud.rib(), Nafud.rib2()); spawn = J.spawn; spawn.empty = [Nafud.road2(-9300) - 2.2, -9300, Nafud.road2(-9340) - 2.2, -9340]; spawn.town2 = [384 - 3, -7290, 384 - 3, -7330]; spawn.souq = [600, -7603, 640, -7603]; spawn.trail1 = Trails.start(0); spawn.trail2 = Trails.start(1); roads = J.rib.filter(r => r.m === 'road').map(r => r.v.map(v => [v[0], v[1]]));
     await step('الأرض'); terrain(); await step('الطرق'); ribbons(J.rib); await step('الشجر والبيوت'); props(J); wires(J.poles); await step('الجبل');
     for (const d of J.rocks) { const o = new T.Mesh(geo(d), mat('rock_skin')); o.castShadow = o.receiveShadow = true; scene.add(o); }
-    Nafud.init(sc, LV, tex, mkT); const FM = {}; for (const d of J.far) { if (d.n < 20) continue; const g = geo(d); scene.add(new T.Mesh(g, FM[d.m] ??= Nafud.patch(mat(d.m).clone(), 'fb', d.m))); } Nafud.signs(sc, cellOf);
+    Nafud.init(sc, LV, tex, mkT); const FM = {}; for (const d of J.far) { if (d.n < 20) continue; const g = geo(d); scene.add(new T.Mesh(g, FM[d.m] ??= Nafud.patch(mat(d.m).clone(), 'fb', d.m))); } posts(J.rib); Nafud.signs(sc, cellOf);
   }
   function cull(p) { Nafud.tick(p); lod(p); for (const m of [Nafud._.near, Nafud._.farT]) lodT(m.values(), p); refill(p); for (const c of cells) c[0].visible = Math.hypot(c[1].x - p.x, c[1].y - p.y) - c[2] < c[3]; }
   return { get roads() { return roads; }, bound: Nafud.bound, dyn, add: cellOf, parts: parts0, build, cull, height, normal, surface, near, get spawn() { return spawn; }, get barrels() { return barrels; } };
