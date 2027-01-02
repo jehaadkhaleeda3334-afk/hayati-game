@@ -23,9 +23,26 @@ const Crew = (() => {
   };
   const hold = (m, k) => { if (m.tk === k) return; m.tk = k; m.tool.clear(); if (k) tools[k](m.tool); };
   // o: {from:[x,y] من وين يطلعون، steps:[[مكان x,y, نوع, ثواني, أداة, لما يخلص]] لكل عامل، up رفع، name، done}
+  const sparks = (m, st, dt, p, tg) => { if (st[4] !== 'gun') return; if ((m.hs = (m.hs || 0) + dt) > .5) { m.hs = 0; G.hiss?.(); } if (Math.random() < dt * 5) G.puff(p.x + (tg[0] - p.x) * .5, p.y + (tg[1] - p.y) * .5, p.z + (st[2] === 'low' ? .5 : 1.3), [(Math.random() - .5) * 3, (Math.random() - .5) * 3, 1.5], .035, .35, [1, .75, .3], 1, 9); };
+  // عدة الورشة برا: رافعة مقص تحت السيارة، عربة عدة، كمبريسر وكفرات
+  let rig = null, arms, plate, rigA = ''; function mkRig() {
+    const { rb, cyl, at, merge, pipe } = Kit4, blue = mt(0x1f5fa8, .35, .42), dk = mt(0x1d1f22, .3, .6), red = mt(0xb0201a, .35, .36), st = mt(0xb9bec2, .9, .28), yl = mt(0xd9a514, .2, .5), rub = mt(0x17181a, 0, .9), P = new Map(), add = (g, m) => { P.has(m) ? P.get(m).push(g) : P.set(m, [g]); }, flush = to => { for (const [m, L] of P) { const o = new T.Mesh(merge(L), m); o.castShadow = o.receiveShadow = true; to.add(o); } P.clear(); };
+    rig = new T.Group(); plate = new T.Group(); arms = [];
+    for (const s of [1, -1]) { add(at(rb(.5, 1.5, .05, .012), s * .42, .1, 0), blue); for (const y of [.62, -.42]) add(at(rb(.16, .16, .05, .012), s * .5, y, .05), rub); add(at(rb(.5, .04, .012, .003), s * .42, .84, .02), yl); } flush(plate); rig.add(plate);
+    for (const s of [1, -1]) { add(at(rb(.52, 1.56, .035, .01), s * .42, .1, .03), dk); } add(at(rb(.4, .2, .1, .02), 0, -.5, .06), dk);
+    { const x = 2.5, y = -1.5; add(at(rb(.5, .78, .72, .03), x, y, .5), red); for (let i = 0; i < 5; i++) { add(at(rb(.012, .7, .115, .006), x - .255, y, .24 + i * .135), red); add(at(rb(.016, .52, .016, .005), x - .268, y, .28 + i * .135), st); } for (const a of [-.2, .2]) for (const b of [-.3, .3]) add(at(cyl(.055, .04, 'y'), x + a, y + b, .06), rub); add(at(rb(.52, .8, .02, .01), x, y, .872), dk); add(at(rb(.03, .24, .02, .006), x - .1, y - .15, .892, 0, 0, .3), st); add(at(rb(.03, .3, .02, .006), x + .06, y + .1, .892, 0, 0, -.5), st); add(at(cyl(.03, .1), x + .14, y - .25, .93), yl); add(at(rb(.07, .2, .07, .015), x - .1, y + .22, .92), blue); add(at(cyl(.02, .09, 'y'), x - .1, y + .36, .92), st); add(at(rb(.05, .05, .15, .012), x - .1, y + .17, .98, .3), dk); }
+    { const x = 2.55, y = .1; add(at(cyl(.2, .85, 'y'), x, y, .36), blue); for (const q of [-.43, .43]) add(at(new T.SphereGeometry(.2, 20, 12).scale(1, .35, 1), x, y + q, .36), blue); add(at(rb(.22, .3, .2, .03), x, y - .12, .66), dk); add(at(cyl(.11, .05, 'y'), x, y + .12, .66), st); for (const q of [-.3, .3]) add(at(cyl(.09, .05, 'x'), x - .2, y + q, .09), rub); add(pipe([[x - .1, y + .3, .55], [x - .5, y + .5, .05], [x - .95, y + .2, .03], [x - 1.1, y - .5, .03]], .012, .2, 7), yl); }
+    for (let i = 0; i < 3; i++) add(at(new T.TorusGeometry(.26, .095, 12, 28), 2.5, 1.35, .1 + i * .185), rub); for (const y of [2.1, -2.35]) for (const s of [1.55]) { add(at(new T.ConeGeometry(.13, .44, 18).rotateX(PI / 2), s + 1.2, y, .24), yl); add(at(rb(.3, .3, .025, .008), s + 1.2, y, .015), yl); }
+    flush(rig); for (const s of [1, -1]) for (const q of [1, -1]) { const o = new T.Mesh(rb(.05, 1, .05, .01), blue); o.castShadow = true; o.userData.q = q; o.position.set(s * .42 + q * .05, .1, 0); rig.add(o); arms.push(o); } rig.visible = false; G.scene.add(rig);
+  }
+  function rigTick() {
+    const on = Garage.on || job?.carry, b = G.body(); if (!on) { if (rig?.visible) rig.visible = false; rigA = ''; return; } rig || mkRig(); if (!rig.visible) { rig.visible = true; const a = job ? job.a : yaw(b); rig.position.set(b.p.x, b.p.y, H(b.p.x, b.p.y) + .01); rig.rotation.z = a - PI / 2; }
+    const u = b.hold ? Math.max(0, b.p.z - (b.hold.z ?? b.p.z)) : 0, top = u > .015 ? Math.max(.09, b.p.z - rig.position.z + b.C.floor - .035) : .09; plate.position.z += (top - plate.position.z) * .35; const h = Math.max(.03, plate.position.z - .07), L = Math.hypot(1.25, h); for (const o of arms) { o.scale.y = L; o.position.z = .05 + h / 2; o.rotation.x = o.userData.q * Math.atan2(h, 1.25); }
+  }
   function start(o) { if (job) return false; const b = G.body(); if (b.v.length() > .6) { G.say('وقّف السيارة أول'); return false; } job = { ...o, b, a: yaw(b), t: 0, x: b.p.x, y: b.p.y, tot: 0 }; b.hold = { up: 0 }; for (const [i, c] of [0x6d93c4, 0x7f9a78].entries()) { const m = men[i] ??= mk(c); m.o.visible = true; m.q = o.steps[i].slice(); m.t = 0; m.key = ''; m.on = 0; m.did = 0; m.o.position.set(o.from[0] + i * .9, o.from[1], H(...o.from) + .02); m.o.rotation.set(0, 0, 0); m.out = 0; } let z = 0; for (const s of o.steps) z = Math.max(z, s.reduce((a, q) => a + q[3] + 2.6, 0)); job.eta = z; return true; }
   function stop(ok) { const j = job; job = null; j.b.hold = null; j.b.foam = 0; label(''); for (const m of men) { hold(m); m.o.visible = false; m.o.rotation.x = 0; } if (ok) j.done?.(); }
   function tick(dt) {
+    rigTick();
     if (!job) return; dt = Math.min(dt, .06); const j = job, b = j.b; if (G.body() !== b || Math.hypot(b.p.x - j.x, b.p.y - j.y) > 6 || !Life.active) { if (G.body() === b && !j.fin) { b.hold = null; } return stop(!j.fin); }
     j.t += dt; let busy = 0; for (const [i, m] of men.entries()) { const p = m.o.position, s = m.q[0]; if (!s) { const h = [j.from[0] + i * .9, j.from[1]]; if (!m.out) { hold(m); m.out = go(m, ...h, dt); } else m.o.visible = false; if (!m.out) busy |= 2; continue; } busy |= 1; const [x, y] = at(s[0], s[1]); hold(m, s[4] === 'gun' && !m.on ? j.carry && !m.did ? 'box' : 'gun' : s[4]); if (!m.on) { if (go(m, x, y, dt)) { m.on = 1; m.t = 0; } continue; }
       m.t += dt; m.did = 1; const k = s[2], tgt = at(s[0] * (Math.abs(s[0]) > 1.3 ? .3 : 1), Math.abs(s[1]) > 2.8 ? s[1] * .5 : s[1]); turn(m, ...tgt, dt); if (k === 'low') { pose(m, 12); m.o.rotation.x = 0; p.z = H(p.x, p.y) + .02 + Math.sin(m.t * 5) * .012; } else pose(m, k === 'aim' ? 14 : Math.sin(m.t * 7) > 0 ? 14 : 15);
@@ -46,5 +63,5 @@ const Crew = (() => {
       tick() { const r = i => Math.min(1, dn[i] / tot[i]); b.dirt = d0 * (1 - .55 * r(0) - .25 * r(2) - .2 * r(3)); b.foam = r(1) * (1 - r(3)); }, done() { b.dirt = 0; b.foam = 0; b.wax = k === 'b' ? 1 : 0; Life.S.dirt = 0; Mem.hit('wash'); G.say('تلمع لمع', k === 'b' ? 'التشميع يخلي الغبار ما يمسك بسرعة' : 'بالعافية عليك'); } });
   }
   function init(g) { G = g; }
-  return { init, tick, start, wash, get on() { return !!job; }, get job() { return job; }, get men() { return men; }, stop };
+  return { init, tick, start, sparks, wash, get on() { return !!job; }, get job() { return job; }, get men() { return men; }, stop };
 })();
