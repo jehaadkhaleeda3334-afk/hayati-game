@@ -27,7 +27,7 @@ const Mish = (() => {
   function walk(to, dt, sp = 1.5) { const p = man.position, dx = to.x - p.x, dy = to.y - p.y, d = hypot(dx, dy); if (d < .14) { man.geometry = City.man.hi[0]; return 1; } const s = min(d, sp * dt); p.x += dx / d * s; p.y += dy / d * s; p.z = H(p.x, p.y) + .02; const a = Math.atan2(dy, dx) + PI / 2; man.rotation.z += Math.atan2(sin(a - man.rotation.z), cos(a - man.rotation.z)) * min(1, dt * 8); walkN += s * 7; man.geometry = City.man.hi[1 + (walkN | 0) % 10]; return 0; }
   const NAMES = ['أبو عبدالله', 'سلطان', 'بندر', 'أبو خالد', 'مشاري', 'راشد', 'أبو ناصر', 'تركي', 'عبدالرحمن', 'زياد'], CLR = ['#fbf8f0', '#f1ead9', '#d8c7a4', '#beb9ab', '#a3abb5'];
   // نقطة على رصيف بيت بالمدينة
-  function door(T_, far) { const q = me(), L = T_.DW.filter(w => { const x = w.x1 + 1, d = hypot(x - q.x, w.y - q.y); return d > (far || 90) && hypot(x - Life.HOME.x, w.y - Life.HOME.y) > 25 && !T_.near?.length + 1; }), w = pick(L.length ? L : T_.DW), x = w.x1 + .9, y = w.y - w.d * 1; return { x, y, a: w.d > 0 ? 0 : PI, d: w.d }; }
+  function door(T_, far) { const q = me(), L = T_.DW.filter(w => { if (w.biz) return 0; const x = w.x1 + 1, d = hypot(x - q.x, w.y - q.y); return d > (far || 90) && hypot(x - Life.HOME.x, w.y - Life.HOME.y) > 25 && !T_.near?.length + 1; }), w = pick(L.length ? L : T_.DW.filter(w => !w.biz)), x = w.x1 + .9, y = w.y - w.d * 1; return { x, y, a: w.d > 0 ? 0 : PI, d: w.d }; }
 
   // ---- إحساس الراكب والحمولة: تسارع السيارة منعّم على ١٥ جزء من الثانية، فاهتزاز لحظة أو فرق فريم ما ينحسب
   // o.th الحد م/ث² (٧٫٥ = لفة قوية مرة أو فرملة طوارئ)، o.gas حد البنزين لو الترتيب سيئ. يرجع: warn تنبيه قبل النقص، ثم brake/turn/gas/drift/hit ومعه ev.q القوة ٠ إلى ١
