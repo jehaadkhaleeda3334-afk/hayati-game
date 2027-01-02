@@ -80,7 +80,7 @@ const Cabin = (() => {
   // ---- الأجهزة: لوحات مشتركة تنتقل للسيارة اللي تسوقها
   let G, HD = null, car = null, C, K, W, cab, cl, sc, bt, mr, bl = [], rt, rt2, mcam, cc, cx, sx, bx, clT, scT, btT, hub, blink = 0, bOn = 0, fr = 0, steer = 0, nd = [0, 0], held = 0, RI = null, scW = 640, lx, lcT, acOn = 0, oldK = '', inside = 0, horn = null, startT = 0, odo = 0, sigA = 0, trip = 0, alt = 0;
   const S = { off: 0, sig: 0, haz: 0, lt: 0, win: 0, w: 0 };
-  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return [c, c.getContext('2d'), t]; };
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return [c, c.getContext('2d'), t]; };
   const pane = (q, m, o = .002) => { const g = new T.PlaneGeometry(q[3], q[4]).translate(0, 0, o); return new T.Mesh(face(g, q), m); };
   function init(g) {
     G = g; let a; [a, cx, clT] = cv(768, 292); [a, sx, scT] = cv(640, 352); [a, bx, btT] = cv(512, 184); [a, lx, lcT] = cv(256, 220); rt = new T.WebGLRenderTarget(640, 140, { type: T.HalfFloatType }); rt2 = new T.WebGLRenderTarget(364, 200, { type: T.HalfFloatType }); mcam = new T.PerspectiveCamera(13, 4, 2.9, 7000); mcam.up.set(0, 0, 1); fit(G.car());
@@ -175,7 +175,7 @@ const Cabin = (() => {
     if (!G) return; if (G.car() !== car) fit(G.car()); const b = G.body(); if (!K || !cab) { inside = 0; return; } fr++; inside = on && inn ? 1 : 0; if (car.dI) car.dI.value = inside; if (!on) { S.off = 0; startT = 0; S.sig = 0; if (horn) honk(0); }
     if (startT > 0 && (startT -= dt) <= 0) { startT = 0; S.off = 0; oldK = ''; }
     // الدركسون: أكثر من لفة بالوقوف، ولمسات بسيطة بالسرعة
-    steer += (b.steer - steer) * Math.min(1, dt * 14); if (W) W.userData.R.rotation.z = steer * 7.2;
+    steer += ((Dirk.on ? -Dirk.a / 7.2 : b.steer) - steer) * Math.min(1, dt * (Dirk.held ? 40 : 14)); if (W) W.userData.R.rotation.z = steer * 7.2;
     const sp = on ? Math.abs(b.v.dot(new T.Vector3(0, 1, 0).applyQuaternion(b.q))) : 0; odo += sp * dt / 1000; t0 ||= odo; if (fr % 1800 === 0) try { localStorage.setItem('aja-odo', odo.toFixed(2)); } catch { }
     // الإشارات ترجع لحالها بعد اللفة
     if (S.sig && !S.haz) { const k = -S.sig * b.steer; if (k > .12) sigA = 1; else if (sigA && k < .03 && sp > 1.5) { S.sig = 0; sigA = 0; oldK = ''; } } if (S.sig || S.haz) { const was = bOn; blink += dt; bOn = blink % .76 < .4 ? 1 : 0; if (bOn !== was && inside) G.tickS?.(bOn); } else bOn = 0; bl.forEach((m, i) => m.visible = !!bOn && (S.haz || S.sig === (i ? 1 : -1)));
@@ -184,5 +184,5 @@ const Cabin = (() => {
     const q = Snd.SET[G.which()], x = clamp((Math.max(b.rpm, (b.rev || 0) * (G.idle?.() ? .7 : 0)) - .17) / .83, 0, 1), rpm = S.off ? startT ? 260 + Math.random() * 90 : 0 : q.lo + x * (q.red - q.lo), top = (b.C.vmax || C.vmax) * 3.6 > 215 ? 280 : 220; nd[0] += (rpm - nd[0]) * Math.min(1, dt * 11); nd[1] += (sp * 3.6 - nd[1]) * Math.min(1, dt * 16);
     const rev = G.gear()[0] === 'R' && !S.off; if (RI) { RI.nr(nd[0]); RI.ns(nd[1]); RI.tick(dt, S.sig, rev, S.off && !startT); HD?.tick(dt, steer * 7.2); Inside.night.value += ((beamOn() && !S.off ? 1 : S.off ? 0 : .12) - Inside.night.value) * Math.min(1, dt * 4); if (fr % 6 === 0) lcd(); } else if (fr % (lv > 2 ? 4 : 2) === 0) cluster(nd[1], nd[0], q.red, top); if (fr % (lv > 2 ? 30 : 10) === 1 && !rev) screen(); if (!RI) strip(); mirror(lv, rev);
   }
-  return { prep, wheelOf, dash, init, fit, tick, tap, act, menu, esp, honk, start, SPEC, S, get off() { return S.off; }, get K() { return K; }, beam(v) { baseHead = v; return Life.on || !S.lt ? v : S.lt === 1 ? Math.max(v, 330) : 0; }, _: { get HD() { return HD; }, get cab() { return cab; }, get rt() { return rt; } } };
+  return { prep, wheelOf, dash, init, fit, tick, tap, act, menu, esp, honk, start, SPEC, S, get off() { return S.off; }, get K() { return K; }, get wheel() { return W; }, beam(v) { baseHead = v; return Life.on || !S.lt ? v : S.lt === 1 ? Math.max(v, 330) : 0; }, _: { get HD() { return HD; }, get cab() { return cab; }, get rt() { return rt; } } };
 })();

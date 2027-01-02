@@ -13,3 +13,8 @@
 **الرفعة والونش:** باللعبة: سوستة أطول وأربع مسامير. العزم **تقدير**.
 
 المصادر: [كتيب كامري](https://workshop-manuals.com/toyota/camry/l4-2.4l_(2az-fe)/maintenance/wheels_and_tires/wheel_fastener/component_information/specifications/)، [جدول SKF](https://cdn.skfmediahub.skf.com/api/public/094dddb2a353170f/pdf_preview_medium/094dddb2a353170f_pdf_preview_medium.pdf)، [لاندكروزر](https://autoreviewnest.com/toyota-land-cruiser-lug-nut-torque-spec/)، [زيت كامري](https://www.PaulsTravelPictures.com/2018-2022-Toyota-Camry-Engine-Oil-Change-Guide/index.html)، [سعة الزيت والبواجي](https://sd2-studio.github.io/the-mechanic/vehicles/toyota-camry.html)، [البطارية](https://www.ifixit.com/Guide/How+to+Disconnect+a+Car+or+Truck+Battery/66802)، [الكليبر](https://service.tesla.com/docs/ModelY/ServiceManual/2025/en-jp/GUID-EA76E964-9C4D-43B3-8459-6A1FC95509F7.html)، [سمكرة 3M](https://3m.com/3M/en_US/collision-repair-us/applications/metal-shop/small-damage-repair-sop).
+
+## خطوط الشارع
+ما لقينا دليل سعودي منشور، فالمرجع دليل أمريكا MUTCD (الجزء ٣)، والباقي **تقدير** من شكل شوارعنا.
+**المصدر:** الخط العادي ١٠ إلى ١٥ سم، خط الممشى ١٥ إلى ٦٠ سم، وخط الوقوف قبل الممشى بـ١٫٢ م على الأقل. https://mutcd.fhwa.dot.gov/HTM/2003/part3/part3-toc.htm
+**باللعبة (`roadpaint.js`):** الخط ١٥ سم، المتقطع ٣ م وبينه ٦ م، الممشى خطوط ٥٠ سم وبينها ٥٠ سم تقريبًا وطولها ٢٫٨ م، خط الوقوف ٥٠ سم وقبل الممشى بـ١٫٢ م، متصل آخر ١٨ م قبل الإشارة، السهم قريب ٣٫٨ م. الأصفر: نص الشارع بين الاتجاهين وجنب الرصيف الممنوع (**تقدير**). عيون القطط ١٠ سم كل ٦ إلى ٩ م (**تقدير**).

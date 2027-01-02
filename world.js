@@ -9,7 +9,7 @@ const World = (() => {
   function tex(name, ext, wrap) {
     if (cache[name]) return cache[name];
     const t = loader.load(name + '.' + ext);
-    t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
     if (wrap !== 0) t.wrapS = t.wrapT = T.RepeatWrapping;
     return cache[name] = t;
   }

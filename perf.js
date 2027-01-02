@@ -43,10 +43,12 @@ const Perf = (() => {
   function paint() { if (!box) { box = document.createElement('div'); box.id = 'fps'; document.getElementById('hud').append(box); } const f = Math.round(s.fps); box.className = f > 54 ? 'g' : f > 28 ? 'm' : 'b'; box.innerHTML = `<b>${f}</b> فريم` + (showing > 1 ? `<br>معالج ${s.cpu.toFixed(1)} م.ث${ext ? `<br>كرت ${s.gpu.toFixed(1)} م.ث` : ''}<br>أوامر ${s.calls}<br>مثلثات ${(s.tri / 1e6).toFixed(2)} م<br>مخفي ${s.hid}<br>دقة ${Math.round(s.scale * 100)}٪` : ''); }
   function show(v) { showing = v; if (!v && box) { box.remove(); box = null; } }
   // ---- دقة تتغيّر شوي: تنزل إذا الكرت هو اللي يلحّق، وترجع لما يفضى
-  let dyn = 1, lowS = .7, hot = 0, cool = 0, ban = 0;
+  let dyn = 1, lowS = .7, hot = 0, cool = 0, ban = 0, from = 0, dud = 0, stuck = 0;
   function scale(f, now, goal = 60) {
     if (!dyn || !GFX.on) { if (s.scale !== 1) { s.scale = 1; GFX.scale = 1; } return; } const slow = f < goal * .93, cpuB = ext && s.gpu > 0 && s.gpu < 900 / goal; s.want = 1;
-    if (slow && !cpuB) { cool = 0; if (s.scale > lowS) { const k = s.gpu > 0 ? Math.sqrt(Math.min(1, 940 / goal / s.gpu)) : .92; s.scale = Math.max(lowS, Math.round(s.scale * Math.min(.95, Math.max(.84, k)) * 50) / 50); GFX.scale = s.scale; if (now - hot < 9000) ban = now + 25000; hot = now; } return; }
+    // نزّلنا الدقة وما زادت الفريمات؟ الثقل من المعالج مو من الكرت: نرجّع الدقة ونخلي المؤثرات هي اللي تنزل
+    if (from) { const g = f / from; from = 0; if (!ext && slow && g < 1.04 && ++dud > 1) { dud = 0; stuck = now + 60000; s.scale = 1; GFX.scale = 1; return; } if (g >= 1.04) dud = 0; }
+    if (slow && !cpuB) { cool = 0; if (now > stuck && s.scale > lowS) { from = f; const k = s.gpu > 0 ? Math.sqrt(Math.min(1, 940 / goal / s.gpu)) : .92; s.scale = Math.max(lowS, Math.round(s.scale * Math.min(.95, Math.max(.84, k)) * 50) / 50); GFX.scale = s.scale; if (now - hot < 9000) ban = now + 25000; hot = now; } return; }
     if (!slow && s.scale < 1 && now > ban && (!s.gpu || s.gpu < 760 / goal) && ++cool > 3) { cool = 0; hot = now; s.scale = Math.min(1, s.scale + .06); GFX.scale = s.scale; }
   }
   // ---- اللي ورا المباني: إذا كل أطراف الشي مغطيها مبنى واحد ما نرسمه. بس البعيد عن ٤٠ متر، عشان ظل القريب يبقى
@@ -63,5 +65,5 @@ const Perf = (() => {
   }
   // الخط من العين للنقطة يقطع المبنى (مصغّر شوي)، وتحت سطحه
   function ray(p, x, y, z, b) { const ox = p.x - b.x, oy = p.y - b.y, ex = x - p.x, ey = y - p.y, ax = ox * b.c + oy * b.s, ay = -ox * b.s + oy * b.c, dx = ex * b.c + ey * b.s, dy = -ex * b.s + ey * b.c, hx = b.hx - .3, hy = b.hy - .3; let a = 0, e = 1; if (Math.abs(dx) < 1e-6) { if (Math.abs(ax) > hx) return 0; } else { const u = (-hx - ax) / dx, v = (hx - ax) / dx; a = Math.max(a, Math.min(u, v)); e = Math.min(e, Math.max(u, v)); } if (Math.abs(dy) < 1e-6) { if (Math.abs(ay) > hy) return 0; } else { const u = (-hy - ay) / dy, v = (hy - ay) / dy; a = Math.max(a, Math.min(u, v)); e = Math.min(e, Math.max(u, v)); } return a < e && e < 1 && p.z + (z - p.z) * (z > p.z ? e : a) < b.top - .4; }
-  return { bench: 0, s, init, noShadow, card, lights, follow, shadows, beat, start, before, after, show, scale, cover, get ext() { return !!ext; }, get showing() { return showing; }, set dyn(v) { dyn = v; if (!v) { s.scale = 1; GFX.scale = 1; } }, get dyn() { return dyn; }, set low(v) { lowS = v; } };
+  return { bench: 0, s, init, noShadow, card, lights, follow, shadows, beat, start, before, after, show, scale, cover, get ext() { return !!ext; }, get showing() { return showing; }, set dyn(v) { dyn = v; if (!v) { s.scale = 1; GFX.scale = 1; } }, get dyn() { return dyn; }, get stuck() { return performance.now() < stuck; }, get low() { return lowS; }, set low(v) { lowS = v; if (s.scale < v) { s.scale = v; GFX.scale = v; } } };
 })();

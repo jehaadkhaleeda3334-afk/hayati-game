@@ -37,11 +37,19 @@ const GFX = (() => {
         diffuseColor.rgb*=mix(vec3(1.),gd*mix(vec3(1.),g2,${f(o.big ?? .3)}),gm*${f(A)});
         ${o.dirt ? `{float z=gW.z-${f(o.dirt)};float k=dot(g2,vec3(.33));diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.62,.54,.45),vec3(1.),smoothstep(0.,.5+k*.9,z)),gm*step(-.4,z));}` : ''}
         ${o.x || ''}`)
-        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nvec3 gq=texture2D(gQ,gu).rgb;roughnessFactor=mix(roughnessFactor,clamp(gq.b*${f(o.r ?? 1)},.05,1.),gm);${o.xr || ''}`)
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 gx=(gq.rg*2.-1.)*gm*${f(o.n ?? 1)};vec3 wn=inverseTransformDirection(normal,viewMatrix);wn=normalize(wn+gT*gx.${o.rot ? 'y' : 'x'}+gB*gx.${o.rot ? 'x' : 'y'});${o.pane ? `if(gm<.5){vec2 pc=floor((ga.x>ga.y?gW.yz:gW.xz)/vec2(${f(o.pane)},3.5)+vec2(.02,.01));vec2 pr=fract(sin(vec2(dot(pc,vec2(127.1,311.7)),dot(pc,vec2(269.5,183.3))))*43758.5)-.5;wn=normalize(wn+(gT*pr.x+gB*pr.y)*${f(o.tilt || .05)});}` : ''}normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`);
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nvec3 gq=texture2D(gQ,gu).rgb;vec2 gz=fwidth(gu)*12.;float gF=1./(1.+dot(gz,gz));roughnessFactor=mix(roughnessFactor,max(clamp(gq.b*${f(o.r ?? 1)},.05,1.),.8*(1.-gF)),gm);${o.xr || ''}`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 gx=(gq.rg*2.-1.)*gm*gF*${f(o.n ?? 1)};vec3 wn=inverseTransformDirection(normal,viewMatrix);wn=normalize(wn+gT*gx.${o.rot ? 'y' : 'x'}+gB*gx.${o.rot ? 'x' : 'y'});${o.pane ? `if(gm<.5){vec2 pc=floor((ga.x>ga.y?gW.yz:gW.xz)/vec2(${f(o.pane)},3.5)+vec2(.02,.01));vec2 pr=fract(sin(vec2(dot(pc,vec2(127.1,311.7)),dot(pc,vec2(269.5,183.3))))*43758.5)-.5;wn=normalize(wn+(gT*pr.x+gB*pr.y)*${f(o.tilt || .05)});}` : ''}normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`);
       if (o.dirt) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*gL*exp(-max(gW.z-${f(o.dirt)},0.)*.2)*gm;\n#include <opaque_fragment>`);
     }; m.customProgramCacheKey = () => 'g' + n + JSON.stringify(o); return m;
   }
+  // نور أعمدة الشوارع: خريطتين (حايل وبريدة) بمكان العالم، وينضاف على أي خامة بـ lit
+  const blk = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blk.needsUpdate = true; const LU = { lA: { value: blk }, lB: { value: blk }, lRA: { value: new T.Vector4(0, 0, 1, 1) }, lRB: { value: new T.Vector4(0, 0, 1, 1) }, lK: { value: new T.Vector3() }, lZ: { value: new T.Vector2() } };
+  function street(i, t, r, z) { LU[i ? 'lB' : 'lA'].value = t; LU[i ? 'lRB' : 'lRA'].value.set(...r); LU.lZ.value.setComponent(i, z); }
+  function lit(m) { const f = m.onBeforeCompile, k = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (s, r) => { f.call(m, s, r); Object.assign(s.uniforms, LU);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 lP;varying float lN;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 p=vec4(transformed,1.);vec3 n=objectNormal;\n#ifdef USE_INSTANCING\np=instanceMatrix*p;n=mat3(instanceMatrix)*n;\n#endif\nlP=(modelMatrix*p).xyz;lN=normalize(mat3(modelMatrix)*n).z;}');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 lP;varying float lN;uniform sampler2D lA,lB;uniform vec4 lRA,lRB;uniform vec3 lK;uniform vec2 lZ;\nvoid main() {').replace('#include <opaque_fragment>', `if(lK.r>0.){bool b=lP.y<-4200.;vec4 r=b?lRB:lRA;vec2 q=(lP.xy-r.xy)/r.zw;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){float l=b?texture2D(lB,q).r:texture2D(lA,q).r,h=lP.z-(b?lZ.y:lZ.x);outgoingLight+=diffuseColor.rgb*lK*(l*mix(.35,1.,clamp(lN,0.,1.))*smoothstep(9.,4.,h));}}\n#include <opaque_fragment>`); };
+    m.customProgramCacheKey = () => k() + 'lit'; return m; }
+  const night = k => LU.lK.value.set(1, .8, .56).multiplyScalar(k > .05 ? k * 4.5 : 0);
   const std = (o, n, k) => { const m = new T.MeshStandardMaterial({ roughness: .85, metalness: 0, ...o }); return n ? skin(m, n, k) : plain(m, k); };
   function plain(m, k = {}) { if (env) m.envMap = env; m.envMapIntensity = k.e ?? .42; all.push([m, m.envMapIntensity]); return m; }
   // انعكاس غرفة دافية بدل السماء للأشياء اللي داخل المباني
@@ -70,8 +78,8 @@ const GFX = (() => {
       M.blur = sm(`uniform sampler2D t;uniform vec2 px;void main(){vec2 c=texture2D(t,u).xy;float s=0.,w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 q=texture2D(t,u+vec2(i,j)*px).xy;float k=1./(.02+abs(q.y-c.y)/max(c.y*.04,.05));s+=q.x*k;w+=k;}gl_FragColor=vec4(s/w,c.y,0.,1.);}`, { t: null, px: new T.Vector2() });
       M.down = sm(`uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*px;vec3 q=min(texture2D(t,u+o).rgb,vec3(24.));q=max(q,vec3(0.));float l=max(q.r,max(q.g,q.b));if(th>0.)q*=smoothstep(th,th*2.4,l);c+=q;}gl_FragColor=vec4(c*.25,1.);}`, { t: null, px: new T.Vector2(), th: 0 });
       M.up = sm(`uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=texture2D(t,u).rgb*4.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*px;c+=texture2D(t,u+o).rgb*2.;c+=texture2D(t,u+(i==0?vec2(px.x,0.):i==1?vec2(-px.x,0.):i==2?vec2(0.,px.y):vec2(0.,-px.y))*1.5).rgb;}gl_FragColor=vec4(c/16.*.9+texture2D(b,u).rgb,1.);}`, { t: null, b: null, px: new T.Vector2() });
-      M.out = sm(`uniform sampler2D t,b,a;uniform float ka,kb,nt,wm,tm,as;
-        void main(){vec3 c=max(texture2D(t,u).rgb,vec3(0.));c=min(c,vec3(60.));float l0=dot(c,vec3(.3,.6,.1));
+      M.out = sm(`uniform sampler2D t,b,a;uniform float ka,kb,nt,wm,sp,as;uniform vec2 px;vec3 k(vec2 q){vec3 c=clamp(texture2D(t,q).rgb,0.,60.);return c/(1.+max(c.r,max(c.g,c.b)));}
+        void main(){vec3 c=k(u),n=k(u+vec2(0.,px.y)),s0=k(u-vec2(0.,px.y)),e=k(u+vec2(px.x,0.)),w=k(u-vec2(px.x,0.));c=clamp(c+(c*4.-n-s0-e-w)*sp,min(c,min(min(n,s0),min(e,w))),max(c,max(max(n,s0),max(e,w))));c/=max(1.-max(c.r,max(c.g,c.b)),.016);float l0=dot(c,vec3(.3,.6,.1));
           if(ka>0.){float o=texture2D(a,u).x;c*=mix(vec3(1.),mix(vec3(.12,.1,.1),vec3(1.),o),ka*(1.-smoothstep(1.2,4.,l0)*.7));}
           c+=texture2D(b,u).rgb*kb;gl_FragColor=vec4(c,1.);
           #include <tonemapping_fragment>
@@ -79,14 +87,14 @@ const GFX = (() => {
           g*=mix(vec3(.99,.995,1.01),vec3(1.015,1.,.975),smoothstep(.02,.5,l));g=mix(g,g*vec3(1.05,.98,.92),wm*.6);
           vec2 v=u-.5;v.x*=mix(1.,as,.35);g*=1.-smoothstep(.32,.95,length(v))*.24;gl_FragColor=vec4(g,1.);
           #include <colorspace_fragment>
-          vec3 s=gl_FragColor.rgb;s=mix(s,s*s*(3.-2.*s),.05);s+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.9898,78.233)))*43758.5453)-.5)*.008;gl_FragColor=vec4(s,1.);}`, { t: null, b: null, a: null, ka: .9, kb: .16, nt: 0, wm: 0, tm: 0, as: 1 });
+          vec3 s=gl_FragColor.rgb;s=mix(s,s*s*(3.-2.*s),.05);s+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.004;gl_FragColor=vec4(s,1.);}`, { t: null, b: null, a: null, ka: .9, kb: .16, nt: 0, wm: 0, sp: .12, px: new T.Vector2(), as: 1 });
       on = 1;
     } catch (e) { console.warn(e); on = 0; }
   }
   function free() { for (const t of [main, ao, ao2, ...B]) t?.dispose(); main = ao = ao2 = null; B = []; }
   // الدقة الداخلية لحالها: المشهد بس يتغيّر، والنص والأزرار حادة
-  let sc = 1, sd = 1; function size() {
-    if (!on) return; const v = R.getDrawingBufferSize(new T.Vector2()); if (v.x === W && v.y === H && main) { if (sc !== sd) { sd = sc; const w = Math.round(W * sd), h = Math.round(H * sd); main.setSize(w, h); ao.setSize(w >> 1, h >> 1); ao2.setSize(w >> 1, h >> 1); } return; } sd = sc; free(); W = v.x; H = v.y; const o = { type: T.HalfFloatType, depthBuffer: false }, h = [W >> 1, H >> 1];
+  let sc = 1, sb = 1, sd = 1; function size() {
+    if (!on) return; const v = R.getDrawingBufferSize(new T.Vector2()); if (v.x === W && v.y === H && main) { if (sc * sb !== sd) { sd = sc * sb; const w = Math.round(W * sd), h = Math.round(H * sd); main.setSize(w, h); ao.setSize(w >> 1, h >> 1); ao2.setSize(w >> 1, h >> 1); } return; } sd = sc * sb; free(); W = v.x; H = v.y; const o = { type: T.HalfFloatType, depthBuffer: false }, h = [W >> 1, H >> 1];
     const mw = Math.round(W * sd), mh = Math.round(H * sd); main = new T.WebGLRenderTarget(mw, mh, { type: T.HalfFloatType, samples: 4 }); main.depthTexture = new T.DepthTexture(mw, mh, T.UnsignedIntType); const h0 = [mw >> 1, mh >> 1]; ao = new T.WebGLRenderTarget(...h0, { ...o, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); ao2 = new T.WebGLRenderTarget(...h0, o);
     let [w, k] = h; for (let i = 0; i < 6 && k > 6 && w > 6; i++) { B.push(new T.WebGLRenderTarget(w, k, o)); w >>= 1; k >>= 1; }
   }
@@ -96,10 +104,10 @@ const GFX = (() => {
     let src = main; for (let i = 0; i < B.length; i++) { const u = m.down.uniforms; u.t.value = src.texture; u.px.value.set(.5 / src.width, .5 / src.height); u.th.value = i ? 0 : 1.15; pass(m.down, B[i]); src = B[i]; }
     // نجمع التوهج من الصغير للكبير
     let gl = B[B.length - 1]; for (let i = B.length - 1; i > 0; i--) { const u = m.up.uniforms, d = up(i - 1); u.t.value = gl.texture; u.b.value = B[i - 1].texture; u.px.value.set(1 / gl.width, 1 / gl.height); pass(m.up, d); gl = d; }
-    const u = m.out.uniforms; u.t.value = main.texture; u.b.value = gl.texture; u.a.value = ao2.texture; u.ka.value = q > 0 ? .8 : 0; u.tm.value = performance.now() % 997; u.as.value = W / H; pass(m.out, null); if (!tested) test(s, c);
+    const u = m.out.uniforms; u.t.value = main.texture; u.b.value = gl.texture; u.a.value = ao2.texture; u.ka.value = q > 0 ? .8 : 0; u.px.value.set(1 / main.width, 1 / main.height); u.as.value = W / H; pass(m.out, null); if (!tested) test(s, c);
   }
   const X = []; function up(i) { const b = B[i]; if (!X[i] || X[i].width !== b.width || X[i].height !== b.height) { X[i]?.dispose(); X[i] = new T.WebGLRenderTarget(b.width, b.height, { type: T.HalfFloatType, depthBuffer: false }); } return X[i]; }
   // إذا الجوال ما قدر عليها (طلعت سودا) نرجع للرسم العادي
-  function test(s, c) { tested = 1; const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(4); let k = 0; for (const [x, y] of [[.5, .9], [.2, .75], [.8, .75], [.5, .5], [.3, .3], [.7, .3], [.5, .15]]) { g.readPixels(w * x | 0, h * y | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); k = Math.max(k, p[0] + p[1] + p[2]); } GFX.ok = k; if (k < 14) { on = 0; free(); R.setRenderTarget(null); R.render(s, c); } }
-  return { ground: k => ground(k), set scale(v) { sc = v; }, get scale() { return sc; }, indoor, lamp, sky, skin, std, plain, day, relief, load, setup, render, get env() { return env; }, get on() { return on; }, set on(v) { if (!v) { on = 0; free(); } else if (M.out) on = 1; W = 0; }, get tex() { return Object.values(C); }, retest() { tested = 0; }, set q(v) { q = v; }, get q() { return q; }, mood(n, w) { if (M.out) { M.out.uniforms.nt.value = n; M.out.uniforms.wm.value = w; } }, ok: -1 };
+  function test(s, c) { tested = 1; const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(4); let k = 0; for (const [x, y] of [[.5, .9], [.2, .75], [.8, .75], [.5, .5], [.3, .3], [.7, .3], [.5, .15]]) { g.readPixels(w * x | 0, h * y | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); k = Math.max(k, p[0] + p[1] + p[2]); } GFX.ok = k; if (k < 14) { on = 0; free(); dispatchEvent(new Event('resize')); R.setRenderTarget(null); R.render(s, c); } }
+  return { street, lit, night, ground: k => ground(k), set scale(v) { sc = v; }, get scale() { return sc; }, set base(v) { sb = v; }, get px() { return main ? [main.width, main.height] : null; }, get base() { return sb; }, indoor, lamp, sky, skin, std, plain, day, relief, load, setup, render, get env() { return env; }, get on() { return on; }, set on(v) { if (!v) { on = 0; free(); } else if (M.out) on = 1; W = 0; }, get tex() { return Object.values(C); }, retest() { tested = 0; }, set q(v) { q = v; }, get q() { return q; }, mood(n, w) { if (M.out) { M.out.uniforms.nt.value = n; M.out.uniforms.wm.value = w; } }, ok: -1 };
 })();

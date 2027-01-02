@@ -29,6 +29,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 .pad button{pointer-events:auto;width:78px;height:78px;border-radius:20px;background:#2a18128c;display:grid;place-items:center;font-size:15px}
 .pad button.on{background:var(--hot)}
 .pad .gas{height:118px;background:#8e4a35c4}.pad .hb{position:absolute;right:0;bottom:130px;width:78px;height:54px;border-radius:16px}
+.pad .dk{display:none;width:var(--dk,168px);height:var(--dk,168px);border-radius:50%;background:none;opacity:var(--do,.75);touch-action:none}.pad .dk.on{background:none}.pad .dk svg{width:100%;height:100%;fill:none;will-change:transform}.dk .rim{stroke:#15100de0;stroke-width:13}.dk .gr{stroke:#ffffff38;stroke-width:1.500}.dk .sp{fill:#1c1512c4}.dk .hb0{fill:#ffffff24}.dk .tp{fill:#ff6a1f}
+.d1 .pad .dk,.d2 .pad .dk{display:block}.d1 .pad #L,.d1 .pad #R,.d3 .pad #L,.d3 .pad #R{display:none}.d2 .pad.l{align-items:flex-end}.d2 .pad.l{gap:8px}.d2 .pad #L,.d2 .pad #R{width:54px;height:54px;border-radius:16px}
+.dR .pad.l{left:auto;right:max(14px,env(safe-area-inset-right))}.dR .pad .dk{order:3}.dR .pad.r{right:auto;left:max(14px,env(safe-area-inset-left));flex-direction:row-reverse}.dR .pad .hb{right:auto;left:0}
 .pad svg{width:34px;height:34px;fill:#fff}
 .map{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:max(12px,env(safe-area-inset-left));width:96px;height:96px;border-radius:50%;overflow:hidden;border:2px solid #2a1812b8;background:#c9a27e}.map img{position:absolute;left:0;top:0;width:520px;height:520px;max-width:none;will-change:transform}.map svg{position:absolute;left:37px;top:35px;width:22px;height:26px;fill:var(--hot);stroke:#fff;stroke-width:2}.map em{position:absolute;left:41px;top:41px;width:14px;height:14px;border-radius:50%;background:#1fbf6b;border:2px solid #fff}.map em[hidden]{display:none}
 .menu input{flex:1;min-width:0;height:52px;border:0;border-radius:14px;padding:0 16px;font:700 16px "IBM Plex Sans Arabic",sans-serif;background:#fff3e2;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:auto}
@@ -139,7 +142,7 @@ body.mini #hud>:not(#say):not(#notes){display:none!important}body.mini #say{top:
   </div>
   <div class="lifebar"><b id="clock"></b><b id="cash"></b></div><div class="todo" id="todo"></div><div class="nav" id="nav" hidden><b id="navi"></b><div><b id="navd"></b><span id="navt"></span></div></div><div class="needs" aria-label="حالتك"><span title="أكل">🍗<i><u id="n_food"></u></i></span><span title="موية">💧<i><u id="n_water"></u></i></span><span title="طاقة">⚡<i><u id="n_rest"></u></i></span><span title="نظافة">🧼<i><u id="n_clean"></u></i></span><span title="حمام">🚻<i><u id="n_wc"></u></i></span><span title="صحة">❤️<i><u id="n_hp"></u></i></span></div>
   <i id="dot" hidden></i><div id="bog" hidden><span>غرّزت</span><i><u></u></i></div><div id="notes" aria-live="polite"></div><div class="say" id="say" aria-live="polite"></div>
-  <div class="pad l"><button id="L" aria-label="يسار"><svg viewBox="0 0 24 24"><path d="M16 3v18L5 12z"/></svg></button><button id="R" aria-label="يمين"><svg viewBox="0 0 24 24"><path d="M8 3v18l11-9z"/></svg></button></div>
+  <div class="pad l"><button id="W" class="dk" aria-label="الدركسون"><svg viewBox="-50 -50 100 100"><circle r="43" class="rim"/><circle r="43" class="gr"/><path class="sp" d="M-39 -5C-24 -9-14 -12 0 -12S24 -9 39 -5L37 7C26 5 17 7 12 15L7 39H-7L-12 15C-17 7-26 5-37 7Z"/><circle r="9" class="hb0"/><path class="tp" d="M-5 -46.500h10v7h-10z"/></svg></button><button id="L" aria-label="يسار"><svg viewBox="0 0 24 24"><path d="M16 3v18L5 12z"/></svg></button><button id="R" aria-label="يمين"><svg viewBox="0 0 24 24"><path d="M8 3v18l11-9z"/></svg></button></div>
   <div class="pad r"><button id="gU" class="gs" aria-label="ارفع الغيار">＋</button><button id="gD" class="gs" aria-label="نزّل الغيار">−</button><button id="H" class="hb">جلنط</button><button id="B">فرامل</button><button id="G" class="gas">بنزين</button></div>
   <div class="gear" id="gear"><div class="g"><span class="k"></span><u>P</u><u>R</u><u>N</u><u>D</u><u>M</u></div><b id="gn">D1</b><em><i id="gr"></i></em><small>Z فوق، X تحت</small></div><div class="joy" id="joy" aria-label="امش"><i id="knob"></i></div><button class="use" id="use" hidden></button>
   <p class="keys d"><kbd>W A S D</kbd> أو الأسهم سواقة، <kbd>Space</kbd> جلنط، <kbd>Z</kbd> <kbd>X</kbd> القير، <kbd>M</kbd> الخريطة، اضغط الشاشة ولف بالماوس والعجلة تقرّب، <kbd>Y</kbd> يرجّع الكاميرا، <kbd>K</kbd> بوري، <kbd>,</kbd> <kbd>.</kbd> إشارات، <kbd>O</kbd> أنوار، <kbd>Esc</kbd> الإعدادات</p>
@@ -148,55 +151,56 @@ body.mini #hud>:not(#say):not(#notes){display:none!important}body.mini #say{top:
   <div class="sheet" id="sheet"></div>
   <div class="places" id="places"><button data-p="city">المدينة</button><button data-p="road">الطريق السريع</button><button data-p="arena">ساحة الحوادث</button><button data-p="town2">بريدة</button><button data-p="empty">الربع الخالي</button><button data-p="souq">حراج السيارات</button><button data-p="climb">طلعة الجبل</button><button data-p="summit">المطل فوق أجا</button><button data-p="dunes">الطعوس</button><button data-p="trail1">مضمار البر</button><button data-p="trail2">مضمار الحجر</button><button data-p="jump">قفزة الشعيب</button><button data-p="jump2">القفزة الثانية</button><button data-p="jump3">قفزة الطعوس الكبيرة</button><button data-p="arena">ساحة الصدم</button><button data-p="village">القرية</button><button data-p="village2">القرية الغربية</button><button data-p="ring">الدائري</button><button data-p="">إغلاق</button></div>
 </div>
-<script>window.VER = { n: 24, t: '2027-01-02T03:12Z' }</script>
+<script>window.VER = { n: 25, t: '2027-01-02T13:32Z' }</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="nafud.js?v=24"></script>
-<script src="trail.js?v=24"></script>
-<script src="bays.js?v=24"></script><script src="city.js?v=24"></script>
-<script src="decor.js?v=24"></script>
-<script src="places.js?v=24"></script>
-<script src="life.js?v=24"></script>
-<script src="street.js?v=24"></script>
-<script src="law.js?v=24"></script>
-<script src="net.js?v=24"></script>
-<script src="souq.js?v=24"></script>
-<script src="pals.js?v=24"></script>
-<script src="hijra.js?v=24"></script>
-<script src="jobs.js?v=24"></script>
-<script src="fazaa.js?v=24"></script>
-<script src="brain.js?v=24"></script>
-<script src="chat.js?v=24"></script>
-<script src="khoy.js?v=24"></script>
-<script src="karaj.js?v=24"></script><script src="khawi.js?v=24"></script>
-<script src="layout.js?v=24"></script>
-<script src="edit.js?v=24"></script>
-<script src="case.js?v=24"></script>
-<script src="najm.js?v=24"></script>
-<script src="npc.js?v=24"></script>
-<script src="zil.js?v=24"></script>
-<script src="minigame.js?v=24"></script>
-<script src="warsha.js?v=24"></script>
-<script src="crew.js?v=24"></script>
-<script src="camp.js?v=24"></script>
-<script src="doctor.js?v=24"></script>
-<script src="gfx.js?v=24"></script>
-<script src="perf.js?v=24"></script><script src="settings.js?v=24"></script>
-<script src="world.js?v=24"></script>
-<script src="inside.js?v=24"></script>
-<script src="dhands.js?v=24"></script><script src="cabin.js?v=24"></script>
-<script src="turn.js?v=24"></script>
-<script src="car.js?v=24"></script><script src="drive.js?v=24"></script>
-<script src="tyre.js?v=24"></script>
-<script src="wheels.js?v=24"></script>
-<script src="kit.js?v=24"></script><script src="garage.js?v=24"></script>
-<script src="sound.js?v=24"></script>
-<script src="device.js?v=24"></script>
-<script src="arena.js?v=24"></script>
-<script src="p2p.js?v=24"></script>
-<script src="party.js?v=24"></script>
-<script src="game.js?v=24"></script>
-<script src="update.js?v=24"></script>
+<script src="nafud.js?v=25"></script>
+<script src="trail.js?v=25"></script>
+<script src="bays.js?v=25"></script><script src="roadpaint.js?v=25"></script>
+<script src="city.js?v=25"></script>
+<script src="decor.js?v=25"></script>
+<script src="places.js?v=25"></script>
+<script src="life.js?v=25"></script>
+<script src="street.js?v=25"></script>
+<script src="law.js?v=25"></script>
+<script src="net.js?v=25"></script>
+<script src="souq.js?v=25"></script>
+<script src="pals.js?v=25"></script>
+<script src="hijra.js?v=25"></script>
+<script src="jobs.js?v=25"></script>
+<script src="fazaa.js?v=25"></script>
+<script src="brain.js?v=25"></script>
+<script src="chat.js?v=25"></script>
+<script src="khoy.js?v=25"></script>
+<script src="karaj.js?v=25"></script><script src="khawi.js?v=25"></script>
+<script src="layout.js?v=25"></script>
+<script src="edit.js?v=25"></script>
+<script src="case.js?v=25"></script>
+<script src="najm.js?v=25"></script>
+<script src="npc.js?v=25"></script>
+<script src="zil.js?v=25"></script>
+<script src="minigame.js?v=25"></script>
+<script src="warsha.js?v=25"></script>
+<script src="crew.js?v=25"></script>
+<script src="camp.js?v=25"></script>
+<script src="doctor.js?v=25"></script>
+<script src="gfx.js?v=25"></script>
+<script src="perf.js?v=25"></script><script src="settings.js?v=25"></script>
+<script src="world.js?v=25"></script>
+<script src="inside.js?v=25"></script>
+<script src="dhands.js?v=25"></script><script src="cabin.js?v=25"></script>
+<script src="turn.js?v=25"></script>
+<script src="car.js?v=25"></script><script src="drive.js?v=25"></script><script src="dirk.js?v=25"></script>
+<script src="tyre.js?v=25"></script>
+<script src="wheels.js?v=25"></script>
+<script src="kit.js?v=25"></script><script src="garage.js?v=25"></script>
+<script src="sound.js?v=25"></script>
+<script src="device.js?v=25"></script>
+<script src="arena.js?v=25"></script>
+<script src="p2p.js?v=25"></script>
+<script src="party.js?v=25"></script>
+<script src="game.js?v=25"></script>
+<script src="update.js?v=25"></script>
 <div class="bigmap" id="bigmap"><canvas id="bmc"></canvas><div class="bt"><button id="bmp" aria-label="كبّر">+</button><button id="bmm" aria-label="صغّر">−</button></div><button id="bmx">سكّر الخريطة</button><p>اضغط على أي مكان وتوجّهك له</p></div>
 <div class="fade" id="fade" aria-live="polite"></div>
 </body>

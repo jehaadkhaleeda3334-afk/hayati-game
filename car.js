@@ -32,7 +32,7 @@ const unGeo = p => { const un = b => b.slice().buffer, q = new Uint16Array(un(p.
 const LITE = new Set(['lc300', 'lexus', 'camry', 'hilux', 'almera']); // الجوال ياخذ نسخة أخف من البودي
 async function loadModel(name) {
   const J = await loadBin(LITE.has(name) && !Dev.pc ? name + '_m' : name), tl = new THREE.TextureLoader();
-  const tx = (f, srgb) => !f ? Promise.resolve(null) : new Promise((ok, no) => tl.load(f, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, 0, no));
+  const tx = (f, srgb) => !f ? Promise.resolve(null) : new Promise((ok, no) => tl.load(f, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, 0, no));
   const mats = {}; await Promise.all(Object.entries(J.mats).map(async ([k, m]) => { const [t, o, e] = await Promise.all([tx(m.t, 1), tx(m.o), tx(m.e, 1)]); mats[k] = { ...m, t, o, e }; }));
   const geo = unGeo;
   const body = J.body.map(geo); if (!CARS.find(c => c.model === name)?.gap) for (const p of body) if (/paint/i.test(p.m)) lips(p.g); // الباقي فواصلها محفورة بالموديل نفسه
