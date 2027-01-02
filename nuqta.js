@@ -44,7 +44,7 @@ const Nuqta = (() => {
   const M4 = new T.Matrix4(), QQ = new T.Quaternion(), EE = new T.Euler(), V1 = new T.Vector3(1, 1, 1), VP = new T.Vector3(); function cones(C, dt, f) { const b = G.body(); let ch = f; C.cq.forEach((q, i) => { if (!q.h && !Life.on && hypot(b.p.x - q.x, b.p.y - q.y) < 2.6) { const v = b.v.length(), F = new T.Vector3(0, 1, 0).applyQuaternion(b.q), dx = q.x - b.p.x, dy = q.y - b.p.y, l = dx * F.x + dy * F.y, s = dx * F.y - dy * F.x; if (abs(l) < 2.6 && abs(s) < 1.05 && v > .5) { q.h = 1; q.vx = F.x * v * .9 + F.y * s * 3; q.vy = F.y * v * .9 - F.x * s * 3; G.crunch?.(2); } } const v = hypot(q.vx, q.vy); if (v > .05) { q.x += q.vx * dt; q.y += q.vy * dt; const k = Math.exp(-dt * 2.2); q.vx *= k; q.vy *= k; q.r = min(1.45, q.r + dt * 7); q.a += v * dt; q.z = H(q.x, q.y); ch = 1; } if (ch) C.cn.setMatrixAt(i, M4.compose(VP.set(q.x, q.y, q.z + .12 * sin(q.r)), QQ.setFromEuler(EE.set(q.r, 0, q.a)), V1)); }); if (ch) C.cn.instanceMatrix.needsUpdate = true; }
 
   // ---- وش يشوف العسكري
-  const cargo = () => Mish.cargo?.() || null, bag = () => S().zl?.st === 3 && Cfg.V.story && S().zl.bag;
+  const cargo = () => Mish.cargo?.() || null, bag = () => Cfg.V.story && (S().zl?.st === 3 || Fasl.carry()) && S().zl.bag;
   function look(c) { const b = G.body(), s = S(), L = []; let q = 4 + (s.zl?.sus || 0) * .6; const add = (n, x) => { q += n; L.push(x); }; if (c.top > 75) add(20, 'fast'); else if (c.top > 62) add(8, 'quick'); if (!Law.belt && !c.belt) add(12, 'belt'); if (b.dmg > .3) add(13, 'dmg'); if (b.dirt > .75) add(5, 'dirt'); if ((s.vio || []).length > 4) add(8, 'vio'); if (bag()) add(24, 'bag'); return { q, L }; }
   const town = s => s > 0 ? ['حايل', 'بريدة'] : ['بريدة', 'حايل'];
   function quest() {
