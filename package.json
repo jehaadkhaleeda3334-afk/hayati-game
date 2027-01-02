@@ -1,0 +1,25 @@
+{
+  "name": "hayati-game",
+  "private": true,
+  "description": "حياتي: مدينة وبر. الأدوات هنا للتطوير بس، اللعبة نفسها تشتغل بدونها",
+  "scripts": {
+    "check": "node tools/check.js",
+    "check:fast": "node tools/check.js --fast"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
+    "@fontsource/lalezar": "^6.0.2",
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "eslint": "^10.17.0",
+    "espree": "^11.2.0",
+    "fflate": "^0.8.4",
+    "globals": "^17.15.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "knip": "^6.59.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "spectorjs": "^0.9.33",
+    "three": "^0.160.0"
+  }
+}
