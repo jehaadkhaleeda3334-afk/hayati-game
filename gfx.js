@@ -2,6 +2,16 @@
 { const L = THREE.ImageLoader.prototype, f = L.load; L.load = function (u, ok, pg, no) { let t = 0; const go = () => f.call(this, t && !/^(data|blob):/.test(u) ? u + (u.includes('?') ? '&' : '?') + 'r=' + t : u, ok, pg, e => { if (t++ < 6) setTimeout(go, 500 * 2 ** t); else { no?.(e); if (window.Doctor) Doctor.add('صورة ما وصلت', u); } }); return go(); }; }
 // الصورة: سماء مصوّرة للانعكاس، خامات مصوّرة على المباني، ظلال الزوايا، التوهج، والألوان.
 const GFX = (() => {
+  // النقاط البيضا: ١) الخشونة تزيد مكان ما يتغيّر النورمال أسرع من البكسل، ٢) سقف ناعم للمعة قبل دمج الحواف (٤٫٥ إلى ٦٫٥)، ٣) النورمال ينقرا من داخل المثلث (centroid) فما يطلع رقم غلط على الحافة
+  { const C = THREE.ShaderChunk, r = (k, a, b) => { if (!C[k].includes(a)) return console.warn('GFX', 'shader ' + k); C[k] = C[k].replace(a, b); };
+    C.lights_physical_fragment += `\n{vec3 sx=dFdx(nonPerturbedNormal),sy=dFdy(nonPerturbedNormal);float kv=min(.5*(dot(sx,sx)+dot(sy,sy)),.3),a=material.roughness*material.roughness;material.roughness=sqrt(sqrt(min(1.,a*a+kv)));
+#ifdef USE_CLEARCOAT
+a=material.clearcoatRoughness*material.clearcoatRoughness;material.clearcoatRoughness=sqrt(sqrt(min(1.,a*a+kv)));
+#endif
+}`;
+    C.opaque_fragment = `#ifdef STANDARD\n{vec3 sx=dFdx(nonPerturbedNormal),sy=dFdy(nonPerturbedNormal);float cq=mix(4.5,1.6,smoothstep(.02,.5,dot(sx,sx)+dot(sy,sy))),q=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));if(q>cq&&dot(totalEmissiveRadiance,vec3(1.))<.5)outgoingLight*=(cq+cq*.45*(1.-exp((cq-q)*.25)))/q;else if(q>6.5)outgoingLight*=6.5/q;else if(!(q>=0.))outgoingLight=vec3(0.);}\n#endif\n` + C.opaque_fragment;
+    r('normal_pars_vertex', 'varying vec3 vNormal;', 'centroid varying vec3 vNormal;'); r('normal_pars_fragment', 'varying vec3 vNormal;', 'centroid varying vec3 vNormal;');
+    for (const k of ['standard', 'physical']) for (const t of ['vertexShader', 'fragmentShader']) THREE.ShaderLib[k][t] = THREE.ShaderLib[k][t].replace('varying vec3 vViewPosition;', 'centroid varying vec3 vViewPosition;'); }
   const lamp = { value: new THREE.Vector3() }, T = THREE, AV = {"m_asph": [0.0472, 0.0492, 0.0495, 0.66], "m_pave": [0.1532, 0.1316, 0.1066, 0.938], "m_plas": [0.3875, 0.3486, 0.3343, 0.919], "m_stuc": [0.3276, 0.2521, 0.1793, 0.622], "m_conc": [0.0671, 0.051, 0.0368, 0.771], "m_tile": [0.414, 0.3223, 0.2394, 0.696], "m_whit": [0.5816, 0.5458, 0.4636, 0.243], "m_gran": [0.0687, 0.0696, 0.0702, 0.544], "m_terz": [0.2561, 0.1566, 0.0975, 0.283], "m_wood": [0.3271, 0.2155, 0.1228, 0.377], "m_waln": [0.3884, 0.2392, 0.1521, 0.592], "m_gras": [0.1169, 0.0866, 0.0332, 0.937]}, tl = new T.TextureLoader(), C = {}, all = []; let R, env, on = 0, q = 2, W = 0, H = 0;
   // لين توصل الصورة نحط لون محايد مكانها، مو أسود
   const flat = c => { const k = document.createElement('canvas'); k.width = k.height = 4; const x = k.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 4, 4); return k; }, s8 = v => Math.round(255 * (v < .0031 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
@@ -76,10 +86,13 @@ const GFX = (() => {
           for(int i=0;i<10;i++){float f=(float(i)+.5)/10.,t=r0+f*15.1;vec2 q=u+vec2(cos(t),sin(t))*sc*f;vec3 v=P(q)-p;float l=length(v)+1e-4;o+=max(0.,dot(v/l,n)-.09-.0016*z)*smoothstep(rad*1.3,rad*.3,l);}
           gl_FragColor=vec4(clamp(1.-o*.26,0.,1.),z,0.,1.);}`, { d: null, px: new T.Vector2(), pr: new T.Vector2(), nf: new T.Vector4() });
       M.blur = sm(`uniform sampler2D t;uniform vec2 px;void main(){vec2 c=texture2D(t,u).xy;float s=0.,w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 q=texture2D(t,u+vec2(i,j)*px).xy;float k=1./(.02+abs(q.y-c.y)/max(c.y*.04,.05));s+=q.x*k;w+=k;}gl_FragColor=vec4(s/w,c.y,0.,1.);}`, { t: null, px: new T.Vector2() });
-      M.down = sm(`uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*px;vec3 q=min(texture2D(t,u+o).rgb,vec3(24.));q=max(q,vec3(0.));float l=max(q.r,max(q.g,q.b));if(th>0.)q*=smoothstep(th,th*2.4,l);c+=q;}gl_FragColor=vec4(c*.25,1.);}`, { t: null, px: new T.Vector2(), th: 0 });
+      M.down = sm(`uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);float w=0.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*px;vec3 q=min(texture2D(t,u+o).rgb,vec3(8.));q=max(q,vec3(0.));float l=max(q.r,max(q.g,q.b)),k=1.;if(th>0.){k=1./(1.+l);q*=smoothstep(th,th*2.4,l);}c+=q*k;w+=k;}gl_FragColor=vec4(c/w,1.);}`, { t: null, px: new T.Vector2(), th: 0 });
       M.up = sm(`uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=texture2D(t,u).rgb*4.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*px;c+=texture2D(t,u+o).rgb*2.;c+=texture2D(t,u+(i==0?vec2(px.x,0.):i==1?vec2(-px.x,0.):i==2?vec2(0.,px.y):vec2(0.,-px.y))*1.5).rgb;}gl_FragColor=vec4(c/16.*.9+texture2D(b,u).rgb,1.);}`, { t: null, b: null, px: new T.Vector2() });
-      M.out = sm(`uniform sampler2D t,b,a;uniform float ka,kb,nt,wm,sp,as;uniform vec2 px;vec3 k(vec2 q){vec3 c=clamp(texture2D(t,q).rgb,0.,60.);return c/(1.+max(c.r,max(c.g,c.b)));}
-        void main(){vec3 c=k(u),n=k(u+vec2(0.,px.y)),s0=k(u-vec2(0.,px.y)),e=k(u+vec2(px.x,0.)),w=k(u-vec2(px.x,0.));c=clamp(c+(c*4.-n-s0-e-w)*sp,min(c,min(min(n,s0),min(e,w))),max(c,max(max(n,s0),max(e,w))));c/=max(1.-max(c.r,max(c.g,c.b)),.016);float l0=dot(c,vec3(.3,.6,.1));
+      M.out = sm(`uniform sampler2D t,b,a;uniform float ka,kb,nt,wm,sp,as;uniform vec2 px;vec3 k(vec2 q){vec3 c=clamp(texture2D(t,q).rgb,0.,12.);return c/(1.+max(c.r,max(c.g,c.b)));}
+        void main(){vec3 c=k(u),n=k(u+vec2(0.,px.y)),s0=k(u-vec2(0.,px.y)),e=k(u+vec2(px.x,0.)),w=k(u-vec2(px.x,0.));const vec3 LU=vec3(.3,.59,.11);float lm=dot(c,LU),ln=dot(n,LU),ls=dot(s0,LU),le=dot(e,LU),lw=dot(w,LU),m4=max(max(ln,ls),max(le,lw)),mx=max(lm,m4),mn=min(lm,min(min(ln,ls),min(le,lw)));
+          if(mx-mn>max(.045,mx*.13)){float a=dot(k(u+vec2(-px.x,px.y)),LU),b1=dot(k(u+px),LU),d=dot(k(u-px),LU),f=dot(k(u+vec2(px.x,-px.y)),LU);vec2 r=vec2(a+b1-d-f,a+d-b1-f);r=clamp(r/(min(abs(r.x),abs(r.y))+max((a+b1+d+f)*.03125,.0078)),-6.,6.)*px;
+            vec3 A=.5*(k(u-r/6.)+k(u+r/6.)),Z=A*.5+.25*(k(u-r*.5)+k(u+r*.5));float lz=dot(Z,LU);mn=min(mn,min(min(a,b1),min(d,f)));mx=max(mx,max(max(a,b1),max(d,f)));c=lz<mn||lz>mx?A:Z;lm=dot(c,LU);float t=max(m4,max(max(a,b1),max(d,f)))+.07;if(lm>t)c*=t/lm;}
+          else c=clamp(c+(c*4.-n-s0-e-w)*sp,min(c,min(min(n,s0),min(e,w))),max(c,max(max(n,s0),max(e,w))));c/=max(1.-max(c.r,max(c.g,c.b)),.016);float l0=dot(c,vec3(.3,.6,.1));
           if(ka>0.){float o=texture2D(a,u).x;c*=mix(vec3(1.),mix(vec3(.12,.1,.1),vec3(1.),o),ka*(1.-smoothstep(1.2,4.,l0)*.7));}
           c+=texture2D(b,u).rgb*kb;gl_FragColor=vec4(c,1.);
           #include <tonemapping_fragment>

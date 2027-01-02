@@ -35,5 +35,13 @@ const DHands = (() => {
         const e = E.clone(), d2 = new T.Vector3().subVectors(e, W).normalize(), cu = W.clone().addScaledVector(d2, .022); tube(h.sl, h.S, e, cu); Q.copy(h.f.quaternion).multiply(h.h.quaternion).invert(); d2.applyQuaternion(Q); Q.setFromUnitVectors(h.fo, d2); h.m.userData.u.uB.value.setFromMatrix4(M.makeRotationFromQuaternion(Q)); });
     } };
   }
-  return { load, build, kit: { skin, sleeve, tube }, get ready() { return !!D; } };
+  // ذراع لحالها تمسك أي شي: P وين المسكة، Y اتجاه العصا، S الكتف. تستخدمها minigame.js
+  function arm(env, i, col) {
+    const s = i ? -1 : 1, w = new T.Vector3(D.w[0] * s, D.w[1], D.w[2]), m = skin(env, D.t, w.toArray()), h = new T.Mesh(D.g[i], m), f = new T.Group(), sl = sleeve(env, i), g = new T.Group(), fo = new T.Vector3(-.045 * s, -.172, .984).normalize(), Y = a3(), Z = a3(), x = a3(); h.rotation.x = TW; h.frustumCulled = false; m.userData.u.uS.value = .8; if (col !== undefined) sl.material.color.setHex(col); f.add(h); g.add(f, sl); h.updateMatrix();
+    return { g, set(P, Y0, S) {
+      Y.copy(Y0).normalize(); Z.subVectors(S, P).normalize(); x.crossVectors(Y, Z); if (x.lengthSq() < .01) x.set(1, 0, 0); x.normalize(); Z.crossVectors(x, Y); M.makeBasis(x, Y, Z); f.quaternion.setFromRotationMatrix(M); f.position.copy(P).addScaledVector(x, 0); f.updateMatrix(); M.multiplyMatrices(f.matrix, h.matrix); const W = X.copy(w).applyMatrix4(M).clone(); dir.subVectors(W, S); const D1 = dir.length(), L = max(.3, D1 * .53); dir.normalize(); const c = clamp(D1 / 2 / L, -1, 1); pol.set(0, 0, -1).addScaledVector(dir, dir.z).normalize(); E.copy(S).addScaledVector(dir, c * L).addScaledVector(pol, Math.sqrt(1 - c * c) * L);
+      const e = E.clone(), d2 = a3().subVectors(e, W).normalize(), cu = W.clone().addScaledVector(d2, -.012); tube(sl, S.clone(), e, cu); Q.copy(f.quaternion).multiply(h.quaternion).invert(); d2.applyQuaternion(Q); Q.setFromUnitVectors(fo, d2); m.userData.u.uB.value.setFromMatrix4(M.makeRotationFromQuaternion(Q));
+    } };
+  }
+  return { load, build, arm, kit: { skin, sleeve, tube }, get ready() { return !!D; } };
 })();
