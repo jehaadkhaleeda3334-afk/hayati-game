@@ -110,6 +110,8 @@ small a{color:inherit}
 #bTalk{background:#1d6b45!important;font-size:16px}#bTalk::after{content:none!important}.pc #bTalk::after{content:"K"!important}@media (orientation:landscape){#chat.n{left:auto;right:max(10px,env(safe-area-inset-right));margin:0;width:min(46vw,470px);border-radius:20px 20px 0 0}#chat.n .log{max-height:38vh}}body.talk #use,body.talk .joy,body.talk .lifebar{visibility:hidden!important}
 #chat .ai::after,#chat .lo::after{content:"✦";margin-inline-start:7px;font-size:11px;color:#1d8a5a}#chat .lo::after{content:"•";color:#a08a78}
 #espl{font:700 12px 'IBM Plex Sans Arabic',sans-serif;color:#ffb020;text-shadow:0 1px 3px #000;animation:espb .26s steps(2) infinite}#espl.off{animation:none}@keyframes espb{50%{opacity:.25}}
+#mg{position:absolute;inset:0;z-index:7;touch-action:none;direction:rtl;color:#fff6e6;-webkit-user-select:none;user-select:none}#mg[hidden],body.mini .say{display:none}#mg canvas{position:absolute;inset:0;width:100%;height:100%}#mg .c{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font:400 26px/1.2 Lalezar,sans-serif;background:#1a0f0ad9;border-radius:14px;padding:5px 20px 3px;white-space:nowrap}#mg .p{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 48px);left:50%;transform:translateX(-50%);display:flex;gap:5px}#mg .p i{width:18px;height:5px;border-radius:3px;background:#1a0f0a99}#mg .p .d{background:#39c46a}#mg .p .n{background:#fff6e6}#mg .s{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;font:700 18px/1.5 "IBM Plex Sans Arabic",sans-serif;color:#fff6e6;text-shadow:0 1px 3px #000,0 0 10px #000c;opacity:0;transition:opacity .25s;padding-inline:24%;pointer-events:none}#mg .s.on{opacity:1}#mg .h{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:38%;transform:translateX(-50%);max-width:56%;font:700 17px/1.5 'IBM Plex Sans Arabic',sans-serif;background:#1a0f0ad9;border-radius:14px;padding:8px 16px;transition:opacity .6s 1.6s}#mg .h:empty{display:none}#mg .h.off{opacity:0}#mg button{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));min-height:42px;padding:0 16px;border-radius:12px;background:#1a0f0ad9;color:#fff6e6;font-size:15px}.nar #mg .h{left:50%;bottom:290px;max-width:86%}.nar #mg .c{top:calc(max(10px,env(safe-area-inset-top)) + 50px);font-size:22px}.nar #mg .p{top:calc(max(10px,env(safe-area-inset-top)) + 94px)}
+body.mini #hud>:not(#say):not(#notes){display:none!important}body.mini #say{top:auto;bottom:18%;right:30%}
 </style>
 </head>
 <body>
@@ -146,53 +148,55 @@ small a{color:inherit}
   <div class="sheet" id="sheet"></div>
   <div class="places" id="places"><button data-p="city">المدينة</button><button data-p="road">الطريق السريع</button><button data-p="arena">ساحة الحوادث</button><button data-p="town2">بريدة</button><button data-p="empty">الربع الخالي</button><button data-p="souq">حراج السيارات</button><button data-p="climb">طلعة الجبل</button><button data-p="summit">المطل فوق أجا</button><button data-p="dunes">الطعوس</button><button data-p="trail1">مضمار البر</button><button data-p="trail2">مضمار الحجر</button><button data-p="jump">قفزة الشعيب</button><button data-p="jump2">القفزة الثانية</button><button data-p="jump3">قفزة الطعوس الكبيرة</button><button data-p="arena">ساحة الصدم</button><button data-p="village">القرية</button><button data-p="village2">القرية الغربية</button><button data-p="ring">الدائري</button><button data-p="">إغلاق</button></div>
 </div>
-<script>window.VER = { n: 22, t: '2027-01-02T02:24Z' }</script>
+<script>window.VER = { n: 23, t: '2027-01-02T03:07Z' }</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="nafud.js?v=22"></script>
-<script src="trail.js?v=22"></script>
-<script src="bays.js?v=22"></script><script src="city.js?v=22"></script>
-<script src="decor.js?v=22"></script>
-<script src="places.js?v=22"></script>
-<script src="life.js?v=22"></script>
-<script src="street.js?v=22"></script>
-<script src="law.js?v=22"></script>
-<script src="net.js?v=22"></script>
-<script src="souq.js?v=22"></script>
-<script src="pals.js?v=22"></script>
-<script src="hijra.js?v=22"></script>
-<script src="jobs.js?v=22"></script>
-<script src="fazaa.js?v=22"></script>
-<script src="brain.js?v=22"></script>
-<script src="chat.js?v=22"></script>
-<script src="khoy.js?v=22"></script>
-<script src="karaj.js?v=22"></script><script src="khawi.js?v=22"></script>
-<script src="layout.js?v=22"></script>
-<script src="edit.js?v=22"></script>
-<script src="case.js?v=22"></script>
-<script src="najm.js?v=22"></script>
-<script src="npc.js?v=22"></script>
-<script src="zil.js?v=22"></script>
-<script src="crew.js?v=22"></script>
-<script src="camp.js?v=22"></script>
-<script src="doctor.js?v=22"></script>
-<script src="gfx.js?v=22"></script>
-<script src="perf.js?v=22"></script><script src="settings.js?v=22"></script>
-<script src="world.js?v=22"></script>
-<script src="inside.js?v=22"></script>
-<script src="dhands.js?v=22"></script><script src="cabin.js?v=22"></script>
-<script src="turn.js?v=22"></script>
-<script src="car.js?v=22"></script><script src="drive.js?v=22"></script>
-<script src="tyre.js?v=22"></script>
-<script src="wheels.js?v=22"></script>
-<script src="kit.js?v=22"></script><script src="garage.js?v=22"></script>
-<script src="sound.js?v=22"></script>
-<script src="device.js?v=22"></script>
-<script src="arena.js?v=22"></script>
-<script src="p2p.js?v=22"></script>
-<script src="party.js?v=22"></script>
-<script src="game.js?v=22"></script>
-<script src="update.js?v=22"></script>
+<script src="nafud.js?v=23"></script>
+<script src="trail.js?v=23"></script>
+<script src="bays.js?v=23"></script><script src="city.js?v=23"></script>
+<script src="decor.js?v=23"></script>
+<script src="places.js?v=23"></script>
+<script src="life.js?v=23"></script>
+<script src="street.js?v=23"></script>
+<script src="law.js?v=23"></script>
+<script src="net.js?v=23"></script>
+<script src="souq.js?v=23"></script>
+<script src="pals.js?v=23"></script>
+<script src="hijra.js?v=23"></script>
+<script src="jobs.js?v=23"></script>
+<script src="fazaa.js?v=23"></script>
+<script src="brain.js?v=23"></script>
+<script src="chat.js?v=23"></script>
+<script src="khoy.js?v=23"></script>
+<script src="karaj.js?v=23"></script><script src="khawi.js?v=23"></script>
+<script src="layout.js?v=23"></script>
+<script src="edit.js?v=23"></script>
+<script src="case.js?v=23"></script>
+<script src="najm.js?v=23"></script>
+<script src="npc.js?v=23"></script>
+<script src="zil.js?v=23"></script>
+<script src="minigame.js?v=23"></script>
+<script src="warsha.js?v=23"></script>
+<script src="crew.js?v=23"></script>
+<script src="camp.js?v=23"></script>
+<script src="doctor.js?v=23"></script>
+<script src="gfx.js?v=23"></script>
+<script src="perf.js?v=23"></script><script src="settings.js?v=23"></script>
+<script src="world.js?v=23"></script>
+<script src="inside.js?v=23"></script>
+<script src="dhands.js?v=23"></script><script src="cabin.js?v=23"></script>
+<script src="turn.js?v=23"></script>
+<script src="car.js?v=23"></script><script src="drive.js?v=23"></script>
+<script src="tyre.js?v=23"></script>
+<script src="wheels.js?v=23"></script>
+<script src="kit.js?v=23"></script><script src="garage.js?v=23"></script>
+<script src="sound.js?v=23"></script>
+<script src="device.js?v=23"></script>
+<script src="arena.js?v=23"></script>
+<script src="p2p.js?v=23"></script>
+<script src="party.js?v=23"></script>
+<script src="game.js?v=23"></script>
+<script src="update.js?v=23"></script>
 <div class="bigmap" id="bigmap"><canvas id="bmc"></canvas><div class="bt"><button id="bmp" aria-label="كبّر">+</button><button id="bmm" aria-label="صغّر">−</button></div><button id="bmx">سكّر الخريطة</button><p>اضغط على أي مكان وتوجّهك له</p></div>
 <div class="fade" id="fade" aria-live="polite"></div>
 </body>

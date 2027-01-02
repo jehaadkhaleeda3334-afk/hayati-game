@@ -89,5 +89,5 @@ const Camp = (() => {
     flame.visible = d < 260; light.intensity = 0; if (flame.visible) { const z = G.World.height(fx, fy); flame.position.set(fx, fy, z + .1); flame.material.uniforms.t.value = t / 1000; light.position.set(fx, fy, z + .9); light.intensity = 26 * (.85 + Math.sin(t * .013) * .08 + Math.sin(t * .031) * .07); }
     if (lampB) lampB.material.emissiveIntensity = on && (s().h > 18.2 || s().h < 5.8) ? 7 : 0; if (++k % 30 === 0 && G.car && deco === null && G.body()?.C.x4 && on) looks(); if (deco && deco.parent !== G.car()?.g) looks();
   }
-  return { init, tick, mods, has, trunk, inCar, grab, lay, item, hatch, rear, wild, pitchAt, fireAt, get out() { return OUT(); }, garage, store, fit, todo, any, held, stow, install, show, looks, get gear() { return gear(); }, get parts() { return parts(); }, NAME: PART };
+  return { init, tick, ready, mods, has, trunk, inCar, grab, lay, item, hatch, rear, wild, pitchAt, fireAt, get out() { return OUT(); }, garage, store, fit, todo, any, held, stow, install, show, looks, get gear() { return gear(); }, get parts() { return parts(); }, NAME: PART };
 })();
