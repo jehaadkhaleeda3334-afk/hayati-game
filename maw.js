@@ -1,0 +1,80 @@
+// مواعيد قصة أبو ظل: متى ووين الموعد الجاي (لكل الفصول)، وش يبان بالنهار، الانتظار لين الليل، المنبّه وقت النوم،
+// والمستلم: وين يتخبى وكيف تلقاه. ومعها شكل الشنطة ومسكتها باليد
+const Maw = (() => {
+  const T = THREE, { sin, cos, PI, abs, hypot, max, min, atan2 } = Math, $ = i => document.getElementById(i), ar = n => Jobs.ar(n);
+  let G, told = {}, tk = '', own = null, arm = null, ld = 0, sw = 0, w = null;
+  const S = () => Life.S, z = () => S()?.zl, on = () => Life.active && !Life.free && Cfg.V.story && !!z(), me = () => Life.on ? Life.P : G.body().p, D = (a, b) => hypot(a.x - b.x, a.y - b.y), ang = a => atan2(sin(a), cos(a)), msg = (a, b = '') => Life.note('📱', 'أبو ظل: ' + a, b), h = () => S().h % 24;
+  // المرحلة: المكان، ساعة البداية، ومين يجي
+  const AT = { 2: [() => Zil.PICK, 23, 'الشنطة توصل'], 3: [() => Zil.DROP, 23, 'الرجال يجي'], 11: [() => Zil.DROP, 22, 'الرجال يجي'], 12: [() => Fasl.BUR, 22, 'الرجال يجي'], 15: [() => Fasl.BUR, 22, 'الرجال يجي'], 24: [() => Zil.PICK, 22, 'أبو ظل يجي'] };
+  const cur = () => { if (!on()) return null; const s = z().st, q = AT[s]; return q ? { st: s, P: q[0](), from: q[1], t: q[2] } : null; };
+  const open = c => h() >= c.from || h() < 5, left = c => open(c) ? 0 : c.from - h(), clock = v => { const k = Math.floor(v + 1e-6), m = Math.round((v - k) * 60); return ar(k % 12 || 12) + (m ? ':' + ar(m) : ''); };
+  const hrs = v => { const n = Math.round(v); return v < .75 ? 'أقل من ساعة' : n <= 1 ? 'ساعة' : n === 2 ? 'ساعتين' : ar(n) + (n < 11 ? ' ساعات' : ' ساعة'); };
+  const free = () => !S().shift && !S().gig && !Fasl._.hot && !Mini.on && !Life.busy;
+  // سطر الهدف بالنهار. المكان يبقى على الخريطة لين توصل له
+  function goal() { const c = cur(); if (!c || open(c)) return null; return [c.t + ' ' + clock(c.from) + ' بالليل، باقي ' + hrs(left(c)), () => D(me(), c.P) > 30 ? c.P : null]; }
+  const first = () => { const c = cur(); return !!c && (c.st === 3 || c.st === 12 || D(me(), c.P) < 90); };
+  // بالليل وأنت قريب من الرجال
+  function near(c, t, P) { const d = D(me(), P); if (!Life.on && d < 25) return ['هو قريب، انزل ودوّره', () => null]; if (z().bag === 'car' && Life.on && (z().st === 3 || z().st === 12 || z().st === 16)) return ['خذ الشنطة من السيارة', () => { const [x, y] = Camp.rear(); return { x, y }; }]; if (w?.o.visible && w.P === P && d < 32) { const e = D(me(), w.o.position); return e < 3.2 || w.hit ? [t, () => w.o.position] : ['هو قريب، دوّره', () => null]; } return null; }
+
+  // ---- الانتظار والنوم
+  function wait() { const c = cur(); if (!c || open(c)) return; if (!free()) return G.say(S().shift ? 'خلص دوامك أول' : 'خلص اللي بيدك أول'); Life.sleep('🌙 تنتظر لين الليل…', left(c) + .03, () => { S().rest = min(100, S().rest + left(c) * 2.5); told = {}; tk = key(); }, 1); }
+  const car = () => { const c = cur(); return c && !open(c) && free() && D(G.body().p, c.P) < 60 ? { t: 'انتظر لين الليل', fn: wait } : null; }, home = () => { const c = cur(); return c && !open(c) && free() && D(G.body().p, Life.HOME) < 26 ? { t: 'انتظر لين الليل', fn: wait } : null; };
+  // النوم وعنده موعد: ينبهه قبل ويختار. يرجّع ١ إذا مسكها
+  function nap(txt, n, fn) {
+    const c = cur(); if (!c || n < 1.4) return 0; const a = S().day * 24 + h(), dl = c.st === 24 ? (S().day + (h() < 5 ? 0 : 1)) * 24 + 5 : z().dl, go = () => { Jobs.shut(); Life.sleep(txt, n, fn, 1); }, past = a + n > dl - 1.2;
+    if (open(c) || left(c) < .8) { if (!past) return 0; Jobs.sheet('⏰ عندك موعد الحين!', [['أروح له', () => Jobs.shut(), 'قبل الفجر'], ['نم وفوّته', go, 'بيزعلون، وتخسر']], c.t + ' ' + clock(c.from) + ' بالليل'); return 1; }
+    if (!past && left(c) > n + 1 && n > 2) return 0; const v = left(c) - .5;
+    Jobs.sheet('⏰ عندك موعد الليلة ' + clock(c.from), [['نم، وصحّني ' + clock(c.from - .5), () => { Jobs.shut(); Life.sleep('تصبح على خير، المنبّه ' + clock(c.from - .5), v, () => { S().rest = min(100, S().rest + v * 9); setTimeout(() => Life.note('⏰', 'قم! موعدك بعد نص ساعة', c.P.t), 1800); }, 1); }, 'ترتاح وتلحق عليه'], [past ? 'نم للصبح وفوّته' : n < 3 ? 'غفوة ساعتين بس' : 'كمّل النوم', go, past ? 'بيزعلون، وتخسر' : 'وموعدك باقي'], ['ما أبي أنام', () => Jobs.shut()]], c.P.t); return 1;
+  }
+
+  // ---- المستلم: يوقف عند زاوية الجدار بالظل، ويبان منه جمر سيجارة أو شاشة جوال
+  const SPOT = { ZLD: [[2.9, -3.6], [2.7, -7.6]], ZLB: [[2.9, -3.6], [-14.9, -5], [2.7, -7.6]] };
+  let em = null, ph = null; const dot = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.18, '#ffffffc0'); g.addColorStop(.5, '#ffffff26'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); };
+  const spr = (m, c, s) => { const o = new T.Sprite(new T.SpriteMaterial({ map: m, color: c, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); o.scale.setScalar(s); o.visible = false; G.scene.add(o); return o; };
+  function stand(o, P) { const q = S(), L = SPOT[P.key] || [[0, 0]], s = L[(q.day + z().st) % L.length], x = P.x + s[0], y = P.y + s[1]; o.visible = true; o.position.set(x, y, G.World.height(x, y) + .02); o.rotation.z = atan2(P.y - y, P.x - x) + PI / 2; w = { o, P, t: 0, hit: 0, sm: (q.day + z().st) % 2, wt: 0 }; if (!em) { const m = dot(); em = spr(m, 0xff6a22, .1); ph = spr(m, 0x9fc4ff, .5); } }
+  function whistle(pan, v) { let a; try { a = G.fx().context; } catch { return; } const o = a.createOscillator(), g = a.createGain(), p = a.createStereoPanner?.(), t = a.currentTime + .02; g.gain.value = 0; for (const [q, f0, f1, d] of [[0, 1500, 2350, .2], [.3, 2350, 1750, .34]]) { o.frequency.setValueAtTime(f0, t + q); o.frequency.exponentialRampToValueAtTime(f1, t + q + d); g.gain.setValueAtTime(0, t + q); g.gain.linearRampToValueAtTime(v, t + q + .04); g.gain.setValueAtTime(v, t + q + d - .06); g.gain.linearRampToValueAtTime(0, t + q + d); } o.connect(g); if (p) { p.pan.value = pan; g.connect(p).connect(G.fx()); } else g.connect(G.fx()); o.start(t); o.stop(t + .8); }
+  function side(p) { const yaw = Life.on ? Life.P.yaw : atan2(G.body().fwd?.y ?? 1, G.body().fwd?.x ?? 0), a = ang(atan2(p.y - me().y, p.x - me().x) - yaw); return [abs(a) < .7 ? 'قدامك' : abs(a) > 2.4 ? 'وراك' : a > 0 ? 'يسارك' : 'يمينك', -sin(a)]; }
+  function rcv(dt) {
+    if (!w || !w.o.visible) { if (em) em.visible = ph.visible = false; w = null; return; } const p = me(), q = w.o.position, d = D(p, q); w.t += dt; const c = Math.cos(w.o.rotation.z), s = Math.sin(w.o.rotation.z), L = (o, x, y, zz) => o.position.set(q.x + x * c - y * s, q.y + x * s + y * c, q.z + zz);
+    if (d < 14 && Talk.cur?.o !== w.o) { const a = atan2(p.y - q.y, p.x - q.x) + PI / 2; w.o.rotation.z += ang(a - w.o.rotation.z) * min(1, dt * 3); }
+    const u = w.t % 6.5, k = w.sm ? 0 : max(.22, u < 1.6 ? sin(u / 1.6 * PI) : 0), l = w.sm || w.hit ? (w.t % 7 < 2.4 ? 1 : 0) : 0; em.visible = k > 0; em.scale.setScalar(.05 + .12 * k + d * .0016); em.material.opacity = .35 + .65 * k; L(em, .03, -.19, 1.5); ph.visible = l > 0; ph.scale.setScalar(.42 + d * .004); ph.material.opacity = .55; L(ph, .12, -.33, 1.22);
+    if (d < 45) { if (!told.n) { told.n = 1; msg(w.P.key === 'ZLB' && q.x < w.P.x - 5 ? 'تعال عند الجدار الثاني' : 'تعال ورا الجدار', w.sm ? 'شف نور الجوال' : 'شف نور السيجارة'); } if (d < 4) w.wt = -40; else if ((w.wt += dt) > 20) { w.wt = 8; w.hit = 1; const [t, pan] = side(q); whistle(pan, .16); G.say('أحد يصفّر لك', 'الصوت من ' + t); } } else w.wt = 0;
+  }
+
+  // ---- الشنطة: قماش سميك بسحاب وجيوب وشرايط ومسكتين، والقفل معلق بالسحاب. الأصل بنص القاع والطول على س
+  function bagMesh() {
+    const K = Kit4, g = new T.Group(), HL = .3, prof = u => { const e = abs(u), k = e > .86 ? Math.sqrt(max(0, 1 - ((e - .86) / .14) ** 2)) : 1; return .58 + .42 * k; };
+    const cv = (wd, ht, f) => { const c = document.createElement('canvas'); c.width = wd; c.height = ht; f(c.getContext('2d'), wd, ht); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; };
+    const weave = cv(128, 128, (x, a) => { x.fillStyle = '#808080'; x.fillRect(0, 0, a, a); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const o = (i + j) % 2, r = .5 + Math.random() * .25; x.fillStyle = `rgba(${o ? '255,255,255' : '0,0,0'},${r * .55})`; x.fillRect(i * 8 + (o ? 0 : 1), j * 8 + (o ? 1 : 0), o ? 8 : 6, o ? 6 : 8); } }); weave.repeat.set(9, 9);
+    const mot = cv(256, 256, (x, a) => { x.fillStyle = '#e6e6e6'; x.fillRect(0, 0, a, a); for (let i = 0; i < 260; i++) { const q = Math.random(), r = 6 + q * 34; x.fillStyle = `rgba(${q > .5 ? '255,255,255' : '90,84,76'},.045)`; x.beginPath(); x.arc(Math.random() * a, Math.random() * a, r, 0, 7); x.fill(); } }); mot.colorSpace = T.SRGBColorSpace;
+    const fab = GFX.std({ color: 0x54585a, roughness: .95, map: mot, bumpMap: weave, bumpScale: 1.1, side: T.DoubleSide }, null, { e: .5 }), web = GFX.std({ color: 0x24262a, roughness: .72, bumpMap: weave, bumpScale: .7 }, null, { e: .5 }), met = GFX.std({ color: 0xa9abad, roughness: .32, metalness: 1 }, null, { e: 1 }), bra = GFX.std({ color: 0xb8904a, roughness: .3, metalness: 1 }, null, { e: 1 });
+    // المقطع: قاع مسطح وجوانب منفوخة، والقماش يرتخي بين الشرايط
+    const ring = (u, a, off = 0) => { const k = prof(u), sg = .5 + .5 * cos(u * PI * 3), c = cos(a), s = sin(a), y = Math.sign(c) * abs(c) ** .72 * (.142 * k + off), q = Math.sign(s) * abs(s) ** .78, wr = (sin(u * 31 + a * 2) * .0022 + sin(u * 13 - a * 5) * .0026 + sin(a * 9 + u * 6) * .0016) * (off ? 0 : 1), zz = .148 + q * (.146 * (q > 0 ? .9 + .1 * k : 1) + off) - (q > .2 ? .012 * sg * q : 0); return [u * HL + (off ? 0 : sin(a * 3) * .002), y * (1 + .03 * sg) + Math.sign(y) * wr, max(.002, zz + wr)]; };
+    const surf = (us, na, off) => { const P = [], U = [], I = []; us.forEach((u, i) => { for (let j = 0; j <= na; j++) { const a = j / na * PI * 2 - PI / 2; P.push(...ring(u, a, off)); U.push(u * HL * 2.2, j / na * 2); if (i && j) { const b = i * (na + 1) + j; I.push(b - na - 2, b - 1, b - na - 1, b - 1, b, b - na - 1); } } }); const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); q.setIndex(I); q.computeVertexNormals(); return q; };
+    const us = Array.from({ length: 41 }, (_, i) => -1 + i / 20), cap = s => { const P = [s * HL, 0, .148], U = [0, 0], I = []; for (let j = 0; j <= 40; j++) { const p = ring(s, j / 40 * PI * 2 - PI / 2); P.push(...p); U.push(p[1] * 3, p[2] * 3); if (j) I.push(...(s > 0 ? [0, j, j + 1] : [0, j + 1, j])); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); q.setIndex(I); q.computeVertexNormals(); return q; };
+    const add = (L, m) => { const o = new T.Mesh(L.length > 1 ? K.merge(L) : L[0], m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+    const pk = s => { const q = K.at(K.rb(.235, .15, .05, .022), 0, s * .147, .125, s > 0 ? -PI / 2 : PI / 2); return q; }, endp = s => K.at(K.rb(.15, .13, .03, .02), s * .302, 0, .15, PI / 2, 0, PI / 2);
+    add([surf(us, 40), cap(1), cap(-1), pk(1), pk(-1), endp(1), endp(-1)], fab);
+    const band = c => surf([c - .062, c - .058, c + .058, c + .062], 40, .007), hd = s => { const V = [], n = 22; for (let i = 0; i <= n; i++) { const t = i / n, a = t * PI, e = sin(a); V.push(new T.Vector3(-.132 * cos(a) * (1 - .32 * e), s * (.118 - .1 * e ** .8), .225 + .195 * e ** .85)); } const q = new T.TubeGeometry(new T.CatmullRomCurve3(V), 44, .0085, 8); return q; };
+    const flap = s => K.at(K.rb(.24, .012, .05, .006), 0, s * .172, .172), side = s => K.pipe([[s * .305, .03, .225], [s * .345, .03, .225], [s * .345, -.03, .225], [s * .305, -.03, .225]], .006, .02, 8);
+    const top = x => ring(x / HL, PI / 2)[2], zs = (() => { const P = [], I = []; for (let i = 0; i <= 40; i++) { const x = -.235 + i * .01175, t = top(x); P.push(x, -.019, t - .0015, x, -.006, t + .003, x, .006, t + .003, x, .019, t - .0015); if (i) for (let j = 1; j < 4; j++) { const b = i * 4 + j; I.push(b - 5, b - 1, b - 4, b - 1, b, b - 4); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); q.setIndex(I); q.computeVertexNormals(); return q; })();
+    add([band(-.44), band(.44), hd(1), hd(-1), flap(1), flap(-1), side(1), side(-1), zs], web); add([K.at(K.cyl(.0165, .115, 'x'), 0, 0, .419)], GFX.std({ color: 0x3a2b20, roughness: .62 }, null, { e: .5 }));
+    const teeth = []; for (let i = 0; i < 56; i++) teeth.push(K.at(new T.BoxGeometry(.0042, .0095, .004), -.222 + i * .0081, i % 2 ? .0022 : -.0022, top(-.222 + i * .0081) + .0042)); for (const s of [1, -1]) teeth.push(K.at(new T.BoxGeometry(.19, .004, .005), 0, s * .179, .166)); add([...teeth, K.at(K.rb(.022, .016, .009, .003), .2, 0, top(.2) + .004), K.at(new T.TorusGeometry(.011, .0026, 6, 16), .2, .012, top(.2) + .01, PI / 2.3)], met);
+    const lk = new T.Group(); lk.position.set(.2, .026, top(.2) + .013); const sh = new T.Mesh(K.pipe([[-.0095, 0, -.028], [-.0095, 0, 0], [.0095, 0, 0], [.0095, 0, -.028]], .0026, .009, 8), met), bd = new T.Mesh(K.merge([K.at(K.rb(.033, .014, .03, .004), 0, 0, -.056), K.at(K.cyl(.0038, .016, 'y'), 0, 0, -.045)]), bra), ky = new T.Mesh(K.at(K.cyl(.0032, .0155, 'y'), 0, 0, -.044), web); bd.castShadow = true; lk.add(sh, bd, ky); lk.rotation.x = 1.3; g.add(lk); g.userData.lk = lk; return g;
+  }
+  const TOP = .419, Y = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3();
+  // باليد: تتدلى من المسكة وتتهادى مع المشي، والذراع من الكتف
+  function hold(bg, P, show) {
+    bg.visible = !!show; if (!show) { if (arm) arm.g.visible = false; return; } if (!arm && !ld) { ld = 1; DHands.load().then(() => { arm = DHands.arm(G.env, 0); arm.g.visible = false; G.scene.add(arm.g); }, () => { ld = 0; }); }
+    const c = cos(P.yaw), s = sin(P.yaw), v = P.v ?? 0, b = sin(sw * 8.4) * .012, k = min(1, sw ? 1 : 0), fx = .68, rt = .2, a = P.yaw + .16 + sin(sw * 4.2) * .03 * k; A.set(P.x + c * fx + s * rt, P.y + s * fx - c * rt, P.z + 1.3 + b * k); bg.rotation.set(0, 0, 0); bg.rotation.order = 'ZYX'; bg.rotation.set(sin(sw * 4.2) * .05 * k, .05, a); B.set(0, 0, TOP).applyEuler(bg.rotation); bg.position.copy(A).sub(B); const L = bg.userData.lk; if (L) L.rotation.y = sin(sw * 8.4 + 1) * .16 * k;
+    if (arm) { arm.g.visible = !Mini.on && !(v < 0); Y.set(cos(a), sin(a), 0); B.set(P.x + c * .1 + s * .4, P.y + s * .1 - c * .4, P.z + 1.24); arm.set(A, Y, B); }
+  }
+  let lx = 0, ly = 0;
+  const key = () => S().day + '/' + (z()?.st ?? '');
+  function tick(dt) {
+    if (!G || !Life.active) return; if (own !== S()) { own = S(); told = {}; w = null; if (arm) arm.g.visible = false; } const P = Life.P, v = hypot(P.x - lx, P.y - ly) / max(dt, .001); lx = P.x; ly = P.y; if (v > .3 && v < 12) sw += dt * min(1.3, v / 2.2); rcv(dt); if (arm && (!Life.on || !z()?.bag)) arm.g.visible = false; const c = cur(); if (!c) return; const k = key(); if (k !== tk) { tk = k; told = {}; }
+    if (open(c)) return; const L = left(c); if (L < 1.05 && !told.h) { told.h = 1; Life.note('⏰', 'موعدك بعد ساعة', c.P.t); } if (D(me(), c.P) < 60 && !told.d && L > .3) { told.d = 1; msg('مو بالنهار، ارجع لما تظلم', c.t + ' ' + clock(c.from) + '. تقدر تنتظر بسيارتك'); }
+  }
+  function init(g) { G = g; Life.acts.push({ get x() { return Life.P.x + cos(Life.P.yaw) * 2.9; }, get y() { return Life.P.y + sin(Life.P.yaw) * 2.9; }, r: 4, label: () => 'انتظر لين الليل', fn: wait, when: () => { const c = cur(); return !!c && !open(c) && free() && D(Life.P, c.P) < 40; }, B: Life.MOSQ }); }
+  return { init, tick, cur, open: () => { const c = cur(); return !!c && open(c); }, goal, first, near, wait, car, home, nap, stand, bagMesh, hold, get at() { return w?.o.visible ? w.o.position : null; }, _: { get w() { return w; }, get arm() { return arm; }, SPOT, left, clock } };
+})();

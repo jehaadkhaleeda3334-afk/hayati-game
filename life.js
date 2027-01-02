@@ -121,7 +121,7 @@ const Life = (() => {
     for (const k of L) { const d = GOODS[k], b = document.createElement('button'); b.textContent = `${d[0]} (${ar(S.fridge[k])})`; b.onclick = () => { S.fridge[k]--; S.food = Math.min(100, S.food + d[7]); S.water = Math.min(100, S.water + d[8]); G.blip(520); G.say('بالعافية'); hud(1); fridge(); }; e.append(b); } if (Object.values(S.fridge).some(v => v > 0)) { const b = document.createElement('button'); b.textContent = '🧺 خذ الأكل معي بالسيارة'; b.onclick = () => { for (const k in S.fridge) { for (let i = 0; i < S.fridge[k]; i++) S.bag.push(k); S.fridge[k] = 0; } G.blip(600); G.say('الأكل معك بالكيس', 'حطه بشنطة السيارة'); Jobs.shut(); hud(1); }; e.append(b); }
     const c = document.createElement('button'); c.textContent = 'سكّر الثلاجة'; c.className = 'x'; c.onclick = () => e.classList.remove('on'); e.append(c); e.classList.add('on');
   }
-  function sleep(txt, hrs, fn) { busy = 1; const f = $('fade'); f.textContent = txt; f.classList.add('on'); setTimeout(() => { S.h += hrs; need(hrs * .45); fn(); sky(1); hud(1); store(S); setTimeout(() => { f.classList.remove('on'); busy = 0; }, 900); }, 1100); }
+  function sleep(txt, hrs, fn, ok) { if (!ok && Maw.nap(txt, hrs, fn)) return; busy = 1; const f = $('fade'); f.textContent = txt; f.classList.add('on'); setTimeout(() => { S.h += hrs; need(hrs * .45); fn(); sky(1); hud(1); store(S); setTimeout(() => { f.classList.remove('on'); busy = 0; }, 900); }, 1100); }
   function need(h) { if (S.free) { while (S.h >= 24) { S.h -= 24; S.day++; } return Jobs.hours(h); } S.food -= h * 2.2; S.water -= h * 2.7; S.rest -= h * 2.6; S.clean -= h * 1.4; S.wc -= h * 2.4; if (S.wc < 1) { S.wc = 60; S.clean = 5; G.say('يا فشلتنا…', 'الحمام بالبيت، والحين لازم تتروّش'); } if (S.water < 6) S.hp -= h * 4; if (S.food < 6) S.hp -= h * 3; if (S.rest < 6) S.hp -= h * 2.5; if (S.clean < 6) S.hp -= h * 2; if (Math.min(S.food, S.water, S.rest) > 40) S.hp += h * 2.5; for (const k of BAR) S[k] = Math.max(0, Math.min(100, S[k])); while (S.h >= 24) { S.h -= 24; S.day++; Jobs.newDay(); } Jobs.hours(h); }
 
   // ---- الليل والنهار
@@ -153,11 +153,11 @@ const Life = (() => {
   function hud(f, dt = 0) {
     if (!active || (!f && (hudT += dt) < .3)) return; hudT = 0; const m = Math.floor(S.h * 60) % 1440, H = m / 60 | 0, me = on ? P : G.body().p; $('clock').textContent = `${ar(H % 12 || 12)}:${ar(String(m % 60).padStart(2, '0'))} ${H < 12 ? 'ص' : 'م'}`; $('cash').textContent = ar(S.money) + ' ريال'; for (const k of BAR) { const e = $('n_' + k); e.style.transform = `scaleX(${S[k] / 100})`; e.style.background = S[k] < 22 ? '#ff5a1f' : ''; }
     const t = target(), c = S.cart.length ? 'بالسلة ' + ar(S.cart.length) : S.bag.length ? 'معك كيس فيه ' + ar(S.bag.length) : ''; const Q = Net.P.size; let s = t ? t[0] : 'يومك على كيفك'; const q = t && t[1]();
-    if (q) { const d = Math.hypot(q.x - me.x, q.y - me.y); if (d > 16) s += `، ${ar(Math.round(d / 10) * 10)} م`; } $('todo').textContent = c ? s + '، ' + c : s;
+    if (q) { const d = Math.hypot(q.x - me.x, q.y - me.y); if (d > 2.5) s += `، ${ar(d > 60 ? Math.round(d / 10) * 10 : Math.round(d))} م`; } $('todo').textContent = c ? s + '، ' + c : s;
   }
   function tick(dt) {
     if (!active) return; sky(); hud(0, dt); Jobs.tick(dt); if ((warnT += dt) > 1.2 && !busy) { warnT = 0; warn(); } if (busy) return; const h = dt / 80; pray(); S.h += h; need(h); if ((saveT += dt) > 5) { saveT = 0; store(S); }
-    if (S.rest <= 0 || S.hp <= 0) return sleep(S.hp <= 0 ? 'طحت، وودّوك المستشفى' : 'طحت من التعب، وودّوك البيت', 8, () => { if (S.hp <= 0) { S.hp = 45; S.money -= 150; if (S.money < 0) { S.debt -= S.money; S.money = 0; } } S.rest = Math.max(S.rest, 55); S.food = Math.max(20, S.food); S.water = Math.max(25, S.water); back(); carry = null; groups.crt.visible = false; out(...place(HOME, 3, 3), HOME.a); });
+    if (S.rest <= 0 || S.hp <= 0) return sleep(S.hp <= 0 ? 'طحت، وودّوك المستشفى' : 'طحت من التعب، وودّوك البيت', 8, () => { if (S.hp <= 0) { S.hp = 45; S.money -= 150; if (S.money < 0) { S.debt -= S.money; S.money = 0; } } S.rest = Math.max(S.rest, 55); S.food = Math.max(20, S.food); S.water = Math.max(25, S.water); back(); carry = null; groups.crt.visible = false; out(...place(HOME, 3, 3), HOME.a); }, 1);
 
   }
   function near(B, x, y, m) { const dx = x - B.x, dy = y - B.y, c = Math.cos(B.a), s = Math.sin(B.a); return Math.abs(dx * c + dy * s) < B.hx + m && Math.abs(-dx * s + dy * c) < B.hy + m; }
