@@ -8,7 +8,7 @@ const Cooler = (() => {
   const KIND = {
     red: ['كَرَز', '#b01722', '#f4e9d8', 'can', 2, 0, 4, 'فوّار وبر'], blu: ['توت', '#1c4a9c', '#dfeaf7', 'can', 2, 4, 4, 'فوّار وبر'], grn: ['ليمون', '#2f8a2e', '#f3f6c8', 'can', 2, 8, 5, 'فوّار وبر'],
     water: ['نبع سلمى', '#cfe6f2', '#1f6fb5', 'pet', 0, 0, 7, 'ماء'], milk: ['مرعى حايل', '#f4f1e8', '#1d6b45', 'milk', 0, 7, 6, 'لبن'], juice: ['بستان القصيم', '#e88a1c', '#fff3d6', 'jar', 1, 0, 13, 'عصير برتقال'], mng: ['مانجو', '#e9a51f', '#fff2c9', 'can', 3, 0, 6, 'فوّار وبر'], kola: ['كولا', '#2a1714', '#e9d3a4', 'can', 3, 6, 7, 'فوّار وبر']
-  }, ROWS = Dev.pc ? 4 : 3;
+  }, ROWS = navigator.maxTouchPoints ? 3 : 4; // device.js ينحمّل بعد هالملف
   let box = null, door = null, ins = {}, took = {}, ang = 0, want = 0, geos = null;
   const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
   const lathe = (p, n = 20) => { const g = new T.LatheGeometry(p.map(v => new T.Vector2(...v)), n).rotateX(PI / 2), q = g.attributes.position, u = g.attributes.uv; let lo = 9, hi = -9; for (let i = 0; i < q.count; i++) { lo = Math.min(lo, q.getZ(i)); hi = Math.max(hi, q.getZ(i)); } for (let i = 0; i < q.count; i++) u.setY(i, (q.getZ(i) - lo) / (hi - lo)); return g; };
