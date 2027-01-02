@@ -19,6 +19,7 @@ const Law = (() => {
   }
   const flash = () => { fl.style.transition = 'none'; fl.style.opacity = .75; G.blip(1500); requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = ''; fl.style.opacity = 0; })); };
   function buckle(v) { belt = v; $('bBelt').hidden = v || !drv; if (v) { G.blip(520); setTimeout(() => G.blip(760), 90); } }
+  const gateway = (x, y) => { const C = y < -4200 ? City2 : City; if (C.inDW(x, y, 1.6)) return true; for (const l of C.LOTS) if (x > l[0] - 2 && x < l[2] + 2 && y > l[1] - 4 && y < l[3] + 4) return true; for (const q of [Life.GAS, Life.GAS2]) if (Math.hypot(x - q.x, y - q.y) < 30) return true; return Life.ALL.some(q => Math.abs(x - q.x) < q.hx + 9 && Math.abs(y - q.y) < q.hy + 11); };
   function tick(dt, playing) {
     if (!G) return; const on = playing && !Life.on; if (on !== was) { was = on; drv = on; buckle(false); chT = 0; curbT = 0; } const L = $('lim'); if (!on) { L.hidden = true; $('bBelt').hidden = true; return; } const arena = Arena.on; $('bBelt').hidden = belt || arena;
     const b = G.body(), v = b.v.length(), k = v * 3.6, x = b.p.x, y = b.p.y, f = new T.Vector3(0, 1, 0).applyQuaternion(b.q), now = performance.now();
@@ -27,8 +28,8 @@ const Law = (() => {
     // تنبيه الحزام: ثلاث رنات كل شوي لين تربطه
     if (!belt && k > 15 && (chT += dt) > 0) { chT = -4; for (let i = 0; i < 3; i++) setTimeout(() => G.blip(1180), i * 220); }
     for (const c of CAM) { const dx = x - c[0], dy = y - c[1]; if (dx * dx + dy * dy > 500 || v < 4 || now - (c.t || -1e9) < 25000 || f.x * Math.cos(c[2]) + f.y * Math.sin(c[2]) < .5) continue; const over = l ? k - l : 0; if (over > 7) { c.t = now; flash(); Street.violate('ساهر: سرعتك ' + ar(Math.round(k)) + ' والحد ' + ar(l), over > 40 ? 800 : over > 20 ? 300 : 150, 1); } else if (c[3] && !belt) { c.t = now; flash(); Street.violate('كاميرا الحزام: ما ربطت الحزام', 150, 1); } }
-    // الرصيف قدام الدورية
-    if (inTown(x, y) && v > 1.2 && curbAt(x, y) > .1 && b.grounded) { if ((curbT += dt) > .7 && curbT < 90) for (const c of City.cars) if (c.k === 2 && !c.chase) { const d = Math.hypot(c.solid.x - x, c.solid.y - y); if (d < 60 && Street.clear(c.solid.x, c.solid.y, x, y, c.solid)) { curbT = 100; Street.violate('ماشي على الرصيف قدام الدورية', 500); break; } } } else if (curbT > 90) { curbT -= dt; if (curbT < 92) curbT = 0; } else curbT = 0;
+    // الرصيف: بس إذا مشى عليه بسرعة قدام الدورية. الداخل والطالع من مدخل بيت أو موقف أو محطة أو محل، واللي يلبّق بهدوء، ما عليه شي. وأول مرة تنبيه
+    if (inTown(x, y) && v > 5.5 && curbAt(x, y) > .1 && b.grounded && !gateway(x, y)) { if ((curbT += dt) > .5 && curbT < 90) for (const c of City.cars) if (c.k === 2 && !c.chase) { const d = Math.hypot(c.solid.x - x, c.solid.y - y); if (d < 60 && Street.clear(c.solid.x, c.solid.y, x, y, c.solid)) { curbT = 100; if (!Life.S.cw) { Life.S.cw = 1; G.say('انزل من الرصيف!', 'الدورية نبّهتك، المرة الجاية ٥٠٠ ريال'); G.blip(300); } else Street.violate('ماشي على الرصيف قدام الدورية', 500); break; } } } else if (curbT > 90) { curbT -= dt; if (curbT < 92) curbT = 0; } else curbT = 0;
   }
   return { init(g) { G = g; fl = document.createElement('div'); fl.id = 'flash'; document.body.append(fl); $('bBelt').onclick = () => buckle(true); build(); }, tick, limit, CAM, SIGN, buckle, get belt() { return belt; } };
 })();

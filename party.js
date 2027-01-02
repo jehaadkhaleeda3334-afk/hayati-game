@@ -16,7 +16,7 @@ const Party = (() => {
   function spot(p) { const W = __g.World, cb = typeof curbAt === 'function' ? curbAt : City.curb; for (let r = 7; r < 45; r += 3) for (let k = 0; k < 14; k++) { const a = k * PI / 7, x = p[0] + Math.cos(a) * r, y = p[1] + Math.sin(a) * r; if (cb(x, y) < .05 && !W.near(x, y).some(s => Math.hypot(s.x - x, s.y - y) < s.r + 2.7)) return [x, y]; } return [p[0] + 7, p[1]]; }
   function start() {
     if (going) return; going = 1; st = Math.random().toString(36).slice(2, 9); seen.push(st); tell(); draw(); const M = mates(), pl = M.find(inGame), me = room?.peers().find(p => p.sameTab)?.peer || '', rank = M.filter(p => p.peer < me).length;
-    setTimeout(async () => { shut(); $('go').click(); await new Promise(r => setTimeout(r, 60)); Life.getIn(); if (pl) { const q = mates().find(p => p.peer === pl.peer)?.presence.p || pl.presence.p, [x, y] = spot(q); __g.place(x, y, Math.atan2(q[1] - y, q[0] - x) - PI / 2); } else { const h = Life.HOME.car; __g.place(h[0] + rank * 8, h[1], PI / 2); } going = 0; }, 900);
+    setTimeout(async () => { shut(); $('go').click(); await new Promise(r => setTimeout(r, 60)); Life.getIn(); if (pl) { const q = mates().find(p => p.peer === pl.peer)?.presence.p || pl.presence.p, [x, y] = spot(q); __g.place(x, y, Math.atan2(q[1] - y, q[0] - x) - PI / 2); } else { const h = Life.HOME.st; __g.place(h[0] + rank * 8, h[1], PI / 2); } going = 0; }, 900);
   }
   const shut = () => { open = false; $('party').hidden = true; };
   function show() { open = true; $('party').hidden = false; if (!$('ptN').value) $('ptN').value = $('nick').value; draw(); if (!word) ($('ptN').value ? $('ptWord') : $('ptN')).focus(); }
