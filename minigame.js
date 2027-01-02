@@ -72,7 +72,7 @@ const Mini = (() => {
 
   // ---- كل فريم
   function tick(dt) {
-    if (!J) return; dt = min(dt, .05); t += dt; fit(); if (msg[1] > 0) msg[1] -= dt * .9; if (sp.bad > 0) sp.bad -= dt;
+    if (!J) return; if (!Life.on || !Life.active) return quit(); dt = min(dt, .05); t += dt; fit(); if (msg[1] > 0) msg[1] -= dt * .9; if (sp.bad > 0) sp.bad -= dt;
     if (st.v === 'pick' && held && ptr === null && !sp.done && sp.sel !== undefined) { held = 0; choose(sp.sel); if (!J) return; }
     const kx = (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0), ky = (key.KeyS || key.ArrowDown ? 1 : 0) - (key.KeyW || key.ArrowUp ? 1 : 0); if (!sp.done && !auto()) { if (st.v === 'spin' && (kx || key.Space)) turn((kx || st.dir || 1) * dt * 7.5); nudge(kx * dt * .9, ky * dt * .9); }
     if (!sp.done) {
