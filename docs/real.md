@@ -35,3 +35,7 @@
 **الغسيل:** شطف، رغوة ما تنشف، فرك من فوق لتحت، شطف، وفوطة مايكروفايبر: [Chemical Guys](https://www.chemicalguys.com/blogs/exterior-how-tos/how-to-wash-a-car).
 **الأوتاد:** مايلة ٤٥ درجة عن الخيمة ولين آخرها: [Scout Life](https://scoutlife.org/?p=15912). العدد والطرق **تقدير**.
 **تقدير:** شد صامولة البزبوز، وقت تقليب الدجاج، وترتيب البهارات.
+
+## محله والأراضي (`dukkan.js`)
+- الرفوف الجاهزة بالمحلات ارتفاعها ٤٨ إلى ٨٤ بوصة وعمق الرف ١٢ إلى ٢٢ بوصة ([txstorefixtures](https://txstorefixtures.com/gondola-shelving-buying-guide/))، وقاعدة أول رف حول ٦ بوصة عن الأرض ([ARH](https://www.arhfoundation.org/store-shelf-height-dimensions)). رفنا ١٩٥ سم بعمق ٥٥ سم وأول رف عند ١٦ سم.
+- ارتفاع الكاشير (١٠٢ سم) والأسعار ونسبة الجملة (٦٢٪) ومدة البناء تقدير للعبة، ما لها مصدر.

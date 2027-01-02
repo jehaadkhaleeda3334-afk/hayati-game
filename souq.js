@@ -41,7 +41,7 @@ const Souq = (() => {
   const trade = m => S.cars.includes(m) ? five(val(paper(m)) * .82) : 0;
   function take() {
     const c = S.sq.hold, q = S.sq; if (!c) return; const has = S.cars.includes(c.m), tv = has ? trade(c.m) : 0;
-    sheet('مبروك ' + nm(c), [['ودّها معرضي أبيعها', q.own && q.stk.length < 4 && c.m < 2 ? () => { q.stk.push(c); q.hold = null; c.ask ??= five(val(c) * 1.12); shut(); sync(); say('السايق ودّاها معرضك'); Life.store(); } : null, c.m > 1 ? 'اللكزس تسوقها أنت' : !q.own ? 'ما عندك معرض، استأجر المحل اللي جنب البقالة' : q.stk.length > 3 ? 'معرضك مليان' : 'باقي لك ' + ar(4 - q.stk.length)], ['أسوقها أنا', () => { q.hold = null; own(c, tv); }, tv ? 'وتبيع القديمة بـ' + rial(tv) : '']], info(c));
+    sheet('مبروك ' + nm(c), [['ودّها معرضي أبيعها', q.own && q.stk.length < 4 && c.m < 2 ? () => { q.stk.push(c); q.hold = null; c.ask ??= five(val(c) * 1.12); shut(); sync(); say('السايق ودّاها معرضك'); Life.store(); } : null, c.m > 1 ? 'اللكزس تسوقها أنت' : !q.own ? 'ما عندك معرض، استأجر المحل اللي جنب البقالة' : q.stk.length > 3 ? 'معرضك مليان' : 'باقي لك ' + ar(4 - q.stk.length)], ...Dukkan.take(c), ['أسوقها أنا', () => { q.hold = null; own(c, tv); }, tv ? 'وتبيع القديمة بـ' + rial(tv) : '']], info(c));
   }
   function own(c, tv = 0) { S.money += tv; Garage.drop(c.m); S.meta[c.m] = { id: c.id, m: c.m, yr: c.yr, km: c.km, cn: c.cn, col: c.col, f: c.f, pol: c.pol, cost: c.cost }; if (!S.cars.includes(c.m)) S.cars.push(c.m); shut(); Jobs._.drive(c.m); say('مبروك عليك', 'واقفة مكان سيارتك'); Life.hud(1); Life.store(); }
   // ---- البيع على الشريطي
