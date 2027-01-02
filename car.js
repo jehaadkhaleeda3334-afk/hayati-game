@@ -177,7 +177,7 @@ const lidTris = (o, b) => { const P = o.geometry.attributes.position, I = o.geom
   const A = [], L = []; for (let t = 0; t < I.length; t += 3) (bad[f(I[t])] ? A : L).push(I[t], I[t + 1], I[t + 2]); return [A, L]; };
 // بعد التعفيص: النورمال ينحسب من جديد للي تحرّك بس
 function reNormal(o) {
-  if (o.isLine) return; const n0 = o.userData.n, e = o.geometry; e.computeVertexNormals(); if (!n0) return;
+  if (o.isLine) return; const n0 = o.userData.n, e = o.geometry, ix = e.index, full = o.userData.ix; if (full) e.index = full; /* لوح مفصول: نقاطه باقية هنا، فبدون المؤشر الكامل تصير نورمالها صفر وتتوهج */ e.computeVertexNormals(); e.index = ix; if (!n0) return;
   const n = e.attributes.normal.array, v = e.attributes.position.array, b = o.userData.o;
   for (let i = 0; i < v.length; i += 3) { const d = Math.abs(v[i] - b[i]) + Math.abs(v[i + 1] - b[i + 1]) + Math.abs(v[i + 2] - b[i + 2]); if (d < .004) { n[i] = n0[i]; n[i + 1] = n0[i + 1]; n[i + 2] = n0[i + 2]; } else if (n[i] * n0[i] + n[i + 1] * n0[i + 1] + n[i + 2] * n0[i + 2] < 0) { n[i] *= -1; n[i + 1] *= -1; n[i + 2] *= -1; } }
 }
@@ -291,7 +291,7 @@ function dent(car, p, d, a, R = 1.05, MX = .75) {
     if (hit) { at.needsUpdate = true; reNormal(o); }
   }
 }
-function repair(car) { for (const o of car.soft) { o.geometry.attributes.position.array.set(o.userData.o); o.geometry.attributes.position.needsUpdate = true; if (o.userData.n) { o.geometry.attributes.normal.array.set(o.userData.n); o.geometry.attributes.normal.needsUpdate = true; } else if (!o.isLine) o.geometry.computeVertexNormals(); o.visible = !o.userData.bar; } }
+function repair(car) { Sadma.mend(car); for (const o of car.soft) { o.geometry.attributes.position.array.set(o.userData.o); o.geometry.attributes.position.needsUpdate = true; if (o.userData.n) { o.geometry.attributes.normal.array.set(o.userData.n); o.geometry.attributes.normal.needsUpdate = true; } else if (!o.isLine) o.geometry.computeVertexNormals(); o.visible = !o.userData.bar; } }
 
 // ذاكرة الرمل: كل ما مرّت كفرة على مكان ينرص، والمشي على الجرّة أسهل من الرمل الجديد
 const TRK = new Map();
@@ -355,7 +355,7 @@ class Body {
     { const a = Math.abs(this.ax || 0), w = this.wf[0] === 2 ? clamp((a - .565) / .045, 0, 1) * .5 : 0; this.dg = (this.dg || 0) + clamp(w - (this.dg || 0), -dt * .9, dt * .24); } let axs = 0; const BR = BAR[C.model] || [.6, .5, .4], sf0 = road ? 0 : 1; this.al = (this.al || 0) + (clamp(((vf0 - (this.vl0 ?? vf0)) / dt), -12, 12) - (this.al || 0)) * Math.min(1, dt * 14); this.vl0 = vf0;
     for (let i = 0; i < 4; i++) {
       const front = i < 2, sd = i % 2 ? -1 : 1; r.set(sd * C.track, C.wb[front ? 0 : 1], -.08).applyQuaternion(this.q); a.copy(this.p).add(r);
-      const rest = this.rs ? this.rs[front ? 0 : 1] : this.rest; const WR = this.lost === i ? C.R * .62 : C.R; b.copy(a).addScaledVector(u, -(rest + WR)); const sq = W.surface(b.x, b.y), h = W.height(b.x, b.y) - (sq === 2 ? .035 + this.sink * .17 + (this.dg > 0 && sd * this.ax < 0 ? this.dg : 0) : 0) + (sq === 1 || sq === 2 ? Math.sin(b.x * 1.7 + b.y * .9) * Math.sin(b.y * 1.3 - b.x * .6) * .024 + Math.sin(b.x * 5.1 + b.y) * Math.sin(b.y * 4.7) * .009 : sq === 0 ? rough(b.x, b.y) : 0); W.normal(b.x, b.y, n);
+      const rest = this.rs ? this.rs[front ? 0 : 1] : this.rest; const WR = this.lost === i ? C.R * .62 : this.flat?.[i] ? C.R * .84 : C.R; b.copy(a).addScaledVector(u, -(rest + WR)); const sq = W.surface(b.x, b.y), h = W.height(b.x, b.y) - (sq === 2 ? .035 + this.sink * .17 + (this.dg > 0 && sd * this.ax < 0 ? this.dg : 0) : 0) + (sq === 1 || sq === 2 ? Math.sin(b.x * 1.7 + b.y * .9) * Math.sin(b.y * 1.3 - b.x * .6) * .024 + Math.sin(b.x * 5.1 + b.y) * Math.sin(b.y * 4.7) * .009 : sq === 0 ? rough(b.x, b.y) : 0); W.normal(b.x, b.y, n);
       const cos = Math.max(.35, u.dot(n)); let pen = (h - b.z) * n.z / cos; if (u.z < .1) pen = 0;
       this.comp[i] = clamp(pen, 0, rest); this.wf[i] = sq; this.sl[i] = 0; if (pen <= 0) { this.hot[i] = Math.max(0, this.hot[i] - dt * 2); this.lastPen[i] = 0; this.omega[i] += (front === !!C.fwd ? this.thr * 60 * dt : 0) - this.omega[i] * dt * .6; continue; }
       ground++; const vp = (pen - this.lastPen[i]) / dt; this.lastPen[i] = pen;
@@ -363,14 +363,14 @@ class Body {
       const sf = sq; if (!front) this.surf = sf; let pk = 0; if (sf === 2) { snd++; const ky = Math.floor(b.x * 2.2) * 262144 + Math.floor(b.y * 2.2); if (ky !== this.tc[i]) { this.tc[i] = ky; this.pk[i] = TRK.get(ky) || 0; if (TRK.size > 50000) TRK.clear(); TRK.set(ky, Math.min(8, this.pk[i] + 1)); } pk = Math.min(1, this.pk[i] / 6); }
       const rc = C.x4 ? [.85, .55, .5][this.dr] : 1.25, plow = sf === 2 ? .4 * clamp(sp / 20, 0, 1.1) * rc * (1 - .38 * soft) * (1 - .55 * pk) : 0;
       const mu = sf === 2 ? .5 + .2 * soft + (low ? .04 : 0) + .07 * (this.ts || 0) + (this.board > 0 ? .35 : 0) + .1 * pk - .24 * this.sink : [1.05 - .12 * soft, .74 + .05 * soft, .55, .82, .82, .66][sf] * (C.grip || 1) * (this.brk > 0 ? C.brake || 1 : 1) * (sf === 0 ? GP[front ? 0 : 1] * clamp(1.1 - .1 * N / N0, .86, 1.06) * (1 - .2 * this.sg[i]) * (front ? 1 : 1 - this.lo) : 1), roll = sf === 2 ? (.1 * (1.22 - .62 * soft) + (this.board > 0 ? .1 : .5) * this.sink * (1 - .38 * soft)) * (1 - .12 * (this.ts || 0)) * (1 - .4 * pk) + plow + (this.sink > .8 && !(this.board > 0) ? (this.sink - .8) * 3.2 : 0) : [(.012 + .014 * soft) * (C.rr || 1), .05, .11, .035, .03, .06][sf];
-      const st = front ? this.steer : 0; f.set(-Math.sin(st), Math.cos(st), 0).applyQuaternion(this.q).addScaledVector(n, -f.dot(n)).normalize(); s.crossVectors(f, n).normalize();
+      const st = (front ? this.steer : 0) + (this.bent ? this.bent[i] * .55 : 0); f.set(-Math.sin(st), Math.cos(st), 0).applyQuaternion(this.q).addScaledVector(n, -f.dot(n)).normalize(); s.crossVectors(f, n).normalize();
       const c = r.clone().addScaledVector(u, -(rest + WR - pen)), v = this.velAt(c, new THREE.Vector3()), cr = sf === 2 ? clamp((.915 - n.z) / .08, 0, 1) * .75 / (Math.hypot(n.x, n.y) || 1) : 0; if (cr) { v.x -= n.x * cr; v.y -= n.y * cr; } const vl = v.dot(f), vs = v.dot(s); // الوجه الحاد ينهار من تحت الكفر وينزل معه
       const all = this.dr > 0, drv = all || (C.fwd ? front : !front) ? 1 / (all ? 4 : 2) : 0, FM = C.fmax * (low ? 2.2 : 1), VM = C.vmax * (low ? .27 : 1); let Fl = 0;
       if (this.thr > 0) Fl += drv * this.thr * this.ec * this.tq * Math.min(FM * (low ? 1 : this.gm), C.power / Math.max(3, Math.abs(vf0))) * (vf0 > VM ? 0 : 1);
-      if (this.lost === i) Fl -= clamp(vl, -1, 1) * N * .55;
+      if (this.lost === i) Fl -= clamp(vl, -1, 1) * N * .55; if (this.flat?.[i]) Fl -= clamp(vl, -1, 1) * N * .13;
       const push = Fl; if (this.brk > 0 && this.norev) Fl -= clamp(vl * C.mass / 4 / dt * .3, -1, 1) * Math.min(1, Math.abs(vl) * C.mass / 4 / dt * .3 / (this.brk * C.mass * 1.75)) * this.brk * C.mass * (front ? sf ? 2.75 : 3.7 : sf ? 1.75 : 2); else if (this.brk > 0) { if (vf0 > 1.2) Fl -= this.brk * C.mass * (front ? 2.75 : 1.75); else Fl -= vf0 > (low ? -5 : -10) ? drv * this.brk * FM * .62 : 0; }
       Fl -= clamp(vl * C.mass / 4 / dt * .2, -1, 1) * roll * N + (this.thr || this.brk ? 0 : clamp(vl, -1, 1) * C.mass * .11);
-      if (sf === 2 && Fl > 0) Fl *= C.snk || 1; let g = mu * N; if (this.hb && !front) { Fl = -Math.sign(vl) * g * .75 * Math.min(1, Math.abs(vl)); g *= sf === 0 ? .5 : .62; }
+      if (sf === 2 && Fl > 0) Fl *= C.snk || 1; let g = mu * N * (this.flat?.[i] ? .72 : 1); if (this.hb && !front) { Fl = -Math.sign(vl) * g * .75 * Math.min(1, Math.abs(vl)); g *= sf === 0 ? .5 : .62; }
       // مانع الانغلاق: الفرملة ما تاكل تماسك اللفة كله. وبدون جلنط الكفر ما يقفل
       const aid = sf === 0 && !burn && !(this.hb && !front) && Math.abs(vl) > 1.5; if (aid && this.eb[i] > 0) Fl -= Math.sign(vl) * this.eb[i] * g;
       if (burn) Fl = -clamp(vl * C.mass / 4 / dt * .3, -1, 1) * mu * N * .8; const al = Math.atan2(vs, Math.abs(vl) + 1.2), BT = sf === 0 ? front ? 13.2 : 15 : 9, across = s.z, av = Math.abs(vs); axs += across / 4;
