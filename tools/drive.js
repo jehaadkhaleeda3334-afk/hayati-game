@@ -1,5 +1,5 @@
 // متصفح يبقى مفتوح للتجربة: node tools/drive.js <مجلد فيه three-0.160.0 و fflate-* و fontsource-*> <مجلد الصور> [عرض طول]
-// بعدها: curl -s localhost:9001/eval --data-binary 'كود' | curl localhost:9001/shot/اسم | curl localhost:9001/reload | curl localhost:9001/size/844/390
+// بعدها: curl -s localhost:9001/eval --data-binary 'كود' | curl localhost:9001/shot/اسم | curl localhost:9001/reload | curl localhost:9001/size/844/390 | /key/KeyE زر حقيقي | /click/س/ص ضغطة ماوس
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const [dep, out, w = 844, h = 390] = process.argv.slice(2), root = path.join(__dirname, '..'), D = fs.readdirSync(dep).filter(f => !f.endsWith('.tgz')), pk = n => path.join(dep, D.find(f => f.startsWith(n)), 'package');
 const CP = +(process.env.P || 9001), WP = CP + 1000;
@@ -17,6 +17,8 @@ http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url
     if (p[1] === 'shot') { const f = path.join(out, p[2] + '.png'); await pg.screenshot({ path: f, timeout: 300000 }); r.end(fl(f)); }
     else if (p[1] === 'reload') { await pg.close(); const t = Date.now(); await open(); r.end(fl('ok ' + (Date.now() - t) / 1000)); }
     else if (p[1] === 'size') { await pg.setViewportSize({ width: +p[2], height: +p[3] }); r.end(fl('ok')); }
+    else if (p[1] === 'key') { await pg.keyboard.press(p[2], { delay: 40 }); r.end(fl('ok')); }
+    else if (p[1] === 'click') { await pg.mouse.click(+p[2], +p[3], { delay: 30 }); r.end(fl('ok')); }
     else if (p[1] === 'go') { await pg.evaluate(`document.getElementById('${p[2]}').click();${T};1`); r.end(fl('ok')); }
     else { const v = await pg.evaluate('(async()=>{' + d + '})()'); if (typeof v === 'string' && v.startsWith('data:image')) { const f = path.join(out, (p[2] || 'view') + '.jpg'); fs.writeFileSync(f, Buffer.from(v.split(',')[1], 'base64')); r.end(fl(f)); } else r.end(fl(JSON.stringify(v) ?? 'undefined')); }
   } catch (e) { r.end(fl('FAIL ' + e.message.slice(0, 800))); } }); }).listen(CP);

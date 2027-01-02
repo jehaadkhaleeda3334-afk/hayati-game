@@ -57,7 +57,7 @@ const Cfg = (() => {
   function build() { box = el('div'); box.id = 'cfg'; box.hidden = true; box.innerHTML = '<div class="w"><header><h2>الإعدادات</h2><button class="x" aria-label="إغلاق">رجوع</button></header><nav role="tablist"></nav><section></section></div>'; document.body.append(box); box.querySelector('.x').onclick = close; box.onclick = e => { if (e.target === box) close(); }; for (const n of ['pointerdown', 'pointermove', 'wheel', 'touchmove', 'dblclick']) box.addEventListener(n, e => e.stopPropagation(), { passive: true }); }
   function draw() { const n = box.querySelector('nav'), s = box.querySelector('section'), y = s.scrollTop; n.replaceChildren(...SEC.map(([t, i], k) => { const b = el('button', '', `<i>${i}</i>${t}`); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === tab); b.onclick = () => { tab = k; wipe = 0; wait = null; draw(); s.scrollTop = 0; }; return b; })); s.replaceChildren(...SEC[tab][2]().map(row)); s.scrollTop = y; if (!s._t || s._t !== tab) n.children[tab].scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); s._t = tab; }
   const ok = (d = 1) => { save(); apply(); if (d) draw(); };
-  function show(t) { box || build(); if (open) return; open = 1; wipe = 0; wait = null; if (typeof t === 'number') tab = t; if (document.pointerLockElement) document.exitPointerLock(); box.hidden = false; G?.freeze(1); draw(); }
+  function show(t) { box || build(); if (open) return; open = 1; wipe = 0; wait = null; if (typeof t === 'number') tab = t; Dev.release(); box.hidden = false; G?.freeze(1); draw(); }
   function close() { if (!open) return; open = 0; wait = null; was = performance.now(); box.hidden = true; save(); G?.freeze(0); }
 
   // ---- تحريك أزرار الجوال

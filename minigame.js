@@ -27,7 +27,7 @@ const Mini = (() => {
 
   // ---- البداية والنهاية
   function run(o) {
-    if (J || !Life.on) return false; ui(); J = { miss: 0, sum: 0, n: 0, log: [], ...o }; k = -1; snap = 1; talkT = 5; held = 0; key = {}; ptr = null; msg = ['', 0, '']; Jobs.lock(1); box.hidden = false; document.body.classList.add('mini'); if (document.pointerLockElement) document.exitPointerLock(); W = 0; fit(); DHands.load().then(() => { if (J && !arms) { arms = [0, 1].map(n => DHands.arm(G.env, n, 0x33506e)); for (const a of arms) { a.g.visible = false; G.scene.add(a.g); } } }, () => { }); Talk.end?.(); next(); return true;
+    if (J || !Life.on) return false; ui(); J = { miss: 0, sum: 0, n: 0, log: [], ...o }; k = -1; snap = 1; talkT = 5; held = 0; key = {}; ptr = null; msg = ['', 0, '']; Jobs.lock(1); box.hidden = false; document.body.classList.add('mini'); Dev.release(); W = 0; fit(); DHands.load().then(() => { if (J && !arms) { arms = [0, 1].map(n => DHands.arm(G.env, n, 0x33506e)); for (const a of arms) { a.g.visible = false; G.scene.add(a.g); } } }, () => { }); Talk.end?.(); next(); return true;
   }
   function next() {
     st?.off?.(); loop(); k++; if (k >= J.steps.length) return end(); st = J.steps[k]; i = 0; st.n ??= 1; st.on?.(); item(); prg.replaceChildren(...J.steps.map((_, q) => { const e = document.createElement('i'); e.className = q < k ? 'd' : q === k ? 'n' : ''; return e; }));
