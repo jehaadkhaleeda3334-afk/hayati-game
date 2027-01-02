@@ -107,6 +107,8 @@ small a{color:inherit}
 .low #cfg .w,.nar #cfg .w{width:100%;height:100%;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.low #cfg .w{grid-template-columns:158px 1fr}.low #cfg header{padding:8px 18px 4px}.low #cfg h2{font-size:26px}.low #cfg .x{height:40px}.low #cfg nav button{min-height:42px;font-size:15px}
 .nar #cfg .w{grid-template:auto auto 1fr/1fr}.nar #cfg nav{flex-direction:row;padding:4px 14px 10px;scrollbar-width:none}.nar #cfg nav button{background:#ffffff12}.nar #cfg nav [aria-selected=true]{background:var(--sand)}.nar #cfg section{padding:4px 18px 30px}.nar #cfg .big .op{grid-template-columns:1fr}.nar #cfg .big .op button{min-height:64px}.nar #cfg .ks,.nar #cfg .hp{grid-template-columns:1fr}
 @media(prefers-reduced-motion:reduce){#cfg *{transition:none!important}}
+#bTalk{background:#1d6b45!important;font-size:16px}#bTalk::after{content:none!important}.pc #bTalk::after{content:"K"!important}@media (orientation:landscape){#chat.n{left:auto;right:max(10px,env(safe-area-inset-right));margin:0;width:min(46vw,470px);border-radius:20px 20px 0 0}#chat.n .log{max-height:38vh}}body.talk #use,body.talk .joy,body.talk .lifebar{visibility:hidden!important}
+#chat .ai::after,#chat .lo::after{content:"✦";margin-inline-start:7px;font-size:11px;color:#1d8a5a}#chat .lo::after{content:"•";color:#a08a78}
 </style>
 </head>
 <body>
@@ -143,49 +145,51 @@ small a{color:inherit}
   <div class="sheet" id="sheet"></div>
   <div class="places" id="places"><button data-p="city">المدينة</button><button data-p="road">الطريق السريع</button><button data-p="arena">ساحة الحوادث</button><button data-p="town2">بريدة</button><button data-p="empty">الربع الخالي</button><button data-p="souq">حراج السيارات</button><button data-p="climb">طلعة الجبل</button><button data-p="summit">المطل فوق أجا</button><button data-p="dunes">الطعوس</button><button data-p="trail1">مضمار البر</button><button data-p="trail2">مضمار الحجر</button><button data-p="jump">قفزة الشعيب</button><button data-p="jump2">القفزة الثانية</button><button data-p="jump3">قفزة الطعوس الكبيرة</button><button data-p="arena">ساحة الصدم</button><button data-p="village">القرية</button><button data-p="village2">القرية الغربية</button><button data-p="ring">الدائري</button><button data-p="">إغلاق</button></div>
 </div>
-<script>window.VER = { n: 16, t: '2027-01-02T00:16Z' }</script>
+<script>window.VER = { n: 17, t: '2027-01-02T00:53Z' }</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="nafud.js?v=16"></script>
-<script src="trail.js?v=16"></script>
-<script src="bays.js?v=16"></script><script src="city.js?v=16"></script>
-<script src="decor.js?v=16"></script>
-<script src="places.js?v=16"></script>
-<script src="life.js?v=16"></script>
-<script src="street.js?v=16"></script>
-<script src="law.js?v=16"></script>
-<script src="net.js?v=16"></script>
-<script src="souq.js?v=16"></script>
-<script src="pals.js?v=16"></script>
-<script src="hijra.js?v=16"></script>
-<script src="jobs.js?v=16"></script>
-<script src="fazaa.js?v=16"></script>
-<script src="brain.js?v=16"></script>
-<script src="chat.js?v=16"></script>
-<script src="khoy.js?v=16"></script>
-<script src="khawi.js?v=16"></script>
-<script src="layout.js?v=16"></script>
-<script src="edit.js?v=16"></script>
-<script src="najm.js?v=16"></script>
-<script src="crew.js?v=16"></script>
-<script src="camp.js?v=16"></script>
-<script src="doctor.js?v=16"></script>
-<script src="gfx.js?v=16"></script>
-<script src="perf.js?v=16"></script><script src="settings.js?v=16"></script>
-<script src="world.js?v=16"></script>
-<script src="inside.js?v=16"></script>
-<script src="dhands.js?v=16"></script><script src="cabin.js?v=16"></script>
-<script src="turn.js?v=16"></script>
-<script src="car.js?v=16"></script><script src="drive.js?v=16"></script>
-<script src="wheels.js?v=16"></script>
-<script src="kit.js?v=16"></script><script src="garage.js?v=16"></script>
-<script src="sound.js?v=16"></script>
-<script src="device.js?v=16"></script>
-<script src="arena.js?v=16"></script>
-<script src="p2p.js?v=16"></script>
-<script src="party.js?v=16"></script>
-<script src="game.js?v=16"></script>
-<script src="update.js?v=16"></script>
+<script src="nafud.js?v=17"></script>
+<script src="trail.js?v=17"></script>
+<script src="bays.js?v=17"></script><script src="city.js?v=17"></script>
+<script src="decor.js?v=17"></script>
+<script src="places.js?v=17"></script>
+<script src="life.js?v=17"></script>
+<script src="street.js?v=17"></script>
+<script src="law.js?v=17"></script>
+<script src="net.js?v=17"></script>
+<script src="souq.js?v=17"></script>
+<script src="pals.js?v=17"></script>
+<script src="hijra.js?v=17"></script>
+<script src="jobs.js?v=17"></script>
+<script src="fazaa.js?v=17"></script>
+<script src="brain.js?v=17"></script>
+<script src="chat.js?v=17"></script>
+<script src="khoy.js?v=17"></script>
+<script src="khawi.js?v=17"></script>
+<script src="layout.js?v=17"></script>
+<script src="edit.js?v=17"></script>
+<script src="case.js?v=17"></script>
+<script src="najm.js?v=17"></script>
+<script src="npc.js?v=17"></script>
+<script src="crew.js?v=17"></script>
+<script src="camp.js?v=17"></script>
+<script src="doctor.js?v=17"></script>
+<script src="gfx.js?v=17"></script>
+<script src="perf.js?v=17"></script><script src="settings.js?v=17"></script>
+<script src="world.js?v=17"></script>
+<script src="inside.js?v=17"></script>
+<script src="dhands.js?v=17"></script><script src="cabin.js?v=17"></script>
+<script src="turn.js?v=17"></script>
+<script src="car.js?v=17"></script><script src="drive.js?v=17"></script>
+<script src="wheels.js?v=17"></script>
+<script src="kit.js?v=17"></script><script src="garage.js?v=17"></script>
+<script src="sound.js?v=17"></script>
+<script src="device.js?v=17"></script>
+<script src="arena.js?v=17"></script>
+<script src="p2p.js?v=17"></script>
+<script src="party.js?v=17"></script>
+<script src="game.js?v=17"></script>
+<script src="update.js?v=17"></script>
 <div class="bigmap" id="bigmap"><canvas id="bmc"></canvas><div class="bt"><button id="bmp" aria-label="كبّر">+</button><button id="bmm" aria-label="صغّر">−</button></div><button id="bmx">سكّر الخريطة</button><p>اضغط على أي مكان وتوجّهك له</p></div>
 <div class="fade" id="fade" aria-live="polite"></div>
 </body>
