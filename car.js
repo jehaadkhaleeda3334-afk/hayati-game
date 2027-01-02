@@ -35,7 +35,8 @@ async function loadModel(name) {
   const tx = (f, srgb) => !f ? Promise.resolve(null) : new Promise((ok, no) => tl.load(f, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, 0, no));
   const mats = {}; await Promise.all(Object.entries(J.mats).map(async ([k, m]) => { const [t, o, e] = await Promise.all([tx(m.t, 1), tx(m.o), tx(m.e, 1)]); mats[k] = { ...m, t, o, e }; }));
   const geo = unGeo;
-  const body = J.body.map(geo); if (!CARS.find(c => c.model === name)?.gap) for (const p of body) if (/paint/i.test(p.m)) lips(p.g); // الباقي فواصلها محفورة بالموديل نفسه
+  const body = J.body.map(geo); if (name === 'camry' || name === 'hilux') for (const p of body) if (p.m === 'cabin') { // أصلهم مقود يمين: المقصورة اللي تبان من برا نعكسها
+    const a = p.g.attributes, P = a.position.array, N = a.normal.array, I = p.g.index.array; for (let i = 0; i < P.length; i += 3) { P[i] = -P[i]; N[i] = -N[i]; } for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } } if (!CARS.find(c => c.model === name)?.gap) for (const p of body) if (/paint/i.test(p.m)) lips(p.g); // الباقي فواصلها محفورة بالموديل نفسه
   const M = { mats, body, wheels: J.wheels.map(w => ({ c: w.c, R: w.R, parts: w.parts.map(geo) })), credit: J.credit }; Tyre.fit(M, name); if (name === 'hilux') Tyre.arch(M, CARS[3]); return MODELS[name] = M;
 }
 // يقص من الشكل المثلثات حسب مكانها: كل مجموعة شكل لحاله
