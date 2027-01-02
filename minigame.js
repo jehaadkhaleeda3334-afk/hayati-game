@@ -27,7 +27,7 @@ const Mini = (() => {
 
   // ---- البداية والنهاية
   function run(o) {
-    if (J || !Life.on) return false; ui(); J = { miss: 0, sum: 0, n: 0, log: [], ...o }; k = -1; snap = 1; talkT = 5; held = 0; key = {}; ptr = null; msg = ['', 0, '']; Jobs.lock(1); box.hidden = false; document.body.classList.add('mini'); Dev.release(); W = 0; fit(); DHands.load().then(() => { if (J && !arms) { arms = [0, 1].map(n => DHands.arm(G.env, n, 0x33506e)); for (const a of arms) { a.g.visible = false; G.scene.add(a.g); } } }, () => { }); Talk.end?.(); next(); return true;
+    if (J || !Life.on) return false; ui(); J = { miss: 0, sum: 0, n: 0, log: [], ...o }; k = -1; snap = 1; talkT = 5; held = 0; key = {}; ptr = null; msg = ['', 0, '']; Jobs.lock(1); box.hidden = false; document.body.classList.add('mini'); Dev.release(); W = 0; fit(); Yad.load().then(() => { if (!arms) { arms = [0, 1].map(n => Yad.arm(G.env, n, 0x33506e)); for (const a of arms) G.scene.add(a.g); } }, () => { }); Talk.end?.(); next(); return true;
   }
   function next() {
     st?.off?.(); loop(); k++; if (k >= J.steps.length) return end(); st = J.steps[k]; i = 0; st.n ??= 1; st.on?.(); item(); prg.replaceChildren(...J.steps.map((_, q) => { const e = document.createElement('i'); e.className = q < k ? 'd' : q === k ? 'n' : ''; return e; }));
@@ -40,7 +40,7 @@ const Mini = (() => {
   function good(q = 1, txt, c) { sp.done = 1; sp.t = 0; held = 0; loop(); score(q, txt ?? (q > .9 ? 'ممتاز' : 'ماشي'), c || (q > .9 ? COL.g : COL.y)); st.hit?.(i, q); navigator.vibrate?.(q > .9 ? 25 : 12); }
   function bad(txt) { J.miss++; held = 0; loop(); word(txt, COL.r); snd('bad'); navigator.vibrate?.([30, 40, 30]); st.miss?.(i); sp.bad = .4; }
   function quit() { if (!J) return; const o = J; close(); o.quit?.(); }
-  function close() { st?.off?.(); loop(); subT = 0; sub.classList.remove('on'); J = null; st = null; box.hidden = true; document.body.classList.remove('mini'); Jobs.lock(0); if (arms) for (const a of arms) a.g.visible = false; }
+  function close() { st?.off?.(); loop(); subT = 0; sub.classList.remove('on'); J = null; st = null; box.hidden = true; document.body.classList.remove('mini'); Jobs.lock(0); if (arms) for (const a of arms) a.hide(); }
   function end() { const o = J, q = clamp((o.n ? o.sum / o.n : .8) - o.miss * .045, 0, 1); if (o.skill) { const a = lv(o.skill), g = auto() ? .5 : .4 + q * .9; S().sk[o.skill] = pts(o.skill) + g; if (lv(o.skill) > a) setTimeout(() => Life.note('⭐', 'زادت مهارتك: ' + (o.skn || ''), 'المنطقة الخضرا أكبر، وشغلات أصعب براتب أعلى'), 2600); } st = null; close(); o.done?.({ q, miss: o.miss, log: o.log, g: q >= .85 ? 2 : q >= .55 ? 1 : 0 }); }
 
   // ---- اليد: لمس، ماوس، كيبورد، يد السوني
@@ -88,11 +88,11 @@ const Mini = (() => {
     draw();
   }
   function cam(c, dt) {
-    if (!J || !st) return; const [a, b, f = 50] = st.view(i), F = W < H ? min(86, f * 1.45) : f; const q = snap ? 1 : 1 - Math.exp(-dt * 5.5); snap = 0; CP.lerp(a, q); CL.lerp(b, q); fov += (F - fov) * q; c.position.copy(CP); if (sp?.bad > 0) c.position.z += sin(t * 70) * .004; c.up.set(0, 0, 1); c.fov = fov; c.updateProjectionMatrix(); c.lookAt(CL); c.updateMatrixWorld(); hands(c);
+    if (!J || !st) return; const [a, b, f = 50] = st.view(i), F = W < H ? min(86, f * 1.45) : f; const q = snap ? 1 : 1 - Math.exp(-dt * 5.5); snap = 0; CP.lerp(a, q); CL.lerp(b, q); fov += (F - fov) * q; c.position.copy(CP); if (sp?.bad > 0) c.position.z += sin(t * 70) * .004; c.up.set(0, 0, 1); c.fov = fov; c.updateProjectionMatrix(); c.lookAt(CL); c.updateMatrixWorld(); hands(c, dt);
   }
   // اليدين: المسكة على القطعة، والساعد جاي من جهتك
-  function hands(c) {
-    if (!arms) return; const u = st.v === 'stop' ? sp.done ? min(1, sp.t / .34) : 0 : sp.u, h = st.hand?.(u, i, sp) || {}, e = c.matrixWorld.elements; ['r', 'l'].forEach((n, q) => { const a = arms[q], d = h[n]; a.g.visible = !!d; if (!d) return; const s = q ? -1 : 1; P.set(CP.x + e[0] * .27 * s - e[4] * .42 - e[8] * -.05, CP.y + e[1] * .27 * s - e[5] * .42 - e[9] * -.05, CP.z + e[2] * .27 * s - e[6] * .42 - e[10] * -.05); a.set(d[0], d[1], P); });
+  function hands(c, dt) {
+    if (!arms) return; const u = st.v === 'stop' ? sp.done ? min(1, sp.t / .34) : 0 : sp.u, h = st.hand?.(u, i, sp) || {}, e = c.matrixWorld.elements; ['r', 'l'].forEach((n, q) => { const a = arms[q], d = h[n], s = q ? -1 : 1; P.set(CP.x + e[0] * .27 * s - e[4] * .42 - e[8] * -.05, CP.y + e[1] * .27 * s - e[5] * .42 - e[9] * -.05, CP.z + e[2] * .27 * s - e[6] * .42 - e[10] * -.05); a.set(d, k + '_' + i + (d?.[4] ?? ''), P, dt); });
   }
   const arc = (a, b, r, w, c) => { x.beginPath(); x.arc(gx, gy, r, a, b); x.lineWidth = w; x.strokeStyle = c; x.stroke(); }, txt = (s, a, b, f, c = COL.w) => { x.font = f; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5; x.strokeStyle = '#1a0f0acc'; x.strokeText(s, a, b); x.fillStyle = c; x.fillText(s, a, b); }, LZ = n => `400 ${n}px Lalezar,sans-serif`, IB = n => `700 ${n}px "IBM Plex Sans Arabic",sans-serif`;
   function disc() { x.beginPath(); x.arc(gx, gy, gr + 13, 0, TAU); x.fillStyle = '#1a0f0ab8'; x.fill(); }
@@ -106,5 +106,5 @@ const Mini = (() => {
     if (st.v === 'pick' && !sp.done) st.opts.forEach((o, n) => { const [A, b] = scr(o.at()); x.font = IB(16); const w = x.measureText(o.t).width + 26, o2 = st.opts[1 - n], B2 = o2 ? scr(o2.at())[0] : A, a = st.opts.length === 2 && abs(A - B2) < w + 10 ? (A + B2) / 2 + (A < B2 ? -1 : 1) * (w / 2 + 5) : A; x.fillStyle = sp.sel === n ? COL.g : COL.b; x.beginPath(); x.roundRect(a - w / 2, b - 52, w, 32, 11); x.fill(); x.fillStyle = COL.w; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(o.t, a, b - 36); x.beginPath(); x.arc(A, b, 17 + sin(t * 5) * 3, 0, TAU); x.lineWidth = 3; x.strokeStyle = COL.w; x.stroke(); });
     if (msg[1] > 0 && msg[0]) { x.globalAlpha = min(1, msg[1] * 2.5); txt(msg[0], W > H ? W * .44 : W / 2, H * .3 - (1 - msg[1]) * 14, LZ(clamp(H * .085, 28, 46)), msg[2]); x.globalAlpha = 1; }
   }
-  return { init(g) { G = g; }, run, tick, cam, pad, quit, snd, loop, lv, LV, pts, get on() { return !!J; }, get step() { return st; }, _: { get sp() { return sp; }, down, up, turn, put, choose, get J() { return J; }, get i() { return i; }, get k() { return k; }, rub, scr, goal, un, good } };
+  return { init(g) { G = g; Yad.init(g); }, run, tick, cam, pad, quit, snd, loop, lv, LV, pts, get on() { return !!J; }, get step() { return st; }, _: { get sp() { return sp; }, get arms() { return arms; }, down, up, turn, put, choose, get J() { return J; }, get i() { return i; }, get k() { return k; }, rub, scr, goal, un, good } };
 })();
