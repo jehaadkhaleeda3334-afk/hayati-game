@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..')
 const src = fs.readFileSync(process.argv[3] || R + '/car.js', 'utf8'), drv = fs.readFileSync(process.argv[4] || R + '/drive.js', 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); return src.slice(i, j); };
 const SURF = +(process.env.SURF || 0), W = { surface: () => SURF, height: () => 0, normal: (x, y, n) => n.set(0, 0, 1), near: () => [], bound: p => [p.x, p.y] };
-const cars = cut('const CARS', '\n];') + '\n];', sus = (src.match(/^const GRP = .*;$/m) || [''])[0] + '\n' + src.match(/^const SUS = .*;$/m)[0], body = src.slice(src.indexOf('class Body {')), pre = (src.match(/^const clamp = .*$/m) || ['const clamp=(v,a,b)=>v<a?a:v>b?b:v;'])[0];
+const cars = cut('const CARS', '\n];') + '\n];', sus = (src.match(/^const GRP = .*;$/m) || [''])[0] + '\n' + (src.match(/^const BAR = .*;$/m) || [''])[0] + '\n' + src.match(/^const SUS = .*;$/m)[0], body = src.slice(src.indexOf('class Body {')), pre = (src.match(/^const clamp = .*$/m) || ['const clamp=(v,a,b)=>v<a?a:v>b?b:v;'])[0];
 const { CARS, Body, Drive } = new Function('THREE', pre + '\nconst TRK=new Map(),rough=()=>0;\n' + cars + '\n' + sus + '\n' + body.slice(0, body.indexOf('\n}\n') + 3) + '\n' + drv + '\nreturn {CARS,Body,Drive};')(THREE);
 const DT = 1 / 180, G = 9.81, out = [];
 const mk = (i, v, o = {}) => { const b = new Body(CARS[i]); Object.assign(b, o); b.p.set(0, 0, .62); b.lastPen.fill(0); for (let k = 0; k < 270; k++) { b.v.x = b.v.y = 0; b.step(DT, W); } b.v.set(0, v, 0); for (const k in b.omega) b.omega[k] = v / CARS[i].R; return b; };

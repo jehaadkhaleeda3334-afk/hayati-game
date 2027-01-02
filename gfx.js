@@ -7,6 +7,7 @@ const GFX = (() => {
   const flat = c => { const k = document.createElement('canvas'); k.width = k.height = 4; const x = k.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 4, 4); return k; }, s8 = v => Math.round(255 * (v < .0031 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
   const load = (n, srgb) => C[n] ??= (() => { const a = AV[n.replace(/_n$/, '')] || [.5, .5, .5, .8], t = tl.load(n + '.webp', t => { t.dispose(); t.needsUpdate = true; }); t.image = flat(srgb ? `rgb(${s8(a[0])},${s8(a[1])},${s8(a[2])})` : `rgb(128,128,${Math.round(a[3] * 255)})`); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; })();
   // نفس صورة السماء بمدى إضاءة كامل، بدون قرص الشمس (الشمس لها نور لحالها)
+  let ground = () => { };
   function sky(r) {
     R = r; return new Promise(ok => { const im = new Image(); let tr = 0; im.onerror = () => tr++ < 4 ? setTimeout(() => im.src = 'sky_env.webp?r=' + tr, 600 * tr) : ok(null); im.onload = () => {
       const w = im.width, h = im.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, w, h).data, f = new Float32Array(w * h * 4);
@@ -15,7 +16,11 @@ const GFX = (() => {
       s.add(new T.Mesh(g, new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { t: { value: t } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 d;uniform sampler2D t;void main(){vec3 n=normalize(d);vec2 u=vec2(atan(n.y,n.x)/6.28318+.884,acos(clamp(n.z,-1.,1.))/3.14159);vec3 c=textureLod(t,vec2(fract(u.x),u.y),0.).rgb;if(n.z<0.)c*=vec3(1.12,.92,.7);gl_FragColor=vec4(c*.62,1.);}' })));
       env = p.fromScene(s, 0, .1, 100).texture;
       // انعكاس السيارات: سماء، وتحتها أسفلت غامق وصف مباني، عشان يبان خط الأفق على البودي
-      { const B = (c, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide }), fl = new T.Mesh(new T.CircleGeometry(9.4, 48), B(0x4a4844, .62)); fl.position.z = -.5; s.add(fl); const K = [0xb89c74, 0xc9bda6, 0x46565e, 0xa98a62, 0x8f9da3]; let q = 7; const r = () => (q = q * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + r() * .1, h = .55 + r() * r() * 2.6, w = 1.1 + r() * 1.1; if (r() < .2) continue; const m = new T.Mesh(new T.BoxGeometry(.6, w, h), B(K[r() * 5 | 0], (.55 + .5 * Math.max(0, Math.cos(a - .7))) * .9)); m.position.set(Math.cos(a) * 8, Math.sin(a) * 8, h / 2 - .5); m.rotation.z = a; s.add(m); } GFX.carEnv = p.fromScene(s, 0, .1, 100).texture; }
+      { const B = (c, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide }), fl = new T.Mesh(new T.CircleGeometry(9.4, 48), B(0x4a4844, .62)); fl.position.z = -.5; s.add(fl); const K = [0xb89c74, 0xc9bda6, 0x46565e, 0xa98a62, 0x8f9da3]; let q = 7; const r = () => (q = q * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + r() * .1, h = .55 + r() * r() * 2.6, w = 1.1 + r() * 1.1; if (r() < .2) continue; const m = new T.Mesh(new T.BoxGeometry(.6, w, h), B(K[r() * 5 | 0], (.55 + .5 * Math.max(0, Math.cos(a - .7))) * .9)); m.position.set(Math.cos(a) * 8, Math.sin(a) * 8, h / 2 - .5); m.rotation.z = a; s.add(m); } const A = p.fromScene(s, 0, .1, 100).texture;
+        // وانعكاس البر: رمل وكثبان بدل الأسفلت والمباني، وينتقل بينهم بالتدريج
+        for (const o of s.children.slice(1)) s.remove(o); const f2 = new T.Mesh(new T.CircleGeometry(9.4, 48), B(0xc49a68, .74)); f2.position.z = -.5; s.add(f2); for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, h = .5 + .28 * Math.sin(a * 2 + 1) + .2 * Math.sin(a * 5), m = new T.Mesh(new T.BoxGeometry(.6, 1.3, h), B(0xc08f58, .5 + .34 * Math.max(0, Math.cos(a - .7)))); m.position.set(Math.cos(a) * 8, Math.sin(a) * 8, h / 2 - .5); m.rotation.z = a; s.add(m); }
+        const D = p.fromScene(s, 0, .1, 100).texture, O = p.fromScene(s, 0, .1, 100), mm = new T.ShaderMaterial({ vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D a,b;uniform float k;void main(){gl_FragColor=mix(texture2D(a,u),texture2D(b,u),k);}', uniforms: { a: { value: A }, b: { value: D }, k: { value: 0 } }, depthTest: false, depthWrite: false }), ms = new T.Scene(), mq = new T.Mesh(new T.PlaneGeometry(2, 2), mm), mc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); mq.frustumCulled = false; ms.add(mq); let was = -1;
+        ground = k => { k = Math.round(k * 24) / 24; if (k === was) return; was = k; mm.uniforms.k.value = k; const t0 = R.getRenderTarget(), ac = R.autoClear, sh = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.autoClear = false; O.viewport.set(0, 0, O.width, O.height); O.scissorTest = false; R.setRenderTarget(O); R.render(ms, mc); R.setRenderTarget(t0); R.autoClear = ac; R.shadowMap.autoUpdate = sh; }; ground(0); GFX.carEnv = O.texture; }
       p.dispose(); t.dispose(); ok(GFX.carEnv); }; im.src = 'sky_env.webp'; });
   }
   // خامة مصوّرة تنلبس على أي سطح حسب مكانه بالعالم. s: كم متر تغطي الصورة
@@ -70,11 +75,11 @@ const GFX = (() => {
           if(ka>0.){float o=texture2D(a,u).x;c*=mix(vec3(1.),mix(vec3(.12,.1,.1),vec3(1.),o),ka*(1.-smoothstep(1.2,4.,l0)*.7));}
           c+=texture2D(b,u).rgb*kb;gl_FragColor=vec4(c,1.);
           #include <tonemapping_fragment>
-          vec3 g=clamp(gl_FragColor.rgb,0.,1.);float l=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(l),g,1.13-.12*nt);
-          g*=mix(vec3(.985,.99,1.015),vec3(1.035,1.,.955),smoothstep(.02,.5,l));g=mix(g,g*vec3(1.05,.98,.92),wm*.6);
-          vec2 v=u-.5;v.x*=mix(1.,as,.35);g*=1.-smoothstep(.32,.95,length(v))*.42;gl_FragColor=vec4(g,1.);
+          vec3 g=clamp(gl_FragColor.rgb,0.,1.);float l=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(l),g,.97-.04*nt);
+          g*=mix(vec3(.99,.995,1.01),vec3(1.015,1.,.975),smoothstep(.02,.5,l));g=mix(g,g*vec3(1.05,.98,.92),wm*.6);
+          vec2 v=u-.5;v.x*=mix(1.,as,.35);g*=1.-smoothstep(.32,.95,length(v))*.24;gl_FragColor=vec4(g,1.);
           #include <colorspace_fragment>
-          vec3 s=gl_FragColor.rgb;s=mix(s,s*s*(3.-2.*s),.2);s+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;gl_FragColor=vec4(s,1.);}`, { t: null, b: null, a: null, ka: .9, kb: .16, nt: 0, wm: 0, tm: 0, as: 1 });
+          vec3 s=gl_FragColor.rgb;s=mix(s,s*s*(3.-2.*s),.05);s+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.9898,78.233)))*43758.5453)-.5)*.008;gl_FragColor=vec4(s,1.);}`, { t: null, b: null, a: null, ka: .9, kb: .16, nt: 0, wm: 0, tm: 0, as: 1 });
       on = 1;
     } catch (e) { console.warn(e); on = 0; }
   }
@@ -96,5 +101,5 @@ const GFX = (() => {
   const X = []; function up(i) { const b = B[i]; if (!X[i] || X[i].width !== b.width || X[i].height !== b.height) { X[i]?.dispose(); X[i] = new T.WebGLRenderTarget(b.width, b.height, { type: T.HalfFloatType, depthBuffer: false }); } return X[i]; }
   // إذا الجوال ما قدر عليها (طلعت سودا) نرجع للرسم العادي
   function test(s, c) { tested = 1; const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(4); let k = 0; for (const [x, y] of [[.5, .9], [.2, .75], [.8, .75], [.5, .5], [.3, .3], [.7, .3], [.5, .15]]) { g.readPixels(w * x | 0, h * y | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); k = Math.max(k, p[0] + p[1] + p[2]); } GFX.ok = k; if (k < 14) { on = 0; free(); R.setRenderTarget(null); R.render(s, c); } }
-  return { set scale(v) { sc = v; }, get scale() { return sc; }, indoor, lamp, sky, skin, std, plain, day, relief, load, setup, render, get env() { return env; }, get on() { return on; }, set on(v) { if (!v) { on = 0; free(); } else if (M.out) on = 1; W = 0; }, get tex() { return Object.values(C); }, retest() { tested = 0; }, set q(v) { q = v; }, get q() { return q; }, mood(n, w) { if (M.out) { M.out.uniforms.nt.value = n; M.out.uniforms.wm.value = w; } }, ok: -1 };
+  return { ground: k => ground(k), set scale(v) { sc = v; }, get scale() { return sc; }, indoor, lamp, sky, skin, std, plain, day, relief, load, setup, render, get env() { return env; }, get on() { return on; }, set on(v) { if (!v) { on = 0; free(); } else if (M.out) on = 1; W = 0; }, get tex() { return Object.values(C); }, retest() { tested = 0; }, set q(v) { q = v; }, get q() { return q; }, mood(n, w) { if (M.out) { M.out.uniforms.nt.value = n; M.out.uniforms.wm.value = w; } }, ok: -1 };
 })();
