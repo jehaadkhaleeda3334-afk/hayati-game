@@ -1,5 +1,5 @@
 // داخل صفحة اللعبة: عيون البوت ويدينه. يشغّله run.js
-window.requestAnimationFrame = () => 0;
+window.requestAnimationFrame = () => 0; Doctor.watch(() => false); /* البوت يمشّي الفريمات بنفسه، فالحارس ما له شغل */
 Nav.follow = () => { }; // رسم الخريطة يتجمع بدون عرض ويطلع كأنه تعليقة
 window.Bot = (() => {
   const R = {}, ms = []; let where = '', FT = performance.now(), chk = 0; const B = () => __g.body, W = () => __g.World, V3 = THREE.Vector3, C = Math.cos, N = Math.sin;
@@ -61,6 +61,6 @@ window.Bot = (() => {
   // ---- الواجهة: أزرار فوق بعض أو برا الشاشة
   function ui(state) { const E = [...document.querySelectorAll('button,.map,.num,.todo,.nav,#st,.toast,#msg')].filter(e => { if (e.closest('[hidden]')) return 0; const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (r.width < 4 || r.height < 4 || c.visibility === 'hidden' || +c.opacity < .15 || !e.offsetParent && c.position !== 'fixed') return 0; for (let q = e.parentElement; q; q = q.parentElement) if (+getComputedStyle(q).opacity < .15) return 0; const x = r.left + r.width / 2, y = r.top + r.height / 2; e._in = x > 0 && y > 0 && x < innerWidth && y < innerHeight; return 1; }), nm = e => (e.id ? '#' + e.id : '') + '«' + (e.textContent || e.className).trim().slice(0, 18) + '»', top = e => e.closest('#sheet,#places,#bigmap,#chat,#set,#menu'); for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const a = E[i], b = E[j]; if (!a._in || !b._in || a.contains(b) || b.contains(a) || top(a) !== top(b)) continue; const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(), w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (w > 5 && h > 5) add('واجهة', nm(a) + ' فوق ' + nm(b) + ' — ' + state, undefined, undefined, { px: Math.round(w) + '×' + Math.round(h) }); } }
   const perf = () => { const L = ms.splice(0).sort((a, b) => a - b); return L.length ? { n: L.length, p50: +L[L.length >> 1].toFixed(2), p95: +L[L.length * .95 | 0].toFixed(2), p99: +L[L.length * .99 | 0].toFixed(2), max: +L[L.length - 1].toFixed(1) } : null; };
-  const errs = () => { for (const e of Doctor.E) if (!e._b) { e._b = 1; add('كود', (e.where || e.w || '') + ' ' + (e.m || e.msg || JSON.stringify(e)).slice(0, 160)); } };
+  const errs = () => { for (const e of Doctor.E) if (!e._b) { e._b = 1; add('كود', (e.k || '') + ' ' + (e.at || '') + ' ' + (e.m || e.msg || JSON.stringify(e)).slice(0, 160)); } };
   return { R, add, step, city, road, sand, reach, press, folk, job, play, ui, perf, errs, stat, look, hit: boxHit, shut, keep, set where(v) { where = v; } };
 })(); 1

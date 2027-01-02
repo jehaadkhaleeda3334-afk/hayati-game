@@ -36,5 +36,7 @@ const Hijra = (() => {
     const L = near(me.x, me.y, 1300); for (const [id, b] of live) b.g.visible = L.some(q => q[1].id === id); for (const [, h] of L) if (!live.has(h.id)) { live.set(h.id, make(h)); break; }
     const q = L[0]; if (q && q[0] < 260) { if (now !== q[1].id) { now = q[1].id; if (!seen.some(e => e.key === 'HJ' + now)) seen.push({ x: q[1].x, y: q[1].y, t: q[1].t, key: 'HJ' + now }); if (Life.active) Life.note('🏚️', q[1].t, 'انزل سلّم عليهم، وعندهم بنزين'); } } else if (!q || q[0] > 500) now = null;
   }
-  return { init(g) { G = g; }, tick, near, seen, live };
+  // مكان هجرة من مفتاحها HJ…، حتى لو ما مرّها بهالجلسة (الوجهة تنحفظ)
+  const at = k => { if (!/^HJ/.test(k)) return null; const id = k.slice(2), h = Nafud.hjAt(id); return h && { x: h.x, y: h.y, t: h.t, key: k }; };
+  return { init(g) { G = g; }, tick, near, at, seen, live };
 })();

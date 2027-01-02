@@ -9,7 +9,7 @@ const Dev = (() => {
   addEventListener('pointerdown', ptr, true); addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) ptr(e); }, true);
   addEventListener('keydown', e => { if (GAME.test(e.code) && !typing(e)) set(true); }, true);
   // أي شاشة تحتاج الماوس. شاشة جديدة؟ زدها هنا بس: الماوس ينفك لها ويرجع لحاله إذا تسكّرت
-  const open = () => !!(Cfg.open || Mini.on || Garage.on || Chat.on || Edit.on || Arena.rp || $('offer') || !$('party').hidden || ['sheet', 'places', 'bigmap', 'fade'].some(i => $(i).classList.contains('on')));
+  const open = () => !!(Cfg.open || Mini.on || Garage.on || Chat.on || Edit.on || Arena.rp || Doctor.stuck || $('offer') || !$('party').hidden || ['sheet', 'places', 'bigmap', 'fade'].some(i => $(i).classList.contains('on')));
   const grab = cv => { try { const p = cv.requestPointerLock(); p?.catch?.(() => { }); } catch { } };
   // كل فك للماوس من اللعبة يمر من هنا (ممنوع exitPointerLock بأي ملف ثاني). mine = الفك منا، فالفك اللي بدونها Esc صدق لأن المتصفح ما يعطينا الزر
   let mine = 0, tryT = 0, tries = 0; const release = () => { if (!document.pointerLockElement) return; mine = 1; lock = 1; tries = 0; document.exitPointerLock(); };
