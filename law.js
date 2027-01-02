@@ -5,7 +5,7 @@ const Law = (() => {
   // س، ص، اتجاه السير اللي تصوره، حزام؟
   const CAM = [], SIGN = [];
   function limit(x, y) {
-    if (Arena.paved(x, y)) return 0; if (inTown(x, y)) { const C = Town({ x, y }); return Math.abs(x - C.MX) < 11 || Math.abs(y - C.MY) < 11 ? 80 : 50; }
+    if (Arena.paved(x, y)) return 0; { const q = Nuqta.limit(x, y); if (q) return q; } if (inTown(x, y)) { const C = Town({ x, y }); return Math.abs(x - C.MX) < 11 || Math.abs(y - C.MY) < 11 ? 80 : 50; }
     if (G.World.surface(x, y) !== 0) return 0; if (y < -1040) { const d = y < -7300 && y > -7860 ? 0 : 1; return d ? 120 : 80; } return 80;
   }
   function build() {

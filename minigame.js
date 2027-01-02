@@ -84,7 +84,7 @@ const Mini = (() => {
       else if (st.v === 'wipe') { if (auto()) { const A = cw(), B = ch(), c = (sp.ac = (sp.ac || 0) + dt * A * B / 2.4) | 0; for (let q = 0; q <= min(c, A * B - 1); q++) if (sp.cell[q] < 1) cell(q, 1); const w = min(c, A * B - 1); sp.p = [(w % A + .5) / A, ((w / A | 0) + .5) / B]; } else if (st.spray && held && (ptr || sp.cu)) { const p = ptr?.p || sp.cu, A = cw(), R = max(46, min(W, H) * .14); let b = 1e9; for (let c = 0; c < sp.cell.length; c++) { const u = (c % A + .5) / A, v = ((c / A | 0) + .5) / ch(), [a, q] = scr(st.pt(u, v)), d = hypot(a - p[0], q - p[1]); if (d < b) { b = d; sp.p = [u, v]; } if (d < R) cell(c, dt * 2.6 * (1 - .7 * d / R)); } loop(st.loop); } else if (st.spray) loop(); sp.u = cov(); if (sp.u > .955) good(auto() ? .8 : 1, 'نظيف'); }
     } else { sp.t += dt; if (sp.t > (st.wait ?? .42)) { i++; if (i >= st.n) { next(); if (!J) return; } else item(); } }
     const u = st.v === 'stop' ? sp.done ? min(1, sp.t / .34) : 0 : sp.u; st.move?.(u, i, dt, sp); J.tick?.(dt, t);
-    if (J.talk && (talkT -= dt) < 0) { talkT = 11 + random() * 6; const q = J.talk(); if (q) { Talk.say(q[0], q[1]); sub.textContent = '«' + q[0] + '»'; sub.classList.add('on'); subT = 2.4 + q[0].length * .07; } } if (subT > 0 && (subT -= dt) <= 0) sub.classList.remove('on');
+    if (J.talk && (talkT -= dt) < 0) { talkT = 11 + random() * 6; const q = J.talk(); if (q) { const nm = typeof q[1] === 'string' && q[1]; if (!nm) Talk.say(q[0], q[1]); sub.textContent = (nm ? nm + ': ' : '') + '«' + q[0] + '»'; sub.classList.add('on'); subT = 2.4 + q[0].length * .07; } } if (subT > 0 && (subT -= dt) <= 0) sub.classList.remove('on');
     draw();
   }
   function cam(c, dt) {

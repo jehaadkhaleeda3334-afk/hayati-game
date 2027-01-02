@@ -346,7 +346,7 @@ class Body {
   }
   step(dt, W, onHit) {
     if (this.hold) { const h = this.hold; h.z ??= this.p.z; this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.p.z += (h.z + h.up - this.p.z) * Math.min(1, dt * 1.6); this.grounded = 1; for (let i = 0; i < 4; i++) this.omega[i] *= .9; this.rpm = .17; return; }
-    const C = this.C, { a, b, n, u, f, s, r } = this; this.F.set(0, 0, -9.81 * C.mass); this.M.set(0, 0, 0);
+    const C = this.C, { a, b, n, u, f, s, r } = this; this.F.set(0, 0, -9.81 * C.mass); this.M.set(0, 0, 0); if (this.load) { const L = this.load[0] * 9.81; r.set(0, this.load[1], .1).applyQuaternion(this.q); this.F.z -= L; this.M.x -= r.y * L; this.M.y += r.x * L; } // حمولة ورا
     u.set(0, 0, 1).applyQuaternion(this.q); let ground = 0, slip = 0, spun = 0, snd = 0, sq_ = 0, jolt = 0; const burn = this.burn = this.thr > .55 && this.sf0 === 0 && this.v.length() < 4 && (this.brk > .3 || this.hb) ? 1 : 0; const sp = this.v.length(), low = this.dr === 2, soft = (35 - this.psi) / 20;
     this.F.addScaledVector(this.v, -sp * (C.cd || .5)); if (C.down && sp > 8) this.F.addScaledVector(u, -C.down * sp * sp); this.box(dt);
     const fw = f.set(0, 1, 0).applyQuaternion(this.q).clone(), vf0 = this.v.dot(fw);
