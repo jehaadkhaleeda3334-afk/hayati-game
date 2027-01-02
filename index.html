@@ -115,7 +115,7 @@ small a{color:inherit}
 #espl{font:700 12px 'IBM Plex Sans Arabic',sans-serif;color:#ffb020;text-shadow:0 1px 3px #000;animation:espb .26s steps(2) infinite}#espl.off{animation:none}@keyframes espb{50%{opacity:.25}}
 #mg{position:absolute;inset:0;z-index:7;touch-action:none;direction:rtl;color:#fff6e6;-webkit-user-select:none;user-select:none}#mg[hidden],body.mini .say{display:none}#mg canvas{position:absolute;inset:0;width:100%;height:100%}#mg .c{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font:400 26px/1.2 Lalezar,sans-serif;background:#1a0f0ad9;border-radius:14px;padding:5px 20px 3px;white-space:nowrap}#mg .p{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 48px);left:50%;transform:translateX(-50%);display:flex;gap:5px}#mg .p i{width:18px;height:5px;border-radius:3px;background:#1a0f0a99}#mg .p .d{background:#39c46a}#mg .p .n{background:#fff6e6}#mg .s{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;font:700 18px/1.5 "IBM Plex Sans Arabic",sans-serif;color:#fff6e6;text-shadow:0 1px 3px #000,0 0 10px #000c;opacity:0;transition:opacity .25s;padding-inline:24%;pointer-events:none}#mg .s.on{opacity:1}#mg .h{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:38%;transform:translateX(-50%);max-width:56%;font:700 17px/1.5 'IBM Plex Sans Arabic',sans-serif;background:#1a0f0ad9;border-radius:14px;padding:8px 16px;transition:opacity .6s 1.6s}#mg .h:empty{display:none}#mg .h.off{opacity:0}#mg button{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));min-height:42px;padding:0 16px;border-radius:12px;background:#1a0f0ad9;color:#fff6e6;font-size:15px}.nar #mg .h{left:50%;bottom:290px;max-width:86%}.nar #mg .c{top:calc(max(10px,env(safe-area-inset-top)) + 50px);font-size:22px}.nar #mg .p{top:calc(max(10px,env(safe-area-inset-top)) + 94px)}
 body.mini #hud>:not(#say):not(#notes){display:none!important}body.mini #say{top:auto;bottom:18%;right:30%}
-.dkn{width:100%;box-sizing:border-box;padding:12px 14px;margin:6px 0;border-radius:12px;border:1px solid #ffffff3a;background:#ffffff14;color:#fff;font:400 17px 'IBM Plex Sans Arabic',sans-serif;user-select:text;-webkit-user-select:text}.dkn:focus{outline:2px solid #e6bd5c}</style>
+.dkn{width:100%;box-sizing:border-box;padding:12px 14px;margin:6px 0;border-radius:12px;border:1px solid #ffffff3a;background:#ffffff14;color:#fff;font:400 17px 'IBM Plex Sans Arabic',sans-serif;user-select:text;-webkit-user-select:text}.dkn:focus{outline:2px solid #e6bd5c}#bMore{display:none}.cchip{position:absolute;transform:translate(-50%,-50%);background:#17110ee0;color:#ffe7c2;font:700 12px/1 'IBM Plex Sans Arabic',sans-serif;padding:5px 8px;border-radius:8px;pointer-events:none;white-space:nowrap;z-index:3;animation:cc .2s}@keyframes cc{from{opacity:0}}body:not(.pc) #hud #bMore{display:block;font-size:19px}body:not(.pc) .set :is(#bSet,#bBtn,#bAux,#bPlace,#bPal,#bEdit){position:absolute!important;visibility:hidden;pointer-events:none}body:not(.pc) .set :is(#bCam,#bPhone){font-size:0;padding:0;width:40px}body:not(.pc) .set #bCam::before{content:'📷';font-size:18px}body:not(.pc) .set #bPhone::before{content:'📱';font-size:18px}</style>
 </head>
 <body>
 <canvas id="c" aria-label="ساحة اللعب"></canvas>
@@ -137,7 +137,7 @@ body.mini #hud>:not(#say):not(#notes){display:none!important}body.mini #say{top:
 <button id="crStop">تخطّي الإعادة</button><div class="hud" id="hud" hidden>
   <div id="withm" hidden></div><div id="crash" hidden><button id="crNew">حادث جديد</button><button id="crRep" hidden>إعادة بالبطيء</button><button id="crSave" hidden>احفظ الفيديو</button><button id="crOut">اطلع</button></div>
   <div class="top">
-    <div class="lcol"><div class="set"><button id="bSet" aria-label="الإعدادات">⚙️</button><button id="bReset" hidden>عدّلها</button><button id="bFup" hidden>فهد يعدلها</button><button id="bCam">الكاميرا</button><button id="bView" hidden>رجّع الكاميرا</button><button id="bBtn" hidden>أزرار السيارة</button><button id="b4">دبل</button><button id="bAir">نسّم الكفرات</button><button id="bAux" hidden>الكشافات</button><button id="bHelp" hidden>مساعدة</button><button id="bBelt" hidden>اربط الحزام</button><button id="bWide" hidden></button><button id="bPlace">الأماكن والسيارات</button><button id="bOut">انزل</button><button id="bPhone">الجوال</button><button id="bPal" hidden>خويّك</button><button id="bEdit" hidden>رتّب الأغراض</button></div><div class="map" id="mapbox" role="button" aria-label="افتح الخرائط"><canvas id="mapv"></canvas><b id="mapeta" hidden></b></div></div>
+    <div class="lcol"><div class="set"><button id="bSet" aria-label="الإعدادات">⚙️</button><button id="bReset" hidden>عدّلها</button><button id="bFup" hidden>فهد يعدلها</button><button id="bCam">الكاميرا</button><button id="bView" hidden>رجّع الكاميرا</button><button id="bBtn" hidden>أزرار السيارة</button><button id="b4">دبل</button><button id="bAir">نسّم الكفرات</button><button id="bAux" hidden>الكشافات</button><button id="bHelp" hidden>مساعدة</button><button id="bBelt" hidden>اربط الحزام</button><button id="bWide" hidden></button><button id="bPlace">الأماكن والسيارات</button><button id="bMore" aria-label="القائمة">☰</button><button id="bOut">انزل</button><button id="bPhone">الجوال</button><button id="bPal" hidden>خويّك</button><button id="bEdit" hidden>رتّب الأغراض</button></div><div class="map" id="mapbox" role="button" aria-label="افتح الخرائط"><canvas id="mapv"></canvas><b id="mapeta" hidden></b></div></div>
     <div class="num"><b id="spd">0</b><span>كم/س</span><b id="lim" hidden></b><em id="espl" hidden></em><div class="bar" aria-label="سلامة السيارة"><i id="hp"></i></div><span id="hpt">السيارة سليمة</span><div id="fg" hidden aria-label="البنزين">⛽<i><u></u></i><b></b></div><span id="drv" dir="ltr"></span></div>
   </div>
   <div class="lifebar"><b id="clock"></b><b id="cash"></b></div><div class="todo" id="todo"></div><div class="nav" id="nav" hidden><b id="navi"></b><div><b id="navd"></b><span id="navt"></span></div></div><div class="needs" aria-label="حالتك"><span title="أكل">🍗<i><u id="n_food"></u></i></span><span title="موية">💧<i><u id="n_water"></u></i></span><span title="طاقة">⚡<i><u id="n_rest"></u></i></span><span title="نظافة">🧼<i><u id="n_clean"></u></i></span><span title="حمام">🚻<i><u id="n_wc"></u></i></span><span title="صحة">❤️<i><u id="n_hp"></u></i></span></div>
@@ -151,57 +151,57 @@ body.mini #hud>:not(#say):not(#notes){display:none!important}body.mini #say{top:
   <div class="sheet" id="sheet"></div>
   <div class="places" id="places"><button data-p="city">المدينة</button><button data-p="road">الطريق السريع</button><button data-p="arena">ساحة الحوادث</button><button data-p="town2">بريدة</button><button data-p="empty">الربع الخالي</button><button data-p="souq">حراج السيارات</button><button data-p="climb">طلعة الجبل</button><button data-p="summit">المطل فوق أجا</button><button data-p="dunes">الطعوس</button><button data-p="trail1">مضمار البر</button><button data-p="trail2">مضمار الحجر</button><button data-p="jump">قفزة الشعيب</button><button data-p="jump2">القفزة الثانية</button><button data-p="jump3">قفزة الطعوس الكبيرة</button><button data-p="arena">ساحة الصدم</button><button data-p="village">القرية</button><button data-p="village2">القرية الغربية</button><button data-p="ring">الدائري</button><button data-p="">إغلاق</button></div>
 </div>
-<script>window.VER = { n: 29, t: '2027-01-02T15:36Z' }</script>
+<script>window.VER = { n: 30, t: '2027-01-02T15:58Z' }</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-<script src="nafud.js?v=29"></script>
-<script src="trail.js?v=29"></script>
-<script src="bays.js?v=29"></script><script src="roadpaint.js?v=29"></script>
-<script src="city.js?v=29"></script>
-<script src="decor.js?v=29"></script>
-<script src="places.js?v=29"></script>
-<script src="life.js?v=29"></script>
-<script src="street.js?v=29"></script>
-<script src="law.js?v=29"></script>
-<script src="net.js?v=29"></script>
-<script src="souq.js?v=29"></script>
-<script src="pals.js?v=29"></script>
-<script src="hijra.js?v=29"></script>
-<script src="jobs.js?v=29"></script>
-<script src="fazaa.js?v=29"></script>
-<script src="brain.js?v=29"></script>
-<script src="chat.js?v=29"></script>
-<script src="khoy.js?v=29"></script>
-<script src="karaj.js?v=29"></script><script src="khawi.js?v=29"></script>
-<script src="layout.js?v=29"></script>
-<script src="edit.js?v=29"></script>
-<script src="case.js?v=29"></script>
-<script src="najm.js?v=29"></script>
-<script src="npc.js?v=29"></script>
-<script src="nuqta.js?v=29"></script><script src="mishwar.js?v=29"></script>
-<script src="zil.js?v=29"></script><script src="fasl.js?v=29"></script>
-<script src="minigame.js?v=29"></script>
-<script src="warsha.js?v=29"></script><script src="shughl.js?v=29"></script><script src="dukkan.js?v=29"></script>
-<script src="crew.js?v=29"></script>
-<script src="camp.js?v=29"></script>
-<script src="doctor.js?v=29"></script>
-<script src="gfx.js?v=29"></script>
-<script src="perf.js?v=29"></script><script src="settings.js?v=29"></script>
-<script src="world.js?v=29"></script>
-<script src="inside.js?v=29"></script>
-<script src="dhands.js?v=29"></script><script src="cabin.js?v=29"></script>
-<script src="turn.js?v=29"></script>
-<script src="car.js?v=29"></script><script src="drive.js?v=29"></script><script src="dirk.js?v=29"></script>
-<script src="tyre.js?v=29"></script>
-<script src="wheels.js?v=29"></script>
-<script src="kit.js?v=29"></script><script src="garage.js?v=29"></script>
-<script src="sound.js?v=29"></script>
-<script src="device.js?v=29"></script>
-<script src="arena.js?v=29"></script>
-<script src="p2p.js?v=29"></script>
-<script src="party.js?v=29"></script>
-<script src="game.js?v=29"></script>
-<script src="update.js?v=29"></script>
+<script src="nafud.js?v=30"></script>
+<script src="trail.js?v=30"></script>
+<script src="bays.js?v=30"></script><script src="roadpaint.js?v=30"></script>
+<script src="city.js?v=30"></script>
+<script src="decor.js?v=30"></script>
+<script src="places.js?v=30"></script>
+<script src="life.js?v=30"></script>
+<script src="street.js?v=30"></script>
+<script src="law.js?v=30"></script>
+<script src="net.js?v=30"></script>
+<script src="souq.js?v=30"></script>
+<script src="pals.js?v=30"></script>
+<script src="hijra.js?v=30"></script>
+<script src="jobs.js?v=30"></script>
+<script src="fazaa.js?v=30"></script>
+<script src="brain.js?v=30"></script>
+<script src="chat.js?v=30"></script>
+<script src="khoy.js?v=30"></script>
+<script src="karaj.js?v=30"></script><script src="khawi.js?v=30"></script>
+<script src="layout.js?v=30"></script>
+<script src="edit.js?v=30"></script>
+<script src="case.js?v=30"></script>
+<script src="najm.js?v=30"></script>
+<script src="npc.js?v=30"></script>
+<script src="nuqta.js?v=30"></script><script src="mishwar.js?v=30"></script>
+<script src="zil.js?v=30"></script><script src="fasl.js?v=30"></script>
+<script src="minigame.js?v=30"></script>
+<script src="warsha.js?v=30"></script><script src="shughl.js?v=30"></script><script src="dukkan.js?v=30"></script>
+<script src="crew.js?v=30"></script>
+<script src="camp.js?v=30"></script>
+<script src="doctor.js?v=30"></script>
+<script src="gfx.js?v=30"></script>
+<script src="perf.js?v=30"></script><script src="settings.js?v=30"></script>
+<script src="world.js?v=30"></script>
+<script src="inside.js?v=30"></script>
+<script src="dhands.js?v=30"></script><script src="cabin.js?v=30"></script>
+<script src="turn.js?v=30"></script>
+<script src="car.js?v=30"></script><script src="drive.js?v=30"></script><script src="dirk.js?v=30"></script>
+<script src="tyre.js?v=30"></script>
+<script src="wheels.js?v=30"></script>
+<script src="kit.js?v=30"></script><script src="garage.js?v=30"></script>
+<script src="sound.js?v=30"></script>
+<script src="device.js?v=30"></script>
+<script src="arena.js?v=30"></script>
+<script src="p2p.js?v=30"></script>
+<script src="party.js?v=30"></script>
+<script src="game.js?v=30"></script>
+<script src="update.js?v=30"></script>
 <div class="bigmap" id="bigmap"><canvas id="bmc"></canvas><div class="bt"><button id="bmp" aria-label="كبّر">+</button><button id="bmm" aria-label="صغّر">−</button></div><button id="bmx">سكّر الخريطة</button><p>اضغط على أي مكان وتوجّهك له</p></div>
 <div class="fade" id="fade" aria-live="polite"></div>
 </body>
